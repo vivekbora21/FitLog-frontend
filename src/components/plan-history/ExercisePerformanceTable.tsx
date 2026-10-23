@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Award, Search, ArrowUpDown } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Award, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './planHistory.module.css';
 
 export interface ExerciseStatItem {
@@ -18,10 +18,14 @@ interface ExercisePerformanceTableProps {
   exerciseStats?: ExerciseStatItem[];
 }
 
+const PAGE_SIZE = 10;
+
 export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> = ({
   exerciseStats,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
 
   // Default fallback data matching reference if not yet populated
   const list: ExerciseStatItem[] = exerciseStats && exerciseStats.length > 0
@@ -36,10 +40,29 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
         { exercise: 'Lat Pulldown', category: 'Back', best_weight_kg: 70, best_reps: 10, total_volume_kg: 2800, estimated_1rm: 88.2, best_date: '2026-10-13' },
       ];
 
-  const filtered = list.filter((item) =>
-    item.exercise.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.category.toLowerCase().includes(searchQuery.toLowerCase())
+  const categories = useMemo(
+    () => ['ALL', ...Array.from(new Set(list.map((item) => item.category))).sort()],
+    [list]
   );
+
+  const filtered = list.filter((item) =>
+    (categoryFilter === 'ALL' || item.category === categoryFilter) &&
+    (item.exercise.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+  // Reset to page 1 whenever the result set changes shape (new search/category).
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, categoryFilter]);
+
+  useEffect(() => {
+    setPage((p) => Math.min(p, totalPages));
+  }, [totalPages]);
+
+  const pagedList = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className={styles.panelCard}>
@@ -77,6 +100,20 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
         </div>
       </div>
 
+      {/* Category Filter Pills */}
+      <div className={styles.filterTabs} style={{ flexWrap: 'wrap' }}>
+        {categories.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`${styles.filterBtn} ${categoryFilter === c ? styles.filterBtnActive : ''}`}
+            onClick={() => setCategoryFilter(c)}
+          >
+            {c === 'ALL' ? 'All' : c}
+          </button>
+        ))}
+      </div>
+
       <div className={styles.tableContainer}>
         <table className={styles.perfTable}>
           <thead>
@@ -90,7 +127,7 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
             </tr>
           </thead>
           <tbody>
-            {filtered.map((item, idx) => (
+            {pagedList.map((item, idx) => (
               <tr key={idx}>
                 <td>
                   <div className={styles.exerciseCell}>
@@ -118,7 +155,45 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
             ))}
           </tbody>
         </table>
+        {filtered.length === 0 && (
+          <div style={{ padding: '1.5rem', textAlign: 'center', fontSize: '0.8125rem', color: '#64748b' }}>
+            No exercises match your filters.
+          </div>
+        )}
       </div>
+
+      {filtered.length > 0 && (
+        <div className={styles.scheduleFooterRow}>
+          <span className={styles.paginationInfo}>
+            Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} exercises
+          </span>
+          {totalPages > 1 && (
+            <div className={styles.paginationControls}>
+              <button
+                type="button"
+                className={styles.pageBtn}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                aria-label="Previous page"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className={styles.paginationInfo}>
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className={styles.pageBtn}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                aria-label="Next page"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

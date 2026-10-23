@@ -20,6 +20,7 @@ import {
   Save,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import type { WeeklyHealth } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +44,7 @@ export default function DailyLogPage() {
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localDateKey();
   const formattedTodayDate = new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
     month: 'short',

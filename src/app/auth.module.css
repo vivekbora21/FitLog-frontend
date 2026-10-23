@@ -192,6 +192,24 @@
   align-items: center;
 }
 
+.forgotLink {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #0F766E;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: color 0.15s ease;
+}
+
+.forgotLink:hover {
+  color: #0D645D;
+  text-decoration: underline;
+}
+
 .input {
   width: 100%;
   padding: 0.7rem 0.95rem;
@@ -492,6 +510,114 @@
 
 .reqItemValid {
   color: #059669;
+}
+
+/* Step progress (forgot-password flow) */
+.stepRow {
+  display: flex;
+  align-items: center;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 1.35rem;
+}
+
+.stepPill {
+  flex: 1;
+  text-align: center;
+  padding: 0.45rem 0.5rem;
+  border-radius: 7px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.02em;
+}
+
+.stepPillActive {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.stepPillDone {
+  color: #0F766E;
+}
+
+/* Success banner */
+.successBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  color: #15803D;
+}
+
+/* Code input (6-digit reset code) */
+.codeInput {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.resendRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+}
+
+.resendBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #0F766E;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.resendBtn:hover:not(:disabled) {
+  color: #0D645D;
+  text-decoration: underline;
+}
+
+.resendBtn:disabled {
+  color: #94A3B8;
+  cursor: not-allowed;
+}
+
+.resendDot {
+  color: #CBD5E1;
+}
+
+/* Back link above the card */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.backLink:hover {
+  color: #0F172A;
 }
 
 /* Footer Link */

@@ -9,10 +9,6 @@ import {
   Eye,
   EyeOff,
   AlertTriangle,
-  Sparkles,
-  Users,
-  ShieldCheck,
-  Check,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { GuestGuard } from '@/components/GuestGuard';
@@ -26,30 +22,6 @@ import {
 import { needsOnboarding, onboardingSkipKey } from '@/lib/onboarding';
 import styles from '@/app/auth.module.css';
 
-const DEMO_PERSONAS = [
-  {
-    id: 'alex',
-    name: 'Alex',
-    role: 'Member',
-    email: 'alex.member@example.com',
-    IconComponent: Dumbbell,
-  },
-  {
-    id: 'marcus',
-    name: 'Marcus',
-    role: 'Coach',
-    email: 'coach.marcus@apexfit.com',
-    IconComponent: Users,
-  },
-  {
-    id: 'david',
-    name: 'David',
-    role: 'Owner',
-    email: 'owner@apexfit.com',
-    IconComponent: ShieldCheck,
-  },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
@@ -57,7 +29,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedPersona, setSelectedPersona] = useState<string | null>(null);
 
   // Field validation and touched states
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
@@ -136,11 +107,23 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const loggedUser = await login(email.trim(), password);
+      if (loggedUser.role === 'SUPER_ADMIN') {
+        router.replace('/admin');
+        return;
+      }
+      if (loggedUser.role === 'GYM_OWNER') {
+        router.replace('/gym-owner');
+        return;
+      }
+      if (loggedUser.role === 'TRAINER') {
+        router.replace('/trainer');
+        return;
+      }
       const skipped = typeof window !== 'undefined' && localStorage.getItem(onboardingSkipKey(loggedUser.id));
       if (!skipped && needsOnboarding(loggedUser.profile)) {
-        router.push('/onboarding');
+        router.replace('/onboarding');
       } else {
-        router.push('/app');
+        router.replace('/app');
       }
     } catch (err: any) {
       const { generalMessage, fieldErrors: serverFieldErrors } = parseBackendError(err);
@@ -154,14 +137,6 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleFillDemo = (persona: (typeof DEMO_PERSONAS)[0]) => {
-    setSelectedPersona(persona.id);
-    setEmail(persona.email);
-    setPassword('fitlog123');
-    setFieldErrors({});
-    setGeneralError(null);
   };
 
   return (
@@ -224,10 +199,7 @@ export default function LoginPage() {
                   className={`${styles.input} ${touched.email && fieldErrors.email ? styles.inputError : ''}`}
                   placeholder="you@example.com"
                   value={email}
-                  onChange={(e) => {
-                    setSelectedPersona(null);
-                    handleEmailChange(e);
-                  }}
+                  onChange={handleEmailChange}
                   onBlur={() => handleBlur('email')}
                   autoComplete="email"
                   aria-invalid={touched.email && !!fieldErrors.email}
@@ -245,6 +217,14 @@ export default function LoginPage() {
               <div className={styles.inputGroup}>
                 <label className={styles.label} htmlFor="password">
                   <span>Password</span>
+                  <button
+                    type="button"
+                    className={styles.forgotLink}
+                    onClick={() => router.push(email ? `/forgot-password?email=${encodeURIComponent(email.trim())}` : '/forgot-password')}
+                    tabIndex={-1}
+                  >
+                    Forgot password?
+                  </button>
                 </label>
                 <div className={styles.passwordWrapper}>
                   <input
@@ -253,10 +233,7 @@ export default function LoginPage() {
                     className={`${styles.passwordInput} ${touched.password && fieldErrors.password ? styles.inputError : ''}`}
                     placeholder="••••••••"
                     value={password}
-                    onChange={(e) => {
-                      setSelectedPersona(null);
-                      handlePasswordChange(e);
-                    }}
+                    onChange={handlePasswordChange}
                     onBlur={() => handleBlur('password')}
                     autoComplete="current-password"
                     aria-invalid={touched.password && !!fieldErrors.password}
@@ -291,42 +268,6 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Quick Demo Access */}
-            <div className={styles.demoSection}>
-              <div className={styles.demoDividerRow}>
-                <div className={styles.demoDividerLine} />
-                <div className={styles.demoDividerBadge}>
-                  <Sparkles size={12} color="#10B981" />
-                  <span>QUICK DEMO LOGIN</span>
-                </div>
-                <div className={styles.demoDividerLine} />
-              </div>
-              <div className={styles.demoCardsRow}>
-                {DEMO_PERSONAS.map((p) => {
-                  const isSelected = selectedPersona === p.id;
-                  const Icon = p.IconComponent;
-                  return (
-                    <div
-                      key={p.id}
-                      className={`${styles.demoCard} ${isSelected ? styles.demoCardActive : ''}`}
-                      onClick={() => handleFillDemo(p)}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <div className={styles.demoCardIconWrap}>
-                        {isSelected ? (
-                          <Check size={13} color="#10B981" strokeWidth={2.5} />
-                        ) : (
-                          <Icon size={13} color="#94A3B8" />
-                        )}
-                      </div>
-                      <span className={styles.demoCardName}>{p.name}</span>
-                      <span className={styles.demoCardRolePill}>{p.role}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
 
             <p className={styles.footer}>
               Don&apos;t have an account?{' '}

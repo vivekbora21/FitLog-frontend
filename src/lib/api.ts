@@ -4,6 +4,19 @@ import { domainEvents } from './events';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
+interface GymBranchWritePayload {
+  name: string;
+  address: string;
+  phone?: string;
+  email?: string;
+  manager_name?: string;
+  is_active?: boolean;
+  city?: string;
+  state?: string;
+  country?: string;
+  postal_code?: string;
+}
+
 function localDateKey(date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -154,7 +167,7 @@ class ApiClient {
           this.isRefreshing = false;
           this.onTokenRefreshed(null);
           this.logout();
-          if (typeof window !== 'undefined' && window.location.pathname.startsWith('/app')) {
+          if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/app') || window.location.pathname.startsWith('/admin'))) {
             window.location.href = '/login';
           }
           throw refreshErr;
@@ -162,7 +175,7 @@ class ApiClient {
       } else {
         if (typeof window !== 'undefined') {
           this.logout();
-          if (window.location.pathname.startsWith('/app')) {
+          if (window.location.pathname.startsWith('/app') || window.location.pathname.startsWith('/admin')) {
             window.location.href = '/login';
           }
         }
@@ -202,7 +215,7 @@ class ApiClient {
     return data;
   }
 
-  async register(payload: { email: string; password: string; first_name: string; last_name: string }) {
+  async register(payload: { email: string; password: string; first_name: string; last_name: string; account_type?: 'USER' | 'GYM_OWNER' | 'TRAINER' }) {
     const data = await this.request<{ user: any; tokens: { access: string; refresh: string } }>('/auth/register/', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -219,6 +232,7 @@ class ApiClient {
   async updateMe(payload: {
     first_name?: string;
     last_name?: string;
+    phone?: string;
     avatar_url?: string | null;
     profile?: {
       date_of_birth?: string | null;
@@ -245,6 +259,32 @@ class ApiClient {
     });
   }
 
+  // Always resolves with a generic message, even for unknown emails, so the
+  // endpoint can't be used to probe which addresses have an account.
+  async requestPasswordReset(email: string) {
+    return this.request<{ detail: string }>('/auth/password-reset/', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  async confirmPasswordReset(email: string, code: string, new_password: string) {
+    return this.request<{ detail: string }>('/auth/password-reset/confirm/', {
+      method: 'POST',
+      body: JSON.stringify({ email, code, new_password }),
+    });
+  }
+
+  // Permanently deletes the signed-in account. Backend returns 400 with a
+  // `password` field error for a wrong password, and 409 with `detail` when
+  // the account still owns data (e.g. a gym) other members depend on.
+  async deleteAccount(password: string) {
+    return this.request<{ detail?: string }>('/auth/delete-account/', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+  }
+
   // Returns the raw PDF bytes of the user's data export. Bypasses request(),
   // which always parses JSON.
   async exportUserDataPdf(): Promise<Blob> {
@@ -267,9 +307,139 @@ class ApiClient {
     return this.request<any>('/gyms/');
   }
 
+  async createGym(payload: {
+    name: string;
+    description?: string;
+    address?: string;
+    city?: string;
+    phone?: string;
+    email?: string;
+    logo_url?: string;
+    business_type?: string;
+    website?: string;
+    country?: string;
+    state?: string;
+    postal_code?: string;
+    facilities?: { groups: { category: string; items: { id: string; label: string; selected: boolean }[] }[]; custom: string[] };
+    branches?: GymBranchWritePayload[];
+  }) {
+    return this.request<any>('/gyms/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateGym(gymId: string, payload: Partial<{
+    name: string;
+    description: string;
+    address: string;
+    city: string;
+    phone: string;
+    email: string;
+    logo_url: string | null;
+    business_type: string;
+    website: string;
+    country: string;
+    state: string;
+    postal_code: string;
+    facilities: { groups: { category: string; items: { id: string; label: string; selected: boolean }[] }[]; custom: string[] };
+  }>) {
+    return this.request<any>(`/gyms/${gymId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async createGymBranch(payload: GymBranchWritePayload & { gym: string }) {
+    return this.request<any>('/gym-branches/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateGymBranch(branchId: string, payload: Partial<GymBranchWritePayload>) {
+    return this.request<any>(`/gym-branches/${branchId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteGymBranch(branchId: string) {
+    return this.request<any>(`/gym-branches/${branchId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async setGymBranchAsMain(branchId: string) {
+    return this.request<any>(`/gym-branches/${branchId}/set-main/`, {
+      method: 'POST',
+    });
+  }
+
+  async getGymOpeningHours(gymId: string) {
+    return this.request<any>(`/gyms/${gymId}/opening-hours/`);
+  }
+
+  async setGymOpeningHours(gymId: string, days: { day: string; is_open: boolean; open_time: string | null; close_time: string | null }[]) {
+    return this.request<any>(`/gyms/${gymId}/opening-hours/`, {
+      method: 'PUT',
+      body: JSON.stringify(days),
+    });
+  }
+
+  async getGymHolidays(gymId: string) {
+    return this.request<any>(`/gym-holidays/?gym_id=${gymId}`);
+  }
+
+  async createGymHoliday(payload: { gym: string; date: string; label: string }) {
+    return this.request<any>('/gym-holidays/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteGymHoliday(holidayId: string) {
+    return this.request<any>(`/gym-holidays/${holidayId}/`, {
+      method: 'DELETE',
+    });
+  }
+
   async getMembers(gymId?: string) {
     const query = gymId ? `?gym_id=${gymId}` : '';
     return this.request<any>(`/memberships/${query}`);
+  }
+
+  async updateMembership(membershipId: string, updates: Record<string, unknown>) {
+    return this.request<any>(`/memberships/${membershipId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  }
+
+  async suspendMembership(membershipId: string, reason?: string) {
+    return this.request<any>(`/memberships/${membershipId}/suspend/`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: reason || '' }),
+    });
+  }
+
+  async reactivateMembership(membershipId: string) {
+    return this.request<any>(`/memberships/${membershipId}/reactivate/`, {
+      method: 'POST',
+    });
+  }
+
+  async removeMembership(membershipId: string, reason?: string) {
+    return this.request<any>(`/memberships/${membershipId}/remove/`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: reason || '' }),
+    });
+  }
+
+  async leaveGym(membershipId: string) {
+    return this.request<any>(`/memberships/${membershipId}/`, {
+      method: 'DELETE',
+    });
   }
 
   async getTrainerClients(gymId?: string) {
@@ -277,14 +447,87 @@ class ApiClient {
     return this.request<any>(`/trainer-clients/${query}`);
   }
 
+  async assignTrainerToClient(trainerMembershipId: string, clientMembershipId: string) {
+    return this.request<any>('/trainer-clients/', {
+      method: 'POST',
+      body: JSON.stringify({ trainer_membership: trainerMembershipId, client_membership: clientMembershipId }),
+    });
+  }
+
+  async unassignTrainerFromClient(assignmentId: string) {
+    return this.request<any>(`/trainer-clients/${assignmentId}/`, {
+      method: 'DELETE',
+    });
+  }
+
   async getInvitations(gymId: string) {
     return this.request<any>(`/invitations/?gym_id=${gymId}`);
   }
 
-  async createInvitation(gymId: string, email: string, role: string) {
+  async createInvitation(gymId: string, email: string, role: string, branchId?: string | null) {
     return this.request<any>('/invitations/', {
       method: 'POST',
-      body: JSON.stringify({ gym: gymId, email, role }),
+      body: JSON.stringify({ gym: gymId, email, role, branch: branchId || null }),
+    });
+  }
+
+  async revokeInvitation(invitationId: string) {
+    return this.request<any>(`/invitations/${invitationId}/revoke/`, {
+      method: 'POST',
+    });
+  }
+
+  async acceptInvitation(token: string) {
+    return this.request<any>(`/invitations/${token}/accept/`, {
+      method: 'POST',
+    });
+  }
+
+  async declineInvitation(token: string) {
+    return this.request<any>(`/invitations/${token}/decline/`, {
+      method: 'POST',
+    });
+  }
+
+  // Browse all gyms (not just the caller's own) for self-service joining.
+  async getGymDirectory(search?: string) {
+    const query = search ? `?search=${encodeURIComponent(search)}` : '';
+    return this.request<any>(`/gyms/directory/${query}`);
+  }
+
+  // Returns a GymMembership (201, instant join) or a GymJoinRequest (202,
+  // pending owner approval) depending on the gym's allow_open_join setting.
+  async joinGym(gymId: string, branchId?: string | null) {
+    return this.request<any>('/memberships/join/', {
+      method: 'POST',
+      body: JSON.stringify({ gym: gymId, branch: branchId || null }),
+    });
+  }
+
+  async getMyJoinRequests() {
+    return this.request<any>('/join-requests/');
+  }
+
+  async getJoinRequests(gymId: string) {
+    return this.request<any>(`/join-requests/?gym_id=${gymId}`);
+  }
+
+  async cancelJoinRequest(joinRequestId: string) {
+    return this.request<any>(`/join-requests/${joinRequestId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async approveJoinRequest(joinRequestId: string) {
+    return this.request<any>(`/join-requests/${joinRequestId}/approve/`, {
+      method: 'POST',
+    });
+  }
+
+  async rejectJoinRequest(joinRequestId: string, reason?: string) {
+    return this.request<any>(`/join-requests/${joinRequestId}/reject/`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: reason || '' }),
     });
   }
 
@@ -370,6 +613,30 @@ class ApiClient {
     return res;
   }
 
+  // Manually rewrite one program day's exercise list (sets/reps/rest/RPE/load/notes,
+  // plus add/remove/reorder). Scoped to this day only -- does not touch the shared
+  // Routine template, which other days may reuse. Returns the updated ProgramDay.
+  async editProgramDay(payload: {
+    day_number: number;
+    exercises: Array<{
+      exercise_id: string;
+      target_sets: number;
+      target_reps: string;
+      rest_seconds: number;
+      target_rpe?: number | null;
+      suggested_weight_kg?: number | null;
+      focus?: string;
+      notes?: string;
+    }>;
+  }) {
+    const res = await this.request<any>('/workouts/sessions/edit-program-day/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    domainEvents.emit('plan-updated');
+    return res;
+  }
+
   async getRoutines() {
     return this.request<any>('/workouts/routines/');
   }
@@ -399,6 +666,31 @@ class ApiClient {
     });
   }
 
+  // Builds a gym-template Routine and assigns it to a member in one call.
+  async createWorkoutPlan(payload: {
+    gym: string;
+    trainer?: string | null;
+    client: string;
+    name: string;
+    description?: string;
+    scheduled_date: string;
+    exercises: Array<{
+      exercise: string;
+      target_sets?: number;
+      target_reps?: string;
+      rest_seconds?: number;
+      target_rpe?: number | null;
+      suggested_weight_kg?: number | null;
+      focus?: string;
+      notes?: string;
+    }>;
+  }) {
+    return this.request<any>('/workouts/plans/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
   // Nutrition
   async getNutrition(dateStr: string = 'today') {
     return this.request<NutritionDayResponse>(`/nutrition/${dateStr}/`);
@@ -409,7 +701,7 @@ class ApiClient {
   }
 
   // Pass `food` + `servings` or `quantity` to have the server compute macros; otherwise send them explicitly.
-  async addMeal(mealData: { meal_type: string; name?: string; food?: string; servings?: number; quantity?: number; calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number; date?: string }) {
+  async addMeal(mealData: { meal_type: string; name?: string; food?: string; servings?: number; quantity?: number; calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number; date?: string; idempotency_key?: string }) {
     const res = await this.request<any>('/nutrition/meals/', {
       method: 'POST',
       body: JSON.stringify(mealData),
@@ -487,10 +779,13 @@ class ApiClient {
     return res;
   }
 
-  async updateWater(dateStr: string, waterMl: number) {
+  async updateWater(dateStr: string, waterMl: number, idempotencyKey?: string) {
     const res = await this.request<any>(`/nutrition/${dateStr}/`, {
       method: 'PATCH',
-      body: JSON.stringify({ water_consumed_ml: waterMl }),
+      body: JSON.stringify({
+        water_consumed_ml: waterMl,
+        ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+      }),
     });
     domainEvents.emit('nutrition-updated', { date: dateStr });
     return res;
@@ -610,8 +905,9 @@ class ApiClient {
   }
 
   // Audit Logs
-  async getAuditLogs(gymId: string) {
-    return this.request<any>(`/audit-logs/?gym_id=${gymId}`);
+  async getAuditLogs(gymId: string, resourceId?: string) {
+    const query = resourceId ? `&resource_id=${resourceId}` : '';
+    return this.request<any>(`/audit-logs/?gym_id=${gymId}${query}`);
   }
 
   // Analytics & Journey
@@ -629,26 +925,6 @@ class ApiClient {
 
   async getJourneyDetail(id: string) {
     return this.request<JourneyDetail>(`/workouts/sessions/journey/${id}/`);
-  }
-
-  async startJourney(payload: {
-    mode: string;
-    /** Send either duration_days or end_date (YYYY-MM-DD); plan day 1 is today. */
-    duration_days?: number;
-    end_date?: string;
-    start_weight_kg?: number | null;
-    target_weight_kg?: number | null;
-    name?: string;
-    blueprint?: string;
-    focus_exercise_id?: string | null;
-    target_focus_1rm?: number | null;
-  }) {
-    const res = await this.request<any>('/workouts/sessions/start-journey/', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    domainEvents.emit('plan-updated');
-    return res;
   }
 
   // Guided Plan Builder
@@ -682,6 +958,33 @@ class ApiClient {
   async recommendGoalWeight(payload: { mode: JourneyMode; current_weight_kg: number; height_cm: number; duration_days: number }) {
     return this.request<{ goal_weight_kg: number }>('/plans/recommended-goal-weight/', {
       method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  // Super Admin Endpoints
+  async getAdminUsers() {
+    return this.request<any[]>('/admin/users/');
+  }
+
+  async getAdminRoles() {
+    return this.request<Array<{ label: string; value: string; code: string; source?: string }>>('/admin/roles/');
+  }
+
+  async getAdminUserDetail(userId: string | number) {
+    return this.request<any>(`/admin/users/${userId}/`);
+  }
+
+  async updateAdminUserStatus(userId: string | number, status: string, reason?: string) {
+    return this.request<{ success: boolean; id: string; status: string }>(`/admin/users/${userId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, reason }),
+    });
+  }
+
+  async updateAdminUser(userId: string | number, payload: Record<string, unknown>) {
+    return this.request<any>(`/admin/users/${userId}/`, {
+      method: 'PATCH',
       body: JSON.stringify(payload),
     });
   }

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { useDomainEvent } from '@/lib/events';
 import {
   DashboardStats,
   JourneyPacingData,
@@ -102,6 +103,16 @@ export default function DashboardPage() {
     loadData();
   }, [loadData]);
 
+  // The dashboard previously never reacted to a meal/water/target/workout mutation
+  // made elsewhere (e.g. on /app/nutrition) — it fetched stats once on mount and
+  // showed stale totals/targets until a hard refresh. Every other screen that reads
+  // this same data (today, nutrition) already subscribes to these events.
+  useDomainEvent('nutrition-updated', () => loadData());
+  useDomainEvent('plan-updated', () => loadData());
+  useDomainEvent('workout-completed', () => loadData());
+  useDomainEvent('workout-deleted', () => loadData());
+  useDomainEvent('measurement-updated', () => loadData());
+
   // Derived user details
   const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : (user?.username || 'Vivek'));
   const greeting = useMemo(() => {
@@ -124,10 +135,22 @@ export default function DashboardPage() {
 
   // Program details strictly from DB
   const programName = pacingData?.program_name || stats?.journey?.mode_label || todayPayload?.program?.name || null;
-  const programDay = pacingData?.current_day || todayPayload?.today?.day_number || stats?.journey?.program_day || null;
-  const programDuration = pacingData?.duration_days || todayPayload?.program?.duration_days || stats?.journey?.program_length || null;
-  const daysRemaining = programDuration && programDay ? Math.max(0, programDuration - programDay) : null;
-  const programPct = programDuration && programDay ? Math.min(100, Math.round((programDay / programDuration) * 100)) : 0;
+  // "Day X of Y / N days remaining" is calendar-based (same source of truth as
+  // the Plan History page's hero banner) — program.current_day is a
+  // status-driven pointer that can drift from the calendar when days are
+  // missed or completed out of order, so it must not be used here.
+  const planState = stats?.journey?.plan_state;
+  const programDay = planState
+    ? Math.min(planState.effective_duration_days, planState.elapsed_calendar_days)
+    : (pacingData?.current_day || todayPayload?.today?.day_number || stats?.journey?.program_day || null);
+  const programDuration = planState?.effective_duration_days
+    || pacingData?.duration_days || todayPayload?.program?.duration_days || stats?.journey?.program_length || null;
+  const daysRemaining = planState
+    ? planState.remaining_calendar_days
+    : (programDuration && programDay ? Math.max(0, programDuration - programDay) : null);
+  const programPct = stats?.journey?.program_completion_percent != null
+    ? Math.min(100, Math.round(stats.journey.program_completion_percent))
+    : (programDuration && programDay ? Math.min(100, Math.round((programDay / programDuration) * 100)) : 0);
 
   // Streak days from DB
   const streakDays = stats?.streak_days ?? 0;
@@ -206,19 +229,23 @@ export default function DashboardPage() {
     }).join(' ');
   }, [weightsList, stats]);
 
-  // Calories & Protein from DB
+  // Calories & Protein from DB — percent comes straight from the backend's own
+  // adherence formula (same source the cardio/water/steps cards below already use)
+  // instead of being recomputed here, which previously could round differently
+  // (integer here vs. 1-decimal server-side) and would silently stop reflecting any
+  // future change to the backend's adherence definition.
   const caloriesConsumed = stats?.nutrition?.calories_consumed ?? 0;
   const caloriesTarget = stats?.nutrition?.calories_target ?? 2000;
-  const caloriesPct = Math.min(100, Math.round((caloriesConsumed / Math.max(1, caloriesTarget)) * 100));
+  const caloriesPct = Math.min(100, Math.round(stats?.adherence?.calories?.percent ?? ((caloriesConsumed / Math.max(1, caloriesTarget)) * 100)));
 
   const proteinConsumed = stats?.nutrition?.protein_consumed ?? 0;
   const proteinTarget = stats?.nutrition?.protein_target ?? 150;
-  const proteinPct = Math.min(100, Math.round((proteinConsumed / Math.max(1, proteinTarget)) * 100));
+  const proteinPct = Math.min(100, Math.round(stats?.adherence?.protein?.percent ?? ((proteinConsumed / Math.max(1, proteinTarget)) * 100)));
 
   // Workouts adherence from DB
   const workoutsThisWeekActual = stats?.adherence?.weekly_workouts?.actual ?? stats?.adherence?.workout?.actual ?? stats?.workouts_this_week ?? 0;
   const workoutsThisWeekTarget = stats?.adherence?.weekly_workouts?.target ?? stats?.adherence?.workout?.target ?? stats?.weekly_workouts_target ?? 4;
-  const workoutsThisWeekPct = Math.min(100, Math.round((workoutsThisWeekActual / Math.max(1, workoutsThisWeekTarget)) * 100));
+  const workoutsThisWeekPct = Math.min(100, Math.round(stats?.adherence?.weekly_workouts?.percent ?? stats?.adherence?.workout?.percent ?? ((workoutsThisWeekActual / Math.max(1, workoutsThisWeekTarget)) * 100)));
 
   // Real Coach Insight from backend
   const coachInsightText = pacingData?.copilot_insight || stats?.journey?.copilot_insight || null;
@@ -404,8 +431,6 @@ export default function DashboardPage() {
       return [];
     }
 
-    const is8Weeks = trainingRange === 'Last 8 Weeks';
-
     return prSource.slice(0, 4).map((pr: any) => {
       const name = pr.exercise || pr.exercise_name || pr.exercise?.name || 'Lift';
       let shortName = name;
@@ -446,14 +471,13 @@ export default function DashboardPage() {
         }
       }
 
-      if (prevWeight === 0) {
-        prevWeight = Math.round(currWeight * (is8Weeks ? 0.82 : 0.90));
-      }
-
+      // No real prior session weight found for this lift — leave it unset rather
+      // than fabricating a plausible-looking number (e.g. currWeight * 0.82/0.90),
+      // which would present synthetic data as real training history.
       return {
         exercise: shortName,
         curr: currWeight,
-        prev: prevWeight,
+        prev: prevWeight > 0 ? prevWeight : null,
       };
     });
   }, [stats?.recent_prs, prsList, sessionsList, trainingRange]);

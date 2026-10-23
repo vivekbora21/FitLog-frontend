@@ -9,6 +9,7 @@ interface RegisterPayload {
   password: string;
   first_name: string;
   last_name: string;
+  account_type?: 'USER' | 'GYM_OWNER' | 'TRAINER';
 }
 
 interface AuthContextType {

@@ -23,6 +23,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ShieldCheck,
+  Search,
   LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
@@ -52,6 +54,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
   const router = useRouter();
   const { user } = useAuth();
 
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const isPlatformGymOwner = user?.role === 'GYM_OWNER';
+  const isPlatformTrainer = user?.role === 'TRAINER';
   const isTrainer = user?.memberships?.some((m) => m.role === 'TRAINER');
   const isOwner = user?.memberships?.some((m) => m.role === 'OWNER');
 
@@ -82,6 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
     { label: 'Exercise Library', href: '/app/exercises', icon: Dumbbell },
     { label: 'Daily Log', href: '/app/daily', icon: ClipboardList },
     { label: 'Measurements', href: '/app/measurements', icon: Ruler },
+    { label: 'Find a Gym', href: '/app/gyms', icon: Search },
     { label: 'Nutrition', href: '/app/nutrition', icon: Utensils },
     { label: 'Review', href: '/app/review', icon: Award },
     { label: 'Guidelines', href: '/app/guidelines', icon: BookOpen },
@@ -90,11 +96,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
   ];
 
   const managementNavItems: NavItem[] = [
+    ...(isSuperAdmin ? [{ label: 'Admin Portal', href: '/admin', icon: ShieldCheck, badge: 'Super', badgeVariant: 'emerald' as const }] : []),
+    ...(isPlatformGymOwner ? [{ label: 'Gym Owner Portal', href: '/gym-owner', icon: Building2, badge: 'Owner', badgeVariant: 'violet' as const }] : []),
+    ...(isPlatformTrainer ? [{ label: 'Trainer Portal', href: '/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
     ...(isTrainer ? [{ label: 'Trainer Hub', href: '/app/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
     ...(isOwner ? [{ label: 'Gym Admin', href: '/app/gym', icon: Building2, badge: 'Owner', badgeVariant: 'violet' as const }] : []),
   ];
 
   const isItemActive = (href: string) => {
+    if (href === '/admin') {
+      return pathname === '/admin' || pathname.startsWith('/admin/');
+    }
     if (href === '/app') {
       return pathname === '/app' || pathname === '/app/';
     }

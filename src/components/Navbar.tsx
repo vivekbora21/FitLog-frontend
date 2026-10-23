@@ -13,6 +13,7 @@ import {
   Calendar,
   Bell,
   LayoutDashboard,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import styles from './Navbar.module.css';
@@ -85,14 +86,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
   const handlePrevDay = () => {
     const prev = new Date(selectedDateObj);
     prev.setDate(prev.getDate() - 1);
-    const iso = prev.toISOString().slice(0, 10);
+    const iso = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
     router.push(`/app/today?date=${iso}`);
   };
 
   const handleNextDay = () => {
     const next = new Date(selectedDateObj);
     next.setDate(next.getDate() + 1);
-    const iso = next.toISOString().slice(0, 10);
+    const iso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
     router.push(`/app/today?date=${iso}`);
   };
 
@@ -228,6 +229,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
                     <div className={styles.dropdownHeaderEmail}>{user?.email || 'svivek431@gmail.com'}</div>
                   </div>
 
+                  {user?.role === 'SUPER_ADMIN' && (
+                    <button
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        router.push('/admin');
+                      }}
+                      className={styles.dropdownItem}
+                    >
+                      <ShieldCheck size={14} color="#10B981" />
+                      <span style={{ color: '#10B981', fontWeight: 600 }}>Admin Portal</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
@@ -281,6 +295,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
                     <div className={styles.dropdownHeaderName}>{user?.full_name || 'Vivek'}</div>
                     <div className={styles.dropdownHeaderEmail}>{user?.email || 'svivek431@gmail.com'}</div>
                   </div>
+
+                  {user?.role === 'SUPER_ADMIN' && (
+                    <button
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        router.push('/admin');
+                      }}
+                      className={styles.dropdownItem}
+                    >
+                      <ShieldCheck size={14} color="#10B981" />
+                      <span style={{ color: '#10B981', fontWeight: 600 }}>Admin Portal</span>
+                    </button>
+                  )}
 
                   <button
                     onClick={() => {

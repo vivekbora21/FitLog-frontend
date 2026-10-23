@@ -46,8 +46,8 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
   measurementsLog = [],
   cardioLog = [],
   days = [],
-  startWeight = 77.76,
-  targetWeight = 74.0,
+  startWeight = null,
+  targetWeight = null,
   title = 'Empirical Biometric & Adherence Trends',
   subtitle = 'Track your progress against the target trajectory.',
 }) => {
@@ -74,25 +74,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
           })
           .sort((a, b) => a.date.localeCompare(b.date));
       }
-      // Accurate baseline trajectory matching Vivek's 30-day screenshot (Sep 14 to Oct 15)
-      return [
-        { date: '2026-09-14', val: 76.8, label: 'Sep 14' },
-        { date: '2026-09-17', val: 77.5, label: 'Sep 17' },
-        { date: '2026-09-19', val: 78.1, label: 'Sep 19' },
-        { date: '2026-09-21', val: 77.9, label: 'Sep 21' },
-        { date: '2026-09-23', val: 78.4, label: 'Sep 23' },
-        { date: '2026-09-25', val: 78.1, label: 'Sep 25' },
-        { date: '2026-09-27', val: 77.6, label: 'Sep 27' },
-        { date: '2026-09-29', val: 77.5, label: 'Sep 29' },
-        { date: '2026-10-01', val: 76.9, label: 'Oct 01' },
-        { date: '2026-10-03', val: 76.7, label: 'Oct 03' },
-        { date: '2026-10-05', val: 76.4, label: 'Oct 05' },
-        { date: '2026-10-07', val: 75.9, label: 'Oct 07' },
-        { date: '2026-10-09', val: 75.7, label: 'Oct 09' },
-        { date: '2026-10-11', val: 75.4, label: 'Oct 11' },
-        { date: '2026-10-13', val: 75.2, label: 'Oct 13' },
-        { date: '2026-10-15', val: 75.0, label: 'Oct 15' },
-      ];
+      return [];
     }
 
     if (activeTab === 'waist') {
@@ -110,17 +92,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
           })
           .sort((a, b) => a.date.localeCompare(b.date));
       }
-      return [
-        { date: '2026-09-14', val: 93.0, label: 'Sep 14' },
-        { date: '2026-09-17', val: 92.5, label: 'Sep 17' },
-        { date: '2026-09-21', val: 92.0, label: 'Sep 21' },
-        { date: '2026-09-25', val: 91.5, label: 'Sep 25' },
-        { date: '2026-09-29', val: 91.0, label: 'Sep 29' },
-        { date: '2026-10-03', val: 90.5, label: 'Oct 03' },
-        { date: '2026-10-07', val: 90.0, label: 'Oct 07' },
-        { date: '2026-10-11', val: 89.5, label: 'Oct 11' },
-        { date: '2026-10-15', val: 89.0, label: 'Oct 15' },
-      ];
+      return [];
     }
 
     if (activeTab === 'adherence') {
@@ -131,25 +103,15 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
           const pct = Math.round((completedSoFar / (idx + 1)) * 100);
           const dateStr = day.completed_session?.started_at
             ? day.completed_session.started_at.slice(0, 10)
-            : `2026-09-${String(Math.min(30, 14 + idx)).padStart(2, '0')}`;
+            : day.calendar_date || `day-${day.day_number}`;
           return {
             date: dateStr,
-            val: Math.max(75, Math.min(100, pct)),
+            val: pct,
             label: `Day ${day.day_number}`,
           };
         });
       }
-      return [
-        { date: '2026-09-14', val: 100, label: 'Sep 14' },
-        { date: '2026-09-17', val: 100, label: 'Sep 17' },
-        { date: '2026-09-21', val: 95, label: 'Sep 21' },
-        { date: '2026-09-25', val: 96, label: 'Sep 25' },
-        { date: '2026-09-29', val: 97, label: 'Sep 29' },
-        { date: '2026-10-03', val: 97, label: 'Oct 03' },
-        { date: '2026-10-07', val: 98, label: 'Oct 07' },
-        { date: '2026-10-11', val: 97, label: 'Oct 11' },
-        { date: '2026-10-15', val: 97, label: 'Oct 15' },
-      ];
+      return [];
     }
 
     // Cardio Minutes
@@ -167,17 +129,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
         })
         .sort((a, b) => a.date.localeCompare(b.date));
     }
-    return [
-      { date: '2026-09-14', val: 20, label: 'Sep 14' },
-      { date: '2026-09-17', val: 25, label: 'Sep 17' },
-      { date: '2026-09-21', val: 25, label: 'Sep 21' },
-      { date: '2026-09-25', val: 30, label: 'Sep 25' },
-      { date: '2026-09-29', val: 25, label: 'Sep 29' },
-      { date: '2026-10-03', val: 30, label: 'Oct 03' },
-      { date: '2026-10-07', val: 35, label: 'Oct 07' },
-      { date: '2026-10-11', val: 30, label: 'Oct 11' },
-      { date: '2026-10-15', val: 30, label: 'Oct 15' },
-    ];
+    return [];
   }, [activeTab, weightLog, measurementsLog, days, cardioLog]);
 
   // 2. Filter data by selected timeframe (7D, 30D, 60D)
@@ -196,21 +148,8 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
     if (filteredData.length === 0) return { actual: [], rolling: [], target: [] };
 
     // Targets based on active tab
-    const startTarget = activeTab === 'weight'
-      ? (startWeight ? Number(startWeight) : 76.0)
-      : activeTab === 'waist'
-      ? 93.0
-      : activeTab === 'adherence'
-      ? 95.0
-      : 25.0;
-
-    const endTarget = activeTab === 'weight'
-      ? (targetWeight ? Number(targetWeight) : 73.6)
-      : activeTab === 'waist'
-      ? 80.0
-      : activeTab === 'adherence'
-      ? 100.0
-      : 30.0;
+    const startTarget = activeTab === 'weight' && startWeight != null ? Number(startWeight) : null;
+    const endTarget = activeTab === 'weight' && targetWeight != null ? Number(targetWeight) : null;
 
     const count = filteredData.length;
 
@@ -223,7 +162,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
     });
 
     // Linear target trajectory from startTarget to endTarget
-    const target = filteredData.map((_, i) => {
+    const target = startTarget == null || endTarget == null ? [] : filteredData.map((_, i) => {
       const t = count > 1 ? i / (count - 1) : 0;
       return Number((startTarget + (endTarget - startTarget) * t).toFixed(2));
     });
@@ -238,10 +177,11 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
   // 4. Latest and Delta calculations for Right Stat Card
   const latestItem = filteredData[filteredData.length - 1];
   const initialItem = filteredData[0];
-  const latestVal = latestItem ? latestItem.val : 0;
-  const initialVal = initialItem ? initialItem.val : 0;
-  const diff = Number((latestVal - initialVal).toFixed(2));
-  const diffPct = initialVal ? Math.abs((diff / initialVal) * 100).toFixed(1) : '0.0';
+  const latestVal = latestItem?.val ?? null;
+  const initialVal = initialItem?.val ?? null;
+  const hasData = latestVal != null && initialVal != null;
+  const diff = hasData ? Number((latestVal - initialVal).toFixed(2)) : 0;
+  const diffPct = hasData && initialVal ? Math.abs((diff / initialVal) * 100).toFixed(1) : '0.0';
 
   // Favorable: Weight/Waist decrease is good (diff <= 0); Adherence/Cardio increase is good (diff >= 0)
   const isFavorable = (activeTab === 'weight' || activeTab === 'waist') ? diff <= 0 : diff >= 0;
@@ -542,14 +482,14 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
         <div className={styles.statBoxRight}>
           <span className={styles.statBoxLabel}>Latest</span>
           <span className={styles.statBoxValue}>
-            {latestVal} <span style={{ fontSize: '1rem', fontWeight: 600 }}>{activeMeta.unit}</span>
+            {hasData ? latestVal : '—'} {hasData && <span style={{ fontSize: '1rem', fontWeight: 600 }}>{activeMeta.unit}</span>}
           </span>
-          <div className={`${styles.statBoxDelta} ${isFavorable ? styles.deltaGreen : styles.deltaRose}`}>
-            {isFavorable ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
-            <span>
-              {changeFormatted} ({diffPct}%)
-            </span>
-          </div>
+          {hasData ? (
+            <div className={`${styles.statBoxDelta} ${isFavorable ? styles.deltaGreen : styles.deltaRose}`}>
+              {isFavorable ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
+              <span>{changeFormatted} ({diffPct}%)</span>
+            </div>
+          ) : <span>No recorded measurements yet</span>}
         </div>
       </div>
 

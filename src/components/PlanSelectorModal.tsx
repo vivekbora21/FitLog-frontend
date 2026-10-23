@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
+import { parseDateKey } from '@/lib/date';
 import { Blueprint, JourneyMode, PlanRequest, PlanRoadmap, TrainingSplit } from '@/lib/types';
 import styles from './PlanSelectorModal.module.css';
 
@@ -83,7 +84,10 @@ const conservativeGoalWeight = (mode: JourneyMode, currentWeight: number, height
 /** Age in whole years from a stored `date_of_birth` (YYYY-MM-DD); undefined if absent/unparseable. */
 const ageFromDateOfBirth = (dateOfBirth?: string | null): number | undefined => {
   if (!dateOfBirth) return undefined;
-  const dob = new Date(dateOfBirth);
+  // date_of_birth is a date-only string (YYYY-MM-DD); new Date(string) parses
+  // that as UTC midnight, which can render as the prior day in local time and
+  // shift the computed age by a year near a birthday for anyone west of UTC.
+  const dob = parseDateKey(dateOfBirth);
   if (Number.isNaN(dob.getTime())) return undefined;
   const now = new Date();
   let years = now.getFullYear() - dob.getFullYear();
@@ -181,7 +185,6 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
       if (profileAge != null) setAge(profileAge);
       if (user?.profile?.sex === 'MALE' || user?.profile?.sex === 'FEMALE') setSex(user.profile.sex);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   // Close on Escape only if dismissible
@@ -287,7 +290,6 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, step, roadmapAttempt]);
 
   const needsGoalWeight = mode === 'CUT' || mode === 'BULK';
@@ -865,11 +867,11 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
                     </div>
                   </div>
 
-                  {(roadmap as any)?.engine?.can_start === false && (
+                  {roadmap.engine.can_start === false && (
                     <div className={styles.errorNote}>
                       <AlertCircle size={15} />{' '}
-                      {(roadmap as any)?.engine?.messages?.find((m: any) => m.severity === 'block')?.params?.detail ||
-                        (roadmap as any)?.engine?.messages?.find((m: any) => m.severity === 'block')?.code ||
+                      {roadmap.engine.messages.find((m) => m.severity === 'block')?.params?.detail ||
+                        roadmap.engine.messages.find((m) => m.severity === 'block')?.code ||
                         'Cannot start plan with the selected inputs. Please adjust your details.'}
                     </div>
                   )}
@@ -1019,7 +1021,7 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
                 <button
                   className={styles.submitBtn}
                   onClick={handleStart}
-                  disabled={submitting || roadmapLoading || !roadmap || (roadmap as any)?.engine?.can_start === false}
+                  disabled={submitting || roadmapLoading || !roadmap || roadmap.engine.can_start === false}
                 >
                   <Play size={15} /> {submitting ? 'Starting Plan...' : 'Start This Plan'}
                 </button>

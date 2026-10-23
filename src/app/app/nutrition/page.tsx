@@ -15,6 +15,7 @@ import {
   MealEntry,
 } from '@/lib/types';
 import { Modal } from '@/components/ui/Modal';
+import { createIdempotencyKey } from '@/lib/id';
 import { TargetsEditor } from '@/components/TargetsEditor';
 import {
   MacroSummaryCards,
@@ -132,7 +133,7 @@ export default function NutritionPage() {
   const handleAddWater = async (amount: number) => {
     const updated = loggedWaterMl + amount;
     try {
-      await api.updateWater('today', updated);
+      await api.updateWater('today', updated, createIdempotencyKey());
       await loadNutrition();
     } catch (err) {
       console.error(err);

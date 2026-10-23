@@ -283,6 +283,31 @@
   border-color: rgba(255, 255, 255, 0.4);
 }
 
+.statusBadgeMissed {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(217, 119, 6, 0.14);
+  color: #D97706;
+  font-size: 0.6875rem;
+  font-weight: 750;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  letter-spacing: 0.03em;
+}
+
+.weekDayCardActive .statusBadgeMissed {
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.weekDayCardMissed {
+  background: rgba(217, 119, 6, 0.06);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
 .statusBadgeFocus {
   display: inline-flex;
   align-items: center;

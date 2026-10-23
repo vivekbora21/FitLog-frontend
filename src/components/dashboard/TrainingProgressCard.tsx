@@ -7,7 +7,9 @@ import styles from '@/app/app/page.module.css';
 export interface TrainingExerciseProgression {
   exercise: string;
   curr: number;
-  prev: number;
+  // null when no real prior session weight exists for this lift — render as
+  // "no prior data" rather than inventing one.
+  prev: number | null;
 }
 
 interface TrainingProgressCardProps {
@@ -102,12 +104,18 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
       </div>
 
       {/* Grouped Bar Chart or Clean Empty State */}
-      {trainingProgressExercises.length > 0 ? (
+      {trainingProgressExercises.length > 0 ? (() => {
+        // Scale is derived from the actual data instead of a fixed 120 — a fixed
+        // scale silently clips/flattens any lift heavier than that ceiling.
+        const rawMax = Math.max(1, ...trainingProgressExercises.flatMap((item) => [item.curr, item.prev ?? 0]));
+        const chartMax = Math.ceil(rawMax / 30) * 30 || 30;
+        return (
         <div className={styles.chartContainer}>
           <svg viewBox="0 0 500 200" className={styles.chartSvg}>
             {/* Horizontal Gridlines */}
-            {[120, 90, 60, 30, 0].map((tick) => {
-              const y = 20 + (1 - tick / 120) * 140;
+            {[1, 0.75, 0.5, 0.25, 0].map((frac) => {
+              const tick = Math.round(chartMax * frac);
+              const y = 20 + (1 - frac) * 140;
               return (
                 <g key={tick}>
                   <line
@@ -141,32 +149,37 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
               const barGap = 4;
               const prevX = center - barWidth - barGap / 2;
               const currX = center + barGap / 2;
-              const prevHeight = Math.min(140, (item.prev / 120) * 140);
-              const currHeight = Math.min(140, (item.curr / 120) * 140);
+              const hasPrev = item.prev != null;
+              const prevHeight = hasPrev ? Math.min(140, ((item.prev as number) / chartMax) * 140) : 0;
+              const currHeight = Math.min(140, (item.curr / chartMax) * 140);
               const prevY = 160 - prevHeight;
               const currY = 160 - currHeight;
 
               return (
                 <g key={item.exercise}>
-                  {/* Previous Bar (Mint) */}
-                  <rect
-                    x={prevX}
-                    y={prevY}
-                    width={barWidth}
-                    height={prevHeight}
-                    fill="#A7E2D1"
-                    rx="4"
-                  />
-                  <text
-                    x={prevX + barWidth / 2}
-                    y={prevY - 6}
-                    fill="#475569"
-                    fontSize="10"
-                    fontWeight="700"
-                    textAnchor="middle"
-                  >
-                    {item.prev}
-                  </text>
+                  {/* Previous Bar (Mint) — omitted entirely when there's no real prior weight to show */}
+                  {hasPrev && (
+                    <>
+                      <rect
+                        x={prevX}
+                        y={prevY}
+                        width={barWidth}
+                        height={prevHeight}
+                        fill="#A7E2D1"
+                        rx="4"
+                      />
+                      <text
+                        x={prevX + barWidth / 2}
+                        y={prevY - 6}
+                        fill="#475569"
+                        fontSize="10"
+                        fontWeight="700"
+                        textAnchor="middle"
+                      >
+                        {item.prev}
+                      </text>
+                    </>
+                  )}
 
                   {/* Current Bar (Teal) */}
                   <rect
@@ -205,7 +218,8 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
             })}
           </svg>
         </div>
-      ) : (
+        );
+      })() : (
         <div className={styles.emptyCardMessage}>
           <Dumbbell size={28} className={styles.emptyIcon} />
           <h4 className={styles.emptyCardTitle}>No Strength PRs Logged Yet</h4>

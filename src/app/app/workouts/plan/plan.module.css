@@ -219,6 +219,10 @@
   background: #F59E0B;
 }
 
+.dayStatusMissed {
+  background: #D97706;
+}
+
 .dayStatusUpcoming {
   background: var(--bg-surface-elevated);
 }
@@ -329,6 +333,33 @@
 .logWorkoutCta:hover {
   background: var(--color-primary-hover);
   transform: translateY(-1px);
+}
+
+.dayCardHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: fit-content;
+}
+
+.editDayBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.editDayBtn:hover {
+  border-color: var(--border-bright);
+  background: var(--bg-surface-hover);
 }
 
 .tableWrap {

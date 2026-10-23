@@ -24,8 +24,10 @@ import {
   Calendar,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import { NutritionDayResponse } from '@/lib/types';
 import { useDomainEvent } from '@/lib/events';
+import { createIdempotencyKey } from '@/lib/id';
 import { Modal } from '@/components/ui/Modal';
 import styles from './today.module.css';
 
@@ -139,7 +141,7 @@ function TodayContent() {
   const searchParams = useSearchParams();
 
   // Current real date (e.g. 2026-10-16)
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayStr = useMemo(() => localDateKey(), []);
 
   // Selected date from URL query param, default to today
   const dateParam = searchParams.get('date');
@@ -244,7 +246,7 @@ function TodayContent() {
   const programStartDate = (programMeta?.start_date as string | undefined);
   const isPreStart = Boolean(
     (todaysWorkout as any)?.is_pre_start ||
-    (programStartDate && programStartDate > (targetDateStr || new Date().toISOString().split('T')[0]))
+    (programStartDate && programStartDate > (targetDateStr || localDateKey()))
   );
   const daysUntilStart = (todaysWorkout as any)?.days_until_start ?? 0;
 
@@ -252,7 +254,10 @@ function TodayContent() {
     if (isPreStart) return false;
     if (dayStatus === 'REST') return true;
     const label = ((todayRaw?.label as string) || '').toLowerCase();
-    if (label.includes('rest')) return true;
+    // Match the backend's own rest-day detection (analytics/views.py), which also
+    // treats "recovery" as a rest label (e.g. "Active Recovery Day") — matching only
+    // "rest" here let such a day show as REST server-side but not client-side.
+    if (label.includes('rest') || label.includes('recovery')) return true;
     const routineDetails = todayRaw?.routine_details as Record<string, unknown> | undefined;
     if (!routineDetails && !completedSession && dayStatus !== 'COMPLETED') return false;
     return false;
@@ -582,7 +587,7 @@ function TodayContent() {
     try {
       const currentWater = day?.water_consumed_ml || 0;
       const updated = currentWater + amountMl;
-      await api.updateWater(targetDateStr, updated);
+      await api.updateWater(targetDateStr, updated, createIdempotencyKey());
       setIsLogWaterOpen(false);
       setReloadKey((k) => k + 1);
     } catch (err) {
@@ -682,6 +687,7 @@ function TodayContent() {
             const isCompleted = planDay?.status === 'COMPLETED' || Boolean(planDay?.completed_session_id);
             const isRest =
               planDay?.status === 'REST' || (planDay?.label && planDay.label.toLowerCase().includes('rest'));
+            const isMissed = !isCompleted && planDay?.status === 'MISSED';
             const isSelected = wd.date === targetDateStr;
             const isToday = wd.date === todayStr;
             const shortFocus = getShortTrainingFocus(planDay?.label);
@@ -690,7 +696,7 @@ function TodayContent() {
               <div
                 key={wd.date}
                 onClick={() => router.push(`/app/today?date=${wd.date}`)}
-                className={`${styles.weekDayCard} ${isSelected ? styles.weekDayCardActive : ''}`}
+                className={`${styles.weekDayCard} ${isMissed ? styles.weekDayCardMissed : ''} ${isSelected ? styles.weekDayCardActive : ''}`}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -713,6 +719,10 @@ function TodayContent() {
                   ) : isRest ? (
                     <span className={styles.statusBadgeRest} title="Rest & Active Recovery">
                       REST
+                    </span>
+                  ) : isMissed ? (
+                    <span className={styles.statusBadgeMissed} title="Missed Workout">
+                      MISSED
                     </span>
                   ) : shortFocus ? (
                     <span className={styles.statusBadgeFocus} title={planDay?.label || 'Scheduled Workout'}>

@@ -2,19 +2,10 @@
 
 import React from 'react';
 import { Ruler, Shirt } from 'lucide-react';
+import { MeasurementOverviewItem } from '@/lib/types';
 import styles from '@/app/app/measurements/measurements.module.css';
 
-export interface OverviewItem {
-  key: string;
-  label: string;
-  category: string;
-  target_type: 'hypertrophy' | 'reduction' | 'neutral';
-  icon_type?: string;
-  current_cm: number | null;
-  baseline_cm: number | null;
-  diff_cm: number | null;
-  diff_pct: number | null;
-}
+export type OverviewItem = MeasurementOverviewItem;
 
 interface OverviewGridProps {
   items: OverviewItem[];

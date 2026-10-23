@@ -11,6 +11,18 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loading && user) {
+      if (user.role === 'SUPER_ADMIN') {
+        router.replace('/admin');
+        return;
+      }
+      if (user.role === 'GYM_OWNER') {
+        router.replace('/gym-owner');
+        return;
+      }
+      if (user.role === 'TRAINER') {
+        router.replace('/trainer');
+        return;
+      }
       const skipped = typeof window !== 'undefined' && localStorage.getItem(onboardingSkipKey(user.id));
       if (!skipped && needsOnboarding(user.profile)) {
         router.replace('/onboarding');

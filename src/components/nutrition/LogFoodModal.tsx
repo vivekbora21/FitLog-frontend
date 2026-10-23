@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Food, RecentFood, MealEntry } from '@/lib/types';
 import { api } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/id';
 
 export interface LogFoodModalProps {
   isOpen: boolean;
@@ -109,6 +110,9 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
 
   const handleSubmit = async () => {
     setSaving(true);
+    // One key per submit attempt: a network-timeout retry resends this same
+    // key, so the server treats it as the original write, not a duplicate meal.
+    const idempotencyKey = createIdempotencyKey();
     try {
       if (modalMode === 'manual') {
         if (!manualName.trim()) {
@@ -140,6 +144,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             food: food.id,
             quantity: qty,
             servings: qty,
+            idempotency_key: idempotencyKey,
           });
         } else {
           await api.addMeal({
@@ -151,6 +156,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             protein_g: totalProtein,
             carbs_g: totalCarbs,
             fat_g: totalFat,
+            idempotency_key: idempotencyKey,
           });
         }
       } else {
@@ -168,6 +174,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             food: foodId,
             quantity: qty,
             servings: qty,
+            idempotency_key: idempotencyKey,
           });
         } else {
           const scaled = scaleFood(selectedFood, qty);
@@ -177,6 +184,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             quantity: qty,
             servings: qty,
             ...scaled,
+            idempotency_key: idempotencyKey,
           });
         }
       }

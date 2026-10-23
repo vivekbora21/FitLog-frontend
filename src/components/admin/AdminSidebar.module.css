@@ -1,0 +1,237 @@
+/* Distinct sidebar tint for the Super Admin portal — a cool slate wash so it
+   reads as "platform-level" next to the member app's white and the Gym
+   Owner module's emerald tint. :global() keeps this rule's specificity above
+   the shared .app-sidebar background regardless of CSS load order. */
+:global(.app-sidebar).sidebarTint {
+  background: #EEF2F6;
+}
+
+.header {
+  height: var(--header-height, 64px);
+  box-sizing: border-box;
+  padding: 0 1rem 0 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.headerCollapsed {
+  padding: 0 0.5rem;
+  justify-content: center;
+}
+
+.logoCollapsed {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.logoCollapsed:hover {
+  transform: scale(1.05);
+}
+
+.brandLink {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.brandIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #0A6C58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(10, 108, 88, 0.25);
+}
+
+.brandTitle {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: #0F172A;
+}
+
+.adminBadge {
+  font-size: 0.625rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 108, 88, 0.35);
+  color: #0A6C58;
+  background: rgba(10, 108, 88, 0.06);
+  white-space: nowrap;
+}
+
+.navList {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.navListCollapsed {
+  padding: 0.75rem 0.4rem;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #475569;
+  text-decoration: none;
+  transition: all 150ms ease;
+}
+
+.navItem:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.navItemCollapsed {
+  justify-content: center;
+  padding: 0.625rem 0;
+  gap: 0;
+}
+
+.navItemActive {
+  background: #E6F7F2 !important;
+  color: #0A6C58 !important;
+  font-weight: 600 !important;
+}
+
+.activeIndicator {
+  display: none;
+}
+
+.navItemIcon {
+  flex-shrink: 0;
+  color: #64748B;
+}
+
+.navItemActive .navItemIcon {
+  color: #0A6C58 !important;
+}
+
+.navItemLabel {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 8px 8px 4px 8px;
+}
+
+.sectionHeader {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 1rem 0.5rem 0.35rem 0.5rem;
+}
+
+.quickActionWrap {
+  padding: 1rem 0.85rem;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  justify-content: center;
+}
+
+.quickActionWrapCollapsed {
+  padding: 0.65rem 0.4rem;
+}
+
+.bottomBarRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.bottomUserAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #0A6C58;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 750;
+  font-size: 0.8125rem;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+}
+
+.actionBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: #0A6C58;
+  color: #FFFFFF;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.2);
+  transition: background 150ms ease;
+  text-decoration: none;
+}
+
+.actionBtn:hover {
+  background: #085A4A;
+  color: #FFFFFF;
+}
+
+.quickActionBtnCollapsed {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #0A6C58;
+  color: #FFFFFF;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(10, 108, 88, 0.3);
+  transition: transform var(--transition-fast);
+  text-decoration: none;
+}
+
+.quickActionBtnCollapsed:hover {
+  transform: scale(1.05);
+  color: #FFFFFF;
+}

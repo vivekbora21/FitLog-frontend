@@ -56,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
             <X size={20} />
           </button>
         </div>
-        <div>{children}</div>
+        <div className={styles.modalBody}>{children}</div>
       </div>
     </div>
   );

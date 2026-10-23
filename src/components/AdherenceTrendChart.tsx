@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { HelpCircle, CalendarCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 import styles from './AnalyticsCharts.module.css';
 
 export interface WeeklyReviewItem {
@@ -11,7 +11,7 @@ export interface WeeklyReviewItem {
   workouts_target?: number;
   avg_weight?: number | null;
   avg_calories?: number | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface AdherenceTrendChartProps {
@@ -93,8 +93,6 @@ export const AdherenceTrendChart: React.FC<AdherenceTrendChartProps> = ({
   const chartHeight = height - paddingTop - paddingBottom;
   const chartWidth = width - paddingLeft - paddingRight;
 
-  const yMin = 0;
-  const yMax = 100;
   const getY = (val: number) => height - paddingBottom - (val / 100) * chartHeight;
 
   // 85% Target Adherence Line Y

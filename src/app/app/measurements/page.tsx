@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Ruler, Scale, Plus } from 'lucide-react';
 import { api } from '@/lib/api';
-import { BodyMeasurement, WeightEntry } from '@/lib/types';
+import { BodyMeasurement, WeightEntry, MeasurementSummaryData } from '@/lib/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { TrendChartCard, TrendAnalysis, MetricTabOption } from '@/components/common/TrendChartCard';
@@ -34,39 +34,6 @@ const DEFAULT_OVERVIEW_SITES = [
   { key: 'calves_cm', label: 'Calves', category: 'legs', target_type: 'hypertrophy' as const, icon_type: 'calves' },
   { key: 'neck_cm', label: 'Neck', category: 'torso', target_type: 'neutral' as const, icon_type: 'neck' },
 ];
-
-interface MeasurementSummaryData {
-  has_data: boolean;
-  total_logs: number;
-  kpis?: {
-    waist_change?: {
-      baseline_cm: number | null;
-      current_cm: number | null;
-      diff_cm: number | null;
-      diff_pct: number | null;
-      sparkline: number[];
-    };
-    shoulder_to_waist?: {
-      ratio: number | null;
-      target: number;
-      progress_pct: number;
-    };
-    chest_to_waist?: {
-      ratio: number | null;
-      target: number;
-      progress_pct: number;
-    };
-    measurements_logged?: {
-      total: number;
-      recent_pill: string;
-    };
-  };
-  overview?: OverviewItem[];
-  symmetry?: SymmetryItem[];
-  baseline_date?: string;
-  latest_date?: string;
-  dates?: string[];
-}
 
 export default function BodyMeasurementsPage() {
   const [measurements, setMeasurements] = useState<BodyMeasurement[]>([]);

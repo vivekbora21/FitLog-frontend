@@ -2,32 +2,11 @@
 
 import React from 'react';
 import { Ruler, Shirt, Calendar } from 'lucide-react';
+import { MeasurementSummaryData } from '@/lib/types';
 import styles from '@/app/app/measurements/measurements.module.css';
 
 interface MeasurementsKpiGridProps {
-  kpis?: {
-    waist_change?: {
-      baseline_cm: number | null;
-      current_cm: number | null;
-      diff_cm: number | null;
-      diff_pct: number | null;
-      sparkline: number[];
-    };
-    shoulder_to_waist?: {
-      ratio: number | null;
-      target: number;
-      progress_pct: number;
-    };
-    chest_to_waist?: {
-      ratio: number | null;
-      target: number;
-      progress_pct: number;
-    };
-    measurements_logged?: {
-      total: number;
-      recent_pill: string;
-    };
-  } | null;
+  kpis?: MeasurementSummaryData['kpis'] | null;
   unit: 'cm' | 'in';
 }
 

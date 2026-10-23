@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Flame, UserCheck, Plus, MessageSquare, Check, Calendar, ArrowRight, Shield } from 'lucide-react';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import { TrainerClientAssignment, AssignedWorkout, Routine } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -68,7 +69,7 @@ export default function TrainerHubPage() {
     if (!targetClient || !selectedRoutine) return;
     setSaving(true);
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = localDateKey();
       // Apex Performance Club Gym ID
       const gym = (clients[0] as any)?.trainer_membership?.gym || 'c0a80101-0000-0000-0000-000000000001';
       await api.assignWorkout({
@@ -89,7 +90,7 @@ export default function TrainerHubPage() {
           gym: gId,
           client: targetClient,
           routine: selectedRoutine,
-          scheduled_date: new Date().toISOString().split('T')[0],
+          scheduled_date: localDateKey(),
         });
         setAssignModalOpen(false);
         loadTrainerData();

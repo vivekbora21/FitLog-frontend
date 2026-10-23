@@ -2,13 +2,22 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, Dumbbell, Flag, Layers, Play, SlidersHorizontal, Repeat2, RotateCcw } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, Dumbbell, Flag, Layers, Pencil, Play, SlidersHorizontal, Repeat2, RotateCcw } from 'lucide-react';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import { useDomainEvent } from '@/lib/events';
 import { PlanSelectorModal } from '@/components/PlanSelectorModal';
 import { ExerciseModal } from '@/components/ExerciseModal';
+import { EditDayModal, EditableExercise } from '@/components/EditDayModal';
 import { Badge } from '@/components/ui/Badge';
-import { Exercise, PlanState, ProgressionRecommendation, RoutineExerciseSwap } from '@/lib/types';
+import {
+  Exercise,
+  PlanState,
+  ProgressionRecommendation,
+  RoutineExerciseSwap,
+  ProgramDay,
+  WorkoutPlanResponse,
+} from '@/lib/types';
 import styles from './plan.module.css';
 
 type PlanExercise = {
@@ -62,28 +71,6 @@ type CompletedSession = {
   exercises?: CompletedExercise[];
 };
 
-type ProgramDay = {
-  id: string;
-  day_number: number;
-  label: string;
-  is_optional: boolean;
-  status: 'UPCOMING' | 'COMPLETED' | 'MISSED' | 'REST';
-  calendar_date?: string;
-  completed_session_id?: string | null;
-  completed_session_title?: string | null;
-  completed_exercise_count?: number;
-  completed_duration_seconds?: number | null;
-  completed_volume_kg?: number | null;
-  completed_session?: CompletedSession | null;
-  workout_payload?: any;
-  routine_details?: {
-    id: string;
-    name: string;
-    description?: string;
-    exercises?: PlanExercise[];
-  };
-};
-
 function formatSeconds(seconds?: number | null) {
   if (!seconds || seconds <= 0) return null;
   const mins = Math.floor(seconds / 60);
@@ -100,29 +87,10 @@ function formatVolume(kg?: number | null) {
   return `${Math.round(kg).toLocaleString()} kg`;
 }
 
-type WorkoutPlanPayload = {
-  program: {
-    id: string;
-    name: string;
-    mode?: string;
-    mode_label?: string;
-    start_date: string;
-    original_end_date?: string;
-    effective_end_date?: string;
-    current_day: number;
-    duration_days: number;
-    start_weight_kg?: number;
-    target_weight_kg?: number;
-    target_weekly_rate_kg?: number;
-    target_cardio_minutes_early?: number;
-    target_cardio_minutes_later?: number;
-  } | null;
-  plan_state?: PlanState;
-  days: ProgramDay[];
-};
+type WorkoutPlanPayload = WorkoutPlanResponse;
 
 // Same source of truth as the Active Workout logger: server progression, then routine default.
-function plannedLoad(exercise: { progression?: ProgressionRecommendation | null; suggested_weight_kg?: number }) {
+function plannedLoad(exercise: { progression?: ProgressionRecommendation | null; suggested_weight_kg?: number | null }) {
   return exercise.progression?.recommended_weight_kg ?? exercise.suggested_weight_kg ?? null;
 }
 
@@ -142,12 +110,13 @@ export default function WorkoutPlanPage() {
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
   const [extensionBusy, setExtensionBusy] = useState(false);
+  const [isEditDayModalOpen, setIsEditDayModalOpen] = useState(false);
 
   const loadPlan = () => {
     api.getWorkoutPlan()
       .then((plan) => {
         setPayload(plan);
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = localDateKey();
         // If a day was completed today, default to that completed day so the user immediately sees what they logged today
         const completedToday = plan.days?.find(
           (d: ProgramDay) => d.status === 'COMPLETED' && (
@@ -206,7 +175,7 @@ export default function WorkoutPlanPage() {
     runSwap(swapTarget.routineExerciseId, swapTarget.dayNumber, ex.id);
   };
 
-  const handleRevertSwap = (exercise: PlanExercise, dayNumber: number) => {
+  const handleRevertSwap = (exercise: { id: string; exercise: string }, dayNumber: number) => {
     runSwap(exercise.id, dayNumber, exercise.exercise);
   };
 
@@ -222,7 +191,7 @@ export default function WorkoutPlanPage() {
       return routine.exercises;
     }
     const wp = day?.workout_payload;
-    const rawList = Array.isArray(wp) ? wp : wp?.exercises;
+    const rawList = Array.isArray(wp) ? wp : (wp as any)?.exercises;
     if (Array.isArray(rawList) && rawList.length > 0) {
       return rawList.map((item: any, idx: number) => ({
         id: item.id || `payload-ex-${idx}`,
@@ -244,13 +213,29 @@ export default function WorkoutPlanPage() {
     return [];
   }, [routine, day]);
   const completedExercises = useMemo(() => day?.completed_session?.exercises || [], [day]);
+  const editableExercises: EditableExercise[] = useMemo(
+    () =>
+      (displayExercises || []).map((exercise) => ({
+        exercise_id: exercise.swap ? exercise.swap.exercise : exercise.exercise,
+        exercise_name: exercise.swap ? exercise.swap.exercise_name : exercise.exercise_name,
+        primary_muscle: exercise.swap ? (exercise.swap.primary_muscle ?? undefined) : exercise.primary_muscle,
+        target_sets: exercise.target_sets,
+        target_reps: exercise.target_reps,
+        rest_seconds: exercise.rest_seconds,
+        target_rpe: exercise.target_rpe ?? null,
+        suggested_weight_kg: exercise.suggested_weight_kg ?? null,
+        focus: exercise.focus || '',
+        notes: exercise.notes || '',
+      })),
+    [displayExercises]
+  );
   const completed = days.filter((item) => item.status === 'COMPLETED').length;
   const completedWorkouts = planState?.completed_workout_count ?? completed;
   const progressPercent = planState?.calendar_progress_percent ?? Math.round((completedWorkouts / Math.max(duration, 1)) * 100);
   const selectedTone = day ? statusTone(day, currentDay) : null;
 
   const completedTodayDay = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = localDateKey();
     return days.find(
       (item) => item.status === 'COMPLETED' && (
         item.completed_session?.started_at?.startsWith(todayStr) ||
@@ -337,6 +322,8 @@ export default function WorkoutPlanPage() {
                   const statusClass =
                     item.status === 'COMPLETED'
                       ? styles.dayStatusCompleted
+                      : item.status === 'MISSED'
+                      ? styles.dayStatusMissed
                       : item.day_number === currentDay
                       ? styles.dayStatusToday
                       : item.is_optional
@@ -469,14 +456,25 @@ export default function WorkoutPlanPage() {
                     : (routine?.description || 'This day does not have a routine attached yet.')}
                 </p>
               </div>
-              {day?.day_number === currentDay && day?.status !== 'COMPLETED' && (
-                <Link
-                  href="/app/workouts/active"
-                  className={styles.logWorkoutCta}
-                >
-                  {completedTodayDay ? `Log Day ${day.day_number} Early` : 'Log this workout'}
-                </Link>
-              )}
+              <div className={styles.dayCardHeaderActions}>
+                {day && day.status !== 'COMPLETED' && (
+                  <button
+                    type="button"
+                    className={styles.editDayBtn}
+                    onClick={() => setIsEditDayModalOpen(true)}
+                  >
+                    <Pencil size={14} /> Edit Day
+                  </button>
+                )}
+                {day?.day_number === currentDay && day?.status !== 'COMPLETED' && (
+                  <Link
+                    href="/app/workouts/active"
+                    className={styles.logWorkoutCta}
+                  >
+                    {completedTodayDay ? `Log Day ${day.day_number} Early` : 'Log this workout'}
+                  </Link>
+                )}
+              </div>
             </div>
 
             {day?.status === 'COMPLETED' ? (
@@ -703,6 +701,17 @@ export default function WorkoutPlanPage() {
         }}
         onSelectExercise={handlePickReplacement}
       />
+
+      {day && (
+        <EditDayModal
+          isOpen={isEditDayModalOpen}
+          onClose={() => setIsEditDayModalOpen(false)}
+          dayNumber={day.day_number}
+          dayLabel={day.label}
+          initialExercises={editableExercises}
+          onSaved={loadPlan}
+        />
+      )}
     </div>
   );
 }

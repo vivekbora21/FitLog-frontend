@@ -2,18 +2,10 @@
 
 import React from 'react';
 import { ArrowLeftRight, Dumbbell, Ruler, Info } from 'lucide-react';
+import { MeasurementSymmetryItem } from '@/lib/types';
 import styles from '@/app/app/measurements/measurements.module.css';
 
-export interface SymmetryItem {
-  label: string;
-  icon_type?: string;
-  left_cm: number;
-  right_cm: number;
-  diff_cm: number;
-  is_balanced: boolean;
-  left_ratio: number;
-  right_ratio: number;
-}
+export type SymmetryItem = MeasurementSymmetryItem;
 
 interface SymmetryCardProps {
   items: SymmetryItem[];

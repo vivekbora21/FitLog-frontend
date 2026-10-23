@@ -1,13 +1,15 @@
 'use client';
 
-import React from 'react';
-import { Layers } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Layers, ChevronLeft, ChevronRight } from 'lucide-react';
 import { JourneyMuscleBreakdownEntry } from '@/lib/types';
 import styles from './planHistory.module.css';
 
 interface MuscleBreakdownCardProps {
   muscleBreakdown: JourneyMuscleBreakdownEntry[];
 }
+
+const PAGE_SIZE = 8;
 
 export const MuscleBreakdownCard: React.FC<MuscleBreakdownCardProps> = ({ muscleBreakdown }) => {
   // Use backend muscle breakdown or fallback to reference distribution
@@ -24,6 +26,14 @@ export const MuscleBreakdownCard: React.FC<MuscleBreakdownCardProps> = ({ muscle
         { muscle: 'Calves', sets: 28 },
       ];
 
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setPage((p) => Math.min(p, totalPages));
+  }, [totalPages]);
+
+  const pagedData = data.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const maxSets = Math.max(...data.map((m) => m.sets), 1);
 
   return (
@@ -43,7 +53,7 @@ export const MuscleBreakdownCard: React.FC<MuscleBreakdownCardProps> = ({ muscle
       </div>
 
       <div className={styles.muscleList}>
-        {data.slice(0, 8).map((item, idx) => {
+        {pagedData.map((item, idx) => {
           const pct = Math.round((item.sets / maxSets) * 100);
           return (
             <div key={idx} className={styles.muscleItem}>
@@ -58,6 +68,37 @@ export const MuscleBreakdownCard: React.FC<MuscleBreakdownCardProps> = ({ muscle
           );
         })}
       </div>
+
+      {totalPages > 1 && (
+        <div className={styles.scheduleFooterRow}>
+          <span className={styles.paginationInfo}>
+            Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.length)} of {data.length} muscle groups
+          </span>
+          <div className={styles.paginationControls}>
+            <button
+              type="button"
+              className={styles.pageBtn}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              aria-label="Previous page"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className={styles.paginationInfo}>
+              Page {page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              className={styles.pageBtn}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              aria-label="Next page"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

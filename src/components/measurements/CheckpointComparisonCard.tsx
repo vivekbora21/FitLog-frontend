@@ -2,17 +2,10 @@
 
 import React from 'react';
 import { Calendar, ArrowLeftRight, ArrowUpDown } from 'lucide-react';
+import { CheckpointRow } from '@/lib/types';
 import styles from '@/app/app/measurements/measurements.module.css';
 
-export interface CheckpointRow {
-  key: string;
-  site: string;
-  target_type: 'hypertrophy' | 'reduction' | 'neutral';
-  val_a_cm: number | null;
-  val_b_cm: number | null;
-  diff_cm: number | null;
-  diff_pct: number | null;
-}
+export type { CheckpointRow };
 
 interface CheckpointComparisonCardProps {
   dates: string[];

@@ -1,0 +1,106 @@
+export type GymStatus = 'Active' | 'Trial' | 'Past due' | 'Suspended';
+export type UserStatus = 'Active' | 'Inactive' | 'Suspended';
+export type UserRole = 'Member' | 'Trainer' | 'Gym Owner' | 'Super Admin';
+export type PlanTierName = 'Starter' | 'Growth' | 'Pro';
+export type BillingCycle = 'Monthly' | 'Annual';
+
+export interface AdminGym {
+  id: string;
+  name: string;
+  city: string;
+  ownerName: string;
+  ownerEmail?: string;
+  plan: PlanTierName;
+  membersCount: number;
+  status: GymStatus;
+  nextRenewal: string;
+  amountMonthly: number;
+  address?: string;
+  phone?: string;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  dbRole?: string;
+  gymName: string;
+  gymId?: string;
+  isPremium: boolean;
+  status: UserStatus;
+  joinedDate?: string;
+  avatarUrl?: string;
+}
+
+export interface AdminSubscription {
+  id: string;
+  gymId?: string;
+  gymName: string;
+  plan: PlanTierName;
+  amount: number;
+  status: GymStatus;
+  billingCycle: BillingCycle;
+  nextRenewal: string;
+  lastPaymentDate?: string;
+  invoiceId?: string;
+}
+
+export interface PlanFeatureEntitlement {
+  id: string;
+  name: string;
+  code: string;
+  description: string;
+  starter: boolean | string;
+  growth: boolean | string;
+  pro: boolean | string;
+}
+
+export interface AdminPlanTier {
+  id: string;
+  name: PlanTierName;
+  priceMonthly: number;
+  subtitle: string;
+  popular?: boolean;
+  features: string[];
+  unsupportedFeatures: string[];
+  maxMembers: number | 'Unlimited';
+  maxBranches: number | 'Unlimited';
+  supportTier: string;
+  brandingTier: string;
+  customIntegrations: boolean;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  timestamp: string;
+  adminName: string;
+  adminEmail: string;
+  action: string;
+  details: string;
+  ipAddress: string;
+  resourceType?: string;
+  resourceId?: string;
+  rawPayload?: Record<string, unknown>;
+}
+
+export interface AdminExerciseItem {
+  id: string;
+  name: string;
+  category: string;
+  muscleGroup: string;
+  equipment: string;
+  status: 'Active' | 'Inactive';
+  difficulty?: string;
+}
+
+export interface PlatformSettingsData {
+  platformName: string;
+  supportEmail: string;
+  defaultCurrency: string;
+  timezone: string;
+  maintenanceMode: boolean;
+  allowRegistrations: boolean;
+  enforceMFA: boolean;
+  sessionTimeoutMinutes: number;
+}

@@ -41,41 +41,21 @@ function StatTile({
   );
 }
 
-export interface WeightTrendPoint {
-  date: string;
-  label: string;
-  weight_kg: number;
-  waist_cm?: number | null;
-}
+import {
+  WeightTrendPoint,
+  VolumeTrendPoint,
+  NutritionTrendPoint,
+  CaloriesBurnedTrendPoint,
+  DashboardTrends,
+} from '@/lib/types';
 
-export interface VolumeTrendPoint {
-  date: string;
-  label: string;
-  title: string;
-  volume_kg: number;
-}
-
-export interface NutritionTrendPoint {
-  date: string;
-  label: string;
-  calories: number;
-  calories_target: number;
-  protein: number;
-  protein_target: number;
-}
-
-export interface CaloriesBurnedTrendPoint {
-  date: string;
-  label: string;
-  calories_burned: number;
-}
-
-export interface DashboardTrends {
-  weight?: WeightTrendPoint[];
-  volume?: VolumeTrendPoint[];
-  nutrition?: NutritionTrendPoint[];
-  calories_burned?: CaloriesBurnedTrendPoint[];
-}
+export type {
+  WeightTrendPoint,
+  VolumeTrendPoint,
+  NutritionTrendPoint,
+  CaloriesBurnedTrendPoint,
+  DashboardTrends,
+};
 
 interface DashboardChartsProps {
   trends?: DashboardTrends;
@@ -83,7 +63,6 @@ interface DashboardChartsProps {
   dailyCaloriesTarget?: number;
   weeklyCaloriesBurnedTarget?: number;
   programDuration?: number;
-  modeLabel?: string;
 }
 
 export function DashboardCharts({
@@ -92,14 +71,13 @@ export function DashboardCharts({
   dailyCaloriesTarget,
   weeklyCaloriesBurnedTarget,
   programDuration = 60,
-  modeLabel = 'Goal',
 }: DashboardChartsProps) {
   const [activeTab, setActiveTab] = useState<'weight' | 'volume' | 'nutrition' | 'burned'>('weight');
 
-  const weightPoints = trends?.weight || [];
-  const volumePoints = trends?.volume || [];
-  const nutritionPoints = trends?.nutrition || [];
-  const caloriesBurnedPoints = trends?.calories_burned || [];
+  const weightPoints = useMemo(() => trends?.weight || [], [trends]);
+  const volumePoints = useMemo(() => trends?.volume || [], [trends]);
+  const nutritionPoints = useMemo(() => trends?.nutrition || [], [trends]);
+  const caloriesBurnedPoints = useMemo(() => trends?.calories_burned || [], [trends]);
 
   // Weight metrics calculations
   const weightMetrics = useMemo(() => {

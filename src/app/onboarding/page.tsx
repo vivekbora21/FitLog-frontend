@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import { onboardingSkipKey } from '@/lib/onboarding';
 import { JourneyMode } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
@@ -60,7 +61,7 @@ const BLUEPRINTS: BlueprintOption[] = [
     durationDays: 90,
     description: 'Clean surplus pacing to maximize hypertrophy without accumulating excess body fat.',
     pacing: '+0.3 kg / week',
-    targetDeltaKg: 3.8,
+    targetDeltaKg: 3.9,
     matchingGoal: 'HYPERTROPHY',
   },
   {
@@ -129,6 +130,28 @@ function calculateAge(dobStr?: string | null): number | null {
 }
 
 const round1 = (n: number) => Number(n.toFixed(1));
+
+/**
+ * Onboarding is intentionally a condensed plan wizard, but it must save plans
+ * through the same contract as the full web/mobile plan builders.  The plan
+ * catalog uses slugs while this screen's legacy copy uses display IDs.
+ */
+const BLUEPRINT_SLUG_BY_ID: Record<string, string> = {
+  CUT_60: 'cut-60',
+  BULK_90: 'bulk-90',
+  FOCUS_30: 'focus-30',
+  HABIT_21: 'habit-21',
+};
+
+// Keep the condensed onboarding schedule aligned with the mobile wizard's
+// canonical defaults so identical inputs produce identical roadmap dates.
+const DEFAULT_WEEKDAYS_BY_FREQUENCY: Record<number, number[]> = {
+  2: [1, 4],
+  3: [1, 3, 5],
+  4: [1, 2, 4, 6],
+  5: [1, 2, 4, 5, 6],
+  6: [1, 2, 3, 4, 5, 6],
+};
 
 export default function WebOnboardingPage() {
   const router = useRouter();
@@ -261,18 +284,29 @@ export default function WebOnboardingPage() {
         console.warn('Macro target calibration warning:', targetErr);
       }
 
-      // 4. Start journey plan if chosen
+      // 4. Create the plan through the canonical guided-plan endpoint. Keep
+      // this payload equivalent to mobile's plan wizard: same blueprint,
+      // duration, weekday schedule, profile inputs, and engine defaults.
       if (selectedPlanId && selectedPlanId !== 'LATER') {
         const bp = BLUEPRINTS.find((b) => b.id === selectedPlanId);
         if (bp) {
-          const calcTarget = weightVal ? round1(weightVal + bp.targetDeltaKg) : undefined;
-          await api.startJourney({
-            blueprint: bp.id,
-            name: bp.name,
+          const calcTarget = weightVal && (bp.mode === 'CUT' || bp.mode === 'BULK' || bp.mode === 'FOCUS' || bp.mode === 'HABIT')
+            ? round1(weightVal + bp.targetDeltaKg)
+            : undefined;
+          await api.createPlan({
+            blueprint_slug: BLUEPRINT_SLUG_BY_ID[bp.id],
             mode: bp.mode,
             duration_days: bp.durationDays,
-            start_weight_kg: weightVal || undefined,
-            target_weight_kg: calcTarget,
+            days_per_week: workouts,
+            weekdays: DEFAULT_WEEKDAYS_BY_FREQUENCY[workouts],
+            current_weight_kg: weightVal as number,
+            goal_weight_kg: calcTarget,
+            height_cm: heightVal as number,
+            age: parsedAge as number,
+            sex: sex as 'MALE' | 'FEMALE',
+            equipment_level: 'full_gym',
+            experience: 'INTERMEDIATE',
+            name: bp.name,
           });
         }
       }
@@ -414,8 +448,8 @@ export default function WebOnboardingPage() {
                 <input
                   type="date"
                   className={`${styles.input} ${errors.dob ? styles.inputError : ''}`}
-                  value={dob}
-                  max={new Date().toISOString().split('T')[0]}
+                  max={localDateKey()}
+                  min={localDateKey(new Date(new Date().getFullYear() - 100, new Date().getMonth(), new Date().getDate()))}
                   onChange={(e) => setDob(e.target.value)}
                 />
                 {errors.dob ? (

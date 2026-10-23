@@ -36,6 +36,14 @@ interface FormState {
 
 type FieldName = keyof FormState;
 
+type AccountType = 'USER' | 'GYM_OWNER' | 'TRAINER';
+
+const ACCOUNT_TYPE_OPTIONS: { value: AccountType; label: string }[] = [
+  { value: 'USER', label: 'Member' },
+  { value: 'GYM_OWNER', label: 'Gym Owner' },
+  { value: 'TRAINER', label: 'Trainer' },
+];
+
 export default function SignupPage() {
   const router = useRouter();
   const { register } = useAuth();
@@ -48,6 +56,7 @@ export default function SignupPage() {
     confirmPassword: '',
   });
 
+  const [accountType, setAccountType] = useState<AccountType>('USER');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -152,13 +161,20 @@ export default function SignupPage() {
 
     setSubmitting(true);
     try {
-      await register({
+      const registeredUser = await register({
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         first_name: formData.firstName.trim(),
         last_name: formData.lastName.trim(),
+        account_type: accountType,
       });
-      router.push('/onboarding');
+      if (registeredUser.role === 'GYM_OWNER') {
+        router.push('/gym-owner');
+      } else if (registeredUser.role === 'TRAINER') {
+        router.push('/trainer');
+      } else {
+        router.push('/onboarding');
+      }
     } catch (err: any) {
       const { generalMessage, fieldErrors: serverFieldErrors } = parseBackendError(err);
       setGeneralError(generalMessage);
@@ -228,6 +244,25 @@ export default function SignupPage() {
             )}
 
             <form onSubmit={handleSubmit} noValidate>
+              {/* Account Type */}
+              <div className={styles.inputGroup}>
+                <label className={styles.label}>
+                  <span>I am a...</span>
+                </label>
+                <div className={styles.segmentedControl}>
+                  {ACCOUNT_TYPE_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={`${styles.segmentBtn} ${accountType === option.value ? styles.segmentBtnActive : ''}`}
+                      onClick={() => setAccountType(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* First & Last Name */}
               <div className={styles.nameRow}>
                 <div className={styles.inputGroup}>

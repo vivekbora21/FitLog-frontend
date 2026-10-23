@@ -80,11 +80,14 @@ export const PlanHeroBanner: React.FC<PlanHeroBannerProps> = ({
   onOpenPlanSelector,
   onOpenLogWeight,
 }) => {
-  const currentDay = program.current_day || 1;
   const totalDays = program.duration_days || 60;
   const modeLabel = program.mode_label || (program.mode ? `${program.mode} Mode` : 'Recomp Mode');
 
-  const daysRemaining = Math.max(0, totalDays - currentDay);
+  // Calendar-based, same source of truth as the date range shown next to it
+  // (program.current_day is a status-driven pointer that can drift from the
+  // calendar when days are missed or completed out of order).
+  const currentDay = Math.min(totalDays, program.elapsed_calendar_days ?? program.current_day ?? 1);
+  const daysRemaining = program.remaining_calendar_days ?? Math.max(0, totalDays - currentDay);
   const dateRangeFormatted = formatDateRange(program.start_date, program.end_date);
 
   const startDateObj = parseDateSafe(program.start_date);

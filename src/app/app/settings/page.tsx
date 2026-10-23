@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { UserCog, Dumbbell, KeyRound, Download, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { localDateKey } from '@/lib/date';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { TargetsEditor } from '@/components/TargetsEditor';
@@ -159,7 +160,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `fitlog-export-${new Date().toISOString().slice(0, 10)}.pdf`;
+      link.download = `fitlog-export-${localDateKey()}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

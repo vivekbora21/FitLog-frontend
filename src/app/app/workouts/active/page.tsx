@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, Suspense, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Plus, Trash2, Check, Trophy, X, Dumbbell, Sparkles, ArrowRight, CheckCircle2, Clock, Calendar } from 'lucide-react';
 import { api } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/id';
 import { Exercise, ProgressionRecommendation, Routine, RoutineExerciseSwap } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -86,15 +87,14 @@ function ActiveWorkoutLoggerInner() {
   // (double-click, request timeout + retry) is recognized by the backend as the same
   // attempt instead of creating a duplicate session. A lazy useState initializer (not
   // useRef, which re-evaluates its argument every render) runs this exactly once.
-  const [idempotencyKey] = useState(
-    () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
-  );
+  const [idempotencyKey] = useState(() => createIdempotencyKey());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [finishModalOpen, setFinishModalOpen] = useState(false);
   const [overallRpe, setOverallRpe] = useState<number>(8);
   const [workoutNotes, setWorkoutNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(routineId);
+  const [activeProgramDayId, setActiveProgramDayId] = useState<string | null>(null);
 
   // Load routine details or completed workout for today
   useEffect(() => {
@@ -140,6 +140,7 @@ function ActiveWorkoutLoggerInner() {
         }
 
         const current = await api.getTodaysWorkout();
+        setActiveProgramDayId(current?.today?.id || null);
 
         // If today's workout has already been completed, and user is not explicitly starting a new session:
         if (!isForceNew && (current?.today?.status === 'COMPLETED' || current?.today?.completed_session)) {
@@ -326,6 +327,7 @@ function ActiveWorkoutLoggerInner() {
         notes: workoutNotes,
         routine: activeRoutineId,
         assigned_workout: assignedId || null,
+        program_day_id: activeProgramDayId,
         idempotency_key: idempotencyKey,
         exercises: exercises.map((ex, orderIdx) => ({
           exercise: ex.exerciseId,

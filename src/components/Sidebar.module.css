@@ -1,3 +1,7 @@
+/* This is the member app's sidebar — kept on the shared .app-sidebar white
+   background intentionally, as the default/home portal next to Admin's
+   slate tint and Gym Owner's emerald tint. */
+
 .header {
   height: var(--header-height, 64px);
   box-sizing: border-box;
