@@ -27,7 +27,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, centerValue, cen
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
       <svg width={size} height={size} viewBox="0 0 160 160">
-        <circle cx="80" cy="80" r={radius} fill="none" stroke="#F1F5F9" strokeWidth="18" />
+        <circle cx="80" cy="80" r={radius} fill="none" stroke="var(--track-subtle)" strokeWidth="18" />
         {segments.map(({ slice, dash, offset }) => (
           <circle
             key={slice.label}
@@ -43,10 +43,10 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, centerValue, cen
             transform="rotate(-90 80 80)"
           />
         ))}
-        <text x="80" y="76" textAnchor="middle" fontFamily="Outfit, sans-serif" fontSize="22" fontWeight="800" fill="#0F172A">
+        <text x="80" y="76" textAnchor="middle" fontFamily="Outfit, sans-serif" fontSize="22" fontWeight="800" fill="var(--text-primary)">
           {centerValue}
         </text>
-        <text x="80" y="94" textAnchor="middle" fontSize="10" fill="#64748B">
+        <text x="80" y="94" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
           {centerLabel}
         </text>
       </svg>

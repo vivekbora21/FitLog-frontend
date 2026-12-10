@@ -7,6 +7,8 @@ import { Sidebar } from '@/components/Sidebar';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { needsOnboarding, onboardingSkipKey } from '@/lib/onboarding';
+import { domainEvents } from '@/lib/events';
+import { isPlanGatedRoute } from '@/lib/planGating';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -53,23 +55,53 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       checkJourney();
     };
     window.addEventListener('fitlog:journey-updated', handleUpdate);
+    // Plan creation/extension triggered from pages other than /app and
+    // /onboarding (e.g. Review, Workout Plan) only emit on the domain event
+    // bus, not the raw window event — listen to both so this gate never
+    // acts on stale "no active plan" state after a plan change elsewhere.
+    const unsubscribe = domainEvents.subscribe('plan-updated', handleUpdate);
     return () => {
       isMounted = false;
       window.removeEventListener('fitlog:journey-updated', handleUpdate);
+      unsubscribe();
     };
   }, [loading, user]);
 
   useEffect(() => {
-    if (journeyChecked && hasProgram === false) {
-      const allowedWithoutProgram = ['/app', '/app/today', '/app/settings', '/app/guidelines', '/app/gym', '/app/trainer'];
-      const isAllowed = allowedWithoutProgram.some(
-        (p) => pathname === p || pathname.startsWith(p + '/')
-      );
-      if (!isAllowed) {
-        router.replace('/app');
-      }
+    if (journeyChecked && hasProgram === false && isPlanGatedRoute(pathname)) {
+      router.replace('/app');
     }
   }, [journeyChecked, hasProgram, pathname, router]);
+
+  useEffect(() => {
+    const map: Record<string, string> = {
+      '/app': 'Dashboard',
+      '/app/today': "Today's Workout",
+      '/app/workouts': 'Workout History',
+      '/app/workouts/active': 'Active Workout',
+      '/app/workouts/plan': 'Workout Plan',
+      '/app/workouts/plan/history': 'Plan History',
+      '/app/workouts/routines': 'Workout Routines',
+      '/app/exercises': 'Exercise Library',
+      '/app/nutrition': 'Nutrition & Macros',
+      '/app/daily': 'Daily Log',
+      '/app/measurements': 'Body Measurements',
+      '/app/progress': 'Journey Progress',
+      '/app/review': 'Weekly Review',
+      '/app/guidelines': 'Program Guidelines',
+      '/app/expectations': 'Milestones',
+      '/app/gyms': 'Find a Gym',
+      '/app/gym': 'Gym Admin',
+      '/app/trainer': 'Trainer Hub',
+      '/app/settings': 'Profile & Settings',
+    };
+    const match = Object.entries(map).find(([route]) =>
+      route === '/app' ? pathname === '/app' : pathname === route || pathname.startsWith(`${route}/`)
+    );
+    if (match) {
+      document.title = `${match[1]} | FitLog Pro`;
+    }
+  }, [pathname]);
 
   const handleToggleSidebar = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {

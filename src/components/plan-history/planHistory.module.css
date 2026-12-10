@@ -1,176 +1,291 @@
-/* FITLOG PRO - Plan History & Progress Styles */
+/* FITLOG PRO - Journey Progress & Analytics Styles (Precision Athletic Minimalism) */
 
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.35rem;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
 }
 
-/* Breadcrumb Navigation */
+/* Top Utility Bar (Breadcrumbs + Cross-Page Quick Links) */
+.topUtilityBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .breadcrumbs {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8125rem;
-  color: #64748b;
-  margin-bottom: -0.5rem;
+  color: var(--text-muted);
 }
 
 .breadcrumbLink {
-  color: #64748b;
+  color: var(--text-secondary);
   text-decoration: none;
+  font-weight: 500;
   transition: color 0.15s ease;
 }
 
 .breadcrumbLink:hover {
-  color: #10b981;
+  color: var(--color-primary-light);
 }
 
 .breadcrumbCurrent {
-  color: #0f172a;
-  font-weight: 600;
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
-/* Top Hero Banner */
+.quickNavPills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.quickNavLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.quickNavLink:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+  background: var(--chip-emerald);
+}
+
+/* ================= OBSIDIAN PROGRESS COMMAND BANNER ================= */
 .heroBanner {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  padding: 1.5rem 1.75rem;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #090d16;
+  color: #ffffff;
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  box-shadow: var(--shadow-md);
+}
+
+.heroBg {
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(9, 13, 22, 0.96) 0%,
+    rgba(9, 13, 22, 0.86) 56%,
+    rgba(9, 13, 22, 0.48) 100%
+  );
+  z-index: 1;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem 1.85rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   flex-wrap: wrap;
+}
+
+.heroMainWrap {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex: 1;
+  min-width: 280px;
+}
+
+.heroRingWrap {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroRingSvg {
+  display: block;
+}
+
+.heroRingLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroRingLabel strong {
+  font-family: Outfit, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.heroRingLabel span {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #34d399;
+  margin-top: 2px;
 }
 
 .heroLeft {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .heroBadgeRow {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .dayPill {
-  background: #10b981;
+  background: #0f766e;
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 0.25rem 0.75rem;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.7rem;
   border-radius: 9999px;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .modePill {
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
-  font-size: 0.75rem;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.25rem 0.75rem;
+  padding: 0.24rem 0.7rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .statusPill {
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.625rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.24rem 0.65rem;
   border-radius: 9999px;
 }
 
 .heroTitle {
-  font-size: 2rem;
+  font-size: 1.85rem;
   font-weight: 800;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #0f172a;
+  color: #ffffff;
   margin: 0;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .heroSubtitle {
-  font-size: 0.875rem;
-  color: #64748b;
+  font-size: 0.85rem;
+  color: #cbd5e1;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 0.625rem;
   flex-wrap: wrap;
-  line-height: 1.5;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 .heroMetaItem {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.875rem;
-  color: #475569;
+  gap: 0.375rem;
+  color: #cbd5e1;
   font-weight: 500;
 }
 
 .heroMetaItem strong {
-  color: #0f172a;
+  color: #ffffff;
   font-weight: 700;
 }
 
 .metaIcon {
-  color: #10b981;
+  color: #34d399;
   flex-shrink: 0;
 }
 
 .metaDot {
-  color: #cbd5e1;
+  color: rgba(255, 255, 255, 0.28);
   font-weight: 700;
   font-size: 0.75rem;
   user-select: none;
 }
 
 .remainingBadge {
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
-  font-size: 0.75rem;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  letter-spacing: 0.01em;
+  border: 1px solid rgba(52, 211, 153, 0.3);
   margin-left: 0.25rem;
   white-space: nowrap;
 }
 
 .completedBadge {
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   margin-left: 0.25rem;
   white-space: nowrap;
 }
 
 .corridorArrow {
-  color: #94a3b8;
+  color: #34d399;
   margin: 0 0.25rem;
   vertical-align: middle;
 }
@@ -183,33 +298,32 @@
 }
 
 .primaryActionBtn {
-  background: #10b981;
+  background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);
   color: #ffffff;
-  border: none;
-  border-radius: 0.625rem;
-  padding: 0.625rem 1.25rem;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 0.7rem;
+  padding: 0.65rem 1.25rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: 0 1px 2px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.35);
 }
 
 .primaryActionBtn:hover {
-  background: #059669;
   transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.42);
 }
 
 .secondaryActionBtn {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.625rem;
-  padding: 0.625rem 1.125rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.7rem;
+  padding: 0.65rem 1.125rem;
   font-size: 0.875rem;
   font-weight: 600;
   display: inline-flex;
@@ -217,44 +331,244 @@
   gap: 0.5rem;
   cursor: pointer;
   transition: all 0.15s ease;
+  backdrop-filter: blur(8px);
 }
 
 .secondaryActionBtn:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
-/* 4 Top Metric Cards */
-.metricsGrid {
+/* ================= CARD MANAGEMENT TOOLBAR ================= */
+.cardManagerBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  flex-wrap: wrap;
+}
+
+.cardManagerLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cardManagerEyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.cardManagerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.manageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.manageBtn:hover,
+.manageBtnActive {
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+  background: var(--chip-emerald);
+}
+
+.resetLayoutBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px dashed var(--border-bright);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resetLayoutBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+.cardManagerDrawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.cardManagerDrawerTitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.cardToggleGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cardToggleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid;
+  transition: all 0.15s ease;
+}
+
+.cardToggleChipOn {
+  background: var(--chip-emerald);
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+}
+
+.cardToggleChipOff {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.singleColumnGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 1.25rem;
   width: 100%;
 }
 
+.managedCardWrap {
+  min-width: 0;
+}
+
+.collapsibleBlock {
+  position: relative;
+  width: 100%;
+}
+
+.collapsedBanner {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.35rem;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-bright);
+  border-radius: 14px;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.collapsedBannerAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-primary-light);
+  font-size: 0.8rem;
+}
+
+.collapseCornerBtn {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.collapseCornerBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+}
+
+/* ================= TOP 4 METRIC CARDS ================= */
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+  width: 100%;
+}
+
 .metricCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  padding: 1.25rem 1.35rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--color-primary);
+  border-radius: 16px;
+  padding: 1.2rem 1.3rem;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   position: relative;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  font-variant-numeric: tabular-nums;
 }
 
 .metricCard:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.metricCardEmerald {
+  border-top-color: #10b981;
+}
+
+.metricCardCyan {
+  border-top-color: #0284c7;
+}
+
+.metricCardAmber {
+  border-top-color: #ea580c;
 }
 
 .metricCardHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
 }
 
 .metricCardTitleWrap {
@@ -266,41 +580,72 @@
 .metricIconBox {
   width: 32px;
   height: 32px;
-  border-radius: 0.5rem;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  background: var(--chip-emerald);
+  color: var(--color-primary-light);
+  flex-shrink: 0;
+}
+
+.metricIconEmerald {
+  background: var(--chip-emerald);
+  color: #10b981;
+}
+
+.metricIconCyan {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0ea5e9;
+}
+
+.metricIconAmber {
+  background: rgba(234, 88, 12, 0.14);
+  color: #f97316;
 }
 
 .metricCardLabel {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .deltaBadgeGreen {
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
-  font-size: 0.75rem;
+  background: var(--chip-emerald);
+  color: var(--color-primary-light);
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  white-space: nowrap;
 }
 
 .deltaBadgeAmber {
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
-  font-size: 0.75rem;
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.statusPillCyan {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0ea5e9;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  white-space: nowrap;
 }
 
 .metricBigNumberRow {
@@ -313,20 +658,49 @@
   font-size: 1.875rem;
   font-weight: 800;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .metricUnit {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #64748b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.metricStatusHeadline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.metricStatusTitle {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+}
+
+.metricStatusSub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.metricHighlightEmerald {
+  color: var(--color-primary-light);
+  font-weight: 700;
+}
+
+.metricMeterCaption {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
 }
 
 .metricProgressTrack {
   width: 100%;
   height: 8px;
-  background: #f1f5f9;
+  background: var(--bg-surface-elevated);
   border-radius: 9999px;
   overflow: hidden;
   position: relative;
@@ -334,29 +708,39 @@
 
 .metricProgressFill {
   height: 100%;
-  background: #10b981;
+  background: linear-gradient(90deg, #0f766e, #10b981);
   border-radius: 9999px;
   transition: width 0.4s ease;
 }
 
+.metricProgressFillCyan {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
 .metricCardFooter {
-  font-size: 0.8125rem;
-  color: #64748b;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.metricCardFooter strong {
+  color: var(--text-primary);
 }
 
 .encouragementTag {
-  background: rgba(16, 185, 129, 0.12);
-  color: #047857;
-  font-size: 0.75rem;
+  background: var(--chip-emerald);
+  color: var(--color-primary-light);
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.25rem 0.65rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 /* Circular Progress Meter */
@@ -374,7 +758,7 @@
 
 .circularMeterBg {
   fill: none;
-  stroke: #e2e8f0;
+  stroke: var(--border-subtle);
   stroke-width: 6;
 }
 
@@ -386,7 +770,7 @@
   transition: stroke-dashoffset 0.5s ease;
 }
 
-/* Middle Section: Trends Chart & Training Frequency */
+/* ================= MIDDLE & BOTTOM PANELS ================= */
 .midSectionGrid {
   display: grid;
   grid-template-columns: 1.7fr 1.3fr;
@@ -395,14 +779,15 @@
 }
 
 .panelCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
   padding: 1.35rem 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 1.125rem;
+  min-width: 0;
 }
 
 .panelHeader {
@@ -420,66 +805,30 @@
 }
 
 .panelTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 0.96rem;
+  font-weight: 800;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-primary);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
-/* View Switch Tabs */
-.viewTabsList {
-  display: flex;
-  align-items: center;
-  background: #f1f5f9;
-  border-radius: 0.5rem;
-  padding: 3px;
-  gap: 2px;
-}
-
-.viewTabBtn {
-  background: transparent;
-  border: none;
-  padding: 0.35rem 0.75rem;
+.panelSubtitle {
   font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  color: var(--text-secondary);
 }
 
-.viewTabBtnActive {
-  background: #ffffff;
-  color: #047857;
-  font-weight: 700;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-
-/* Trend Chart Callout Box */
-.trendCalloutBox {
+.panelMetaBadge {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.625rem;
-  padding: 0.4rem 0.85rem;
-}
-
-.trendCalloutVal {
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: #0f172a;
-  font-family: 'Outfit', sans-serif;
-}
-
-.trendCalloutSub {
+  align-items: center;
+  gap: 4px;
   font-size: 0.75rem;
-  color: #059669;
+  color: var(--text-secondary);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: 8px;
   font-weight: 600;
 }
 
@@ -488,10 +837,11 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.75rem;
-  padding: 0.75rem;
-  background: #f8fafc;
-  border-radius: 0.625rem;
-  border: 1px solid #f1f5f9;
+  padding: 0.85rem;
+  background: var(--bg-surface-elevated);
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
 }
 
 .freqStatItem {
@@ -502,15 +852,16 @@
 
 .freqStatLabel {
   font-size: 0.7rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 700;
+  color: var(--text-muted);
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .freqStatValue {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   font-family: 'Outfit', sans-serif;
 }
 
@@ -519,9 +870,10 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  height: 150px;
+  height: 155px;
   padding-top: 1rem;
   gap: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .barCol {
@@ -531,15 +883,15 @@
   align-items: center;
   height: 100%;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .barTrack {
   width: 100%;
-  max-width: 44px;
+  max-width: 46px;
   height: 110px;
-  background: #f1f5f9;
-  border-radius: 0.5rem;
+  background: var(--bg-surface-elevated);
+  border-radius: 10px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -548,28 +900,27 @@
 
 .barFill {
   width: 100%;
-  background: #10b981;
-  border-radius: 0.5rem 0.5rem 0 0;
+  background: linear-gradient(180deg, #34d399 0%, #0f766e 100%);
+  border-radius: 8px 8px 0 0;
   transition: height 0.4s ease;
 }
 
 .barValueTag {
   font-size: 0.72rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 2px;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 .barLabelTag {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-secondary);
 }
 
-/* Bottom Section: Muscle Group Breakdown & Exercise Table */
+/* Bottom Section */
 .botSectionGrid {
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
+  grid-template-columns: 1fr 1.35fr;
   gap: 1.25rem;
   width: 100%;
 }
@@ -578,7 +929,8 @@
 .muscleList {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .muscleItem {
@@ -596,35 +948,64 @@
 
 .muscleName {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .muscleSets {
   font-weight: 700;
-  color: #059669;
+  color: var(--color-primary-light);
 }
 
 .muscleBarTrack {
   width: 100%;
-  height: 7px;
-  background: #f1f5f9;
+  height: 8px;
+  background: var(--bg-surface-elevated);
   border-radius: 9999px;
   overflow: hidden;
 }
 
 .muscleBarFill {
   height: 100%;
-  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+  background: linear-gradient(90deg, #0f766e 0%, #34d399 100%);
   border-radius: 9999px;
   transition: width 0.4s ease;
 }
 
 /* Exercise Stats & Performance Table */
+.searchWrap {
+  position: relative;
+  min-width: 190px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.searchInput {
+  padding: 6px 10px 6px 30px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-radius: 8px;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  border-color: var(--color-primary);
+}
+
 .tableContainer {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.625rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
 }
 
 .perfTable {
@@ -632,28 +1013,41 @@
   border-collapse: collapse;
   font-size: 0.8125rem;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 .perfTable th {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
   font-weight: 700;
   padding: 0.65rem 0.85rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border-subtle);
   text-transform: uppercase;
   font-size: 0.7rem;
   letter-spacing: 0.04em;
 }
 
 .perfTable td {
-  padding: 0.65rem 0.85rem;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
+  padding: 0.68rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .perfTable tbody tr:hover {
-  background: #f8fafc;
+  background: var(--bg-surface-elevated);
+}
+
+.tableDateCell {
+  color: var(--text-muted) !important;
+  font-size: 0.75rem;
+}
+
+.tableEmptyState {
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
 }
 
 .exerciseCell {
@@ -663,38 +1057,39 @@
 
 .exerciseNameText {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .exerciseCategoryBadge {
-  font-size: 0.7rem;
-  color: #64748b;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .bestSetPill {
   display: inline-flex;
   align-items: center;
-  background: rgba(16, 185, 129, 0.1);
-  color: #047857;
+  background: var(--chip-emerald);
+  color: var(--color-primary-light);
   font-weight: 700;
-  padding: 0.15rem 0.45rem;
-  border-radius: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
   font-size: 0.75rem;
 }
 
 .oneRmValue {
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 800;
+  color: var(--text-primary);
   font-family: 'Outfit', sans-serif;
 }
 
 /* Day by Day Plan Schedule */
 .scheduleSection {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 1.45rem;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -706,13 +1101,15 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
+  padding-right: 6.25rem;
 }
 
 .filterTabs {
-  display: flex;
-  gap: 0.35rem;
-  background: #f1f5f9;
-  border-radius: 0.5rem;
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
   padding: 3px;
 }
 
@@ -722,22 +1119,26 @@
   padding: 0.35rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
-  border-radius: 0.375rem;
+  color: var(--text-secondary);
+  border-radius: 7px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
+.filterBtn:hover {
+  color: var(--text-primary);
+}
+
 .filterBtnActive {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--color-primary);
+  color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(15, 118, 110, 0.25);
 }
 
 .daysGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
   gap: 1rem;
 }
 
@@ -751,7 +1152,8 @@
 
 .paginationInfo {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .paginationControls {
@@ -761,20 +1163,20 @@
 }
 
 .pageBtn {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   padding: 0.35rem 0.7rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #334155;
-  border-radius: 0.375rem;
+  color: var(--text-primary);
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .pageBtn:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-bright);
 }
 
 .pageBtn:disabled {
@@ -783,25 +1185,29 @@
 }
 
 .pageBtnActive {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #ffffff;
 }
 
 .dayCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
   padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.7rem;
   transition: all 0.15s ease;
+}
+
+.dayCard:hover {
+  border-color: var(--border-bright);
 }
 
 .dayCardCurrent {
   border: 2px solid #10b981;
-  background: #f0fdf4;
+  background: var(--chip-emerald);
 }
 
 .dayCardCompleted {
@@ -820,14 +1226,20 @@
 
 .dayNumTitle {
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayChevron {
+  transition: transform 0.2s ease;
+  color: var(--text-muted);
 }
 
 .dayStatusPill {
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.15rem 0.5rem;
+  padding: 0.16rem 0.55rem;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -836,38 +1248,129 @@
 }
 
 .statusCompleted {
-  background: rgba(16, 185, 129, 0.14);
-  color: #047857;
+  background: var(--chip-emerald);
+  color: var(--color-primary-light);
 }
 
 .statusMissed {
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
 }
 
 .statusToday {
-  background: rgba(14, 165, 233, 0.14);
-  color: #0284c7;
+  background: rgba(2, 132, 199, 0.16);
+  color: #0ea5e9;
 }
 
 .statusUpcoming {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
 }
 
 .routineTitle {
   font-size: 0.875rem;
-  font-weight: 600;
-  color: #334155;
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .dayMetaInfo {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayExpandedWrap {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.dayExpandedHeading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.dayExpandedList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dayExpandedRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.dayExpandedExName {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dayExpandedSets {
+  color: var(--color-primary-light);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal Form Controls */
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.modalLabel {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.modalInput {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.modalInput:focus {
+  border-color: var(--color-primary);
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.modalCancelBtn {
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Responsive Media Queries */
@@ -887,7 +1390,8 @@
   .metricsGrid {
     grid-template-columns: 1fr;
   }
-  .heroBanner {
+  .heroInner {
+    padding: 1.25rem;
     flex-direction: column;
     align-items: flex-start;
   }
@@ -900,5 +1404,13 @@
   }
   .freqStatsRow {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .scheduleHeaderRow {
+    padding-right: 0;
+  }
+  .collapseCornerBtn {
+    position: static;
+    align-self: flex-end;
+    margin-top: 0.5rem;
   }
 }

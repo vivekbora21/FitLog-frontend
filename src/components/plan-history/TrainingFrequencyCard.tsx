@@ -44,13 +44,13 @@ export const TrainingFrequencyCard: React.FC<TrainingFrequencyCardProps> = ({ su
           </div>
           <div>
             <h2 className={styles.panelTitle}>Training Frequency &amp; Volume</h2>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+            <div className={styles.panelSubtitle}>
               Consistency and weekly workload pacing
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px', fontWeight: 600 }}>
+        <div className={styles.panelMetaBadge}>
           <span>Last 4 weeks</span>
           <ChevronDown size={12} />
         </div>
@@ -60,7 +60,7 @@ export const TrainingFrequencyCard: React.FC<TrainingFrequencyCardProps> = ({ su
       <div className={styles.freqStatsRow}>
         <div className={styles.freqStatItem}>
           <span className={styles.freqStatLabel}>Consistency</span>
-          <span className={styles.freqStatValue} style={{ color: '#059669' }}>
+          <span className={`${styles.freqStatValue} ${styles.metricHighlightEmerald}`}>
             {consistencyPct}%
           </span>
         </div>

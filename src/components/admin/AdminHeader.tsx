@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from './adminContext';
 import { useAuth } from '@/lib/authContext';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './AdminHeader.module.css';
 
 interface AdminHeaderProps {
@@ -79,6 +80,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
 
       {/* Notifications & Super Admin User Menu */}
       <div className={styles.rightSection}>
+        <ThemeToggle />
+
         <div ref={notifRef} style={{ position: 'relative' }}>
           <button
             className={styles.iconButton}

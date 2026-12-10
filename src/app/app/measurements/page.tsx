@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { Ruler, Scale, Plus } from 'lucide-react';
+import { Ruler, Scale, Plus, TrendingUp } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useDomainEvent } from '@/lib/events';
 import { BodyMeasurement, WeightEntry, MeasurementSummaryData } from '@/lib/types';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -121,6 +122,11 @@ export default function BodyMeasurementsPage() {
       ignore = true;
     };
   }, [loadData]);
+
+  // A weight/measurement can be logged from other surfaces (e.g. the
+  // dashboard's quick check-in modal) while this page is open — refresh
+  // instead of showing stale history/summary until a manual reload.
+  useDomainEvent('measurement-updated', loadData);
 
   // Load backend-calculated comparison whenever checkpoint dates change
   useEffect(() => {
@@ -385,7 +391,7 @@ export default function BodyMeasurementsPage() {
   if (loading && measurements.length === 0) {
     return (
       <div className={styles.page}>
-        <div style={{ padding: '6rem 1rem', textAlign: 'center', color: '#64748b' }}>
+        <div style={{ padding: '6rem 1rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
           Loading body measurements...
         </div>
       </div>
@@ -397,7 +403,7 @@ export default function BodyMeasurementsPage() {
       <div className={styles.header}>
         <div className={styles.headerTitleWrap}>
           <div className={styles.headerIcon}>
-            <Ruler size={24} color="#0f766e" />
+            <Ruler size={24} />
           </div>
           <div>
             <h1 className={styles.title}>Body Measurements</h1>
@@ -408,6 +414,11 @@ export default function BodyMeasurementsPage() {
         </div>
 
         <div className={styles.headerActions}>
+          <Link href="/app/workouts/plan/history" className={styles.progressQuickLink}>
+            <TrendingUp size={14} />
+            <span>Journey Progress</span>
+          </Link>
+
           {/* Unit Toggle Switch */}
           <div className={styles.unitToggle}>
             <button
@@ -426,7 +437,7 @@ export default function BodyMeasurementsPage() {
 
           <button className={styles.logCheckinBtn} onClick={handleOpenNewModal}>
             <Plus size={16} />
-            <span>+ Log Check-in</span>
+            <span>Log Check-in</span>
           </button>
         </div>
       </div>

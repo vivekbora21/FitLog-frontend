@@ -1,6 +1,8 @@
 .header {
   height: var(--header-height, 64px);
-  background: #FFFFFF;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -58,7 +60,7 @@
 
 .searchInput:focus {
   border-color: var(--color-primary);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   box-shadow: 0 0 0 3px var(--color-primary-glow);
 }
 
@@ -95,7 +97,7 @@
   height: 40px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -117,8 +119,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10B981;
-  border: 2px solid #FFFFFF;
+  background: var(--color-primary-light);
+  border: 2px solid var(--bg-surface);
 }
 
 .userMenuWrap {
@@ -130,7 +132,7 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.35rem 0.65rem 0.35rem 0.35rem;
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
   cursor: pointer;
@@ -146,7 +148,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   font-weight: 700;
   font-size: 0.875rem;
@@ -166,7 +168,7 @@
   top: calc(100% + 8px);
   right: 0;
   width: 230px;
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);

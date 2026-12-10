@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/authContext';
 import { GuestGuard } from '@/components/GuestGuard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import {
   validateEmail,
   validateLoginPassword,
@@ -142,6 +143,9 @@ export default function LoginPage() {
   return (
     <GuestGuard>
       <div className={styles.shell}>
+        <div className={styles.themeCorner}>
+          <ThemeToggle />
+        </div>
         <div className={styles.container}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <div className={styles.badgePill}>
@@ -231,7 +235,7 @@ export default function LoginPage() {
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     className={`${styles.passwordInput} ${touched.password && fieldErrors.password ? styles.inputError : ''}`}
-                    placeholder="••••••••"
+                    placeholder="Enter your password"
                     value={password}
                     onChange={handlePasswordChange}
                     onBlur={() => handleBlur('password')}

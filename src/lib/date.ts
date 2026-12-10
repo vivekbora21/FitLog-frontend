@@ -13,6 +13,27 @@ export function parseDateKey(key: string): Date {
   return new Date(y, (m || 1) - 1, d || 1);
 }
 
+/**
+ * Computes age in whole years from a `YYYY-MM-DD` date-of-birth string,
+ * evaluated against local "today" (via `parseDateKey`, not `new Date(dobStr)`,
+ * which parses as UTC midnight and can misreport the age by a day for
+ * anyone west of UTC around the birthday boundary — the exact bug a prior
+ * timezone audit fixed here). Returns null for a missing/invalid/out-of-range
+ * (negative or 130+) date of birth.
+ */
+export function calculateAge(dobStr?: string | null): number | null {
+  if (!dobStr || !/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) return null;
+  const birthDate = parseDateKey(dobStr);
+  if (isNaN(birthDate.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age >= 0 && age < 130 ? age : null;
+}
+
 /** Hours elapsed since an ISO timestamp. Returns 0 for a missing/invalid one. */
 export function hoursSince(iso?: string | null): number {
   if (!iso) return 0;

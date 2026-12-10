@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { UserCog, Dumbbell, KeyRound, Download, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { UserCog, Dumbbell, KeyRound, Download, CheckCircle2, AlertCircle, Circle } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { localDateKey } from '@/lib/date';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { TargetsEditor } from '@/components/TargetsEditor';
+import { getPasswordStrength, validateSignupPassword, validateConfirmPassword } from '@/lib/validation';
 import uiStyles from '@/components/ui/ui.module.css';
+import authStyles from '@/app/auth.module.css';
 import styles from './settings.module.css';
 
 const FITNESS_GOALS = [
@@ -76,6 +78,8 @@ export default function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const [exportErrorMsg, setExportErrorMsg] = useState('');
 
+  const newPasswordStrength = useMemo(() => getPasswordStrength(newPassword), [newPassword]);
+
   useEffect(() => {
     if (!user) return;
     setFirstName(user.first_name || '');
@@ -133,8 +137,15 @@ export default function SettingsPage() {
     setPasswordSuccessMsg('');
     setPasswordErrorMsg('');
 
-    if (newPassword !== confirmNewPassword) {
-      setPasswordErrorMsg('New passwords do not match.');
+    const strengthErr = validateSignupPassword(newPassword);
+    if (strengthErr) {
+      setPasswordErrorMsg(strengthErr);
+      return;
+    }
+
+    const matchErr = validateConfirmPassword(newPassword, confirmNewPassword);
+    if (matchErr) {
+      setPasswordErrorMsg(matchErr);
       return;
     }
 
@@ -501,6 +512,43 @@ export default function SettingsPage() {
                     minLength={8}
                     autoComplete="new-password"
                   />
+                  {newPassword.length > 0 && (
+                    <div className={authStyles.strengthSection}>
+                      <div className={authStyles.strengthHeader}>
+                        <span className={authStyles.strengthLabel}>Password Strength</span>
+                        <span className={authStyles.strengthValue} style={{ color: newPasswordStrength.color }}>
+                          {newPasswordStrength.label}
+                        </span>
+                      </div>
+                      <div className={authStyles.strengthBarBackground}>
+                        <div
+                          className={authStyles.strengthBarFill}
+                          style={{
+                            width: `${(newPasswordStrength.score / 4) * 100}%`,
+                            backgroundColor: newPasswordStrength.color,
+                          }}
+                        />
+                      </div>
+                      <ul className={authStyles.reqList}>
+                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.minLength ? authStyles.reqItemValid : ''}`}>
+                          {newPasswordStrength.checks.minLength ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                          <span>At least 8 characters</span>
+                        </li>
+                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.hasLetter ? authStyles.reqItemValid : ''}`}>
+                          {newPasswordStrength.checks.hasLetter ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                          <span>Contains letters</span>
+                        </li>
+                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.hasNumber || newPasswordStrength.checks.hasSpecial ? authStyles.reqItemValid : ''}`}>
+                          {newPasswordStrength.checks.hasNumber || newPasswordStrength.checks.hasSpecial ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                          <span>Numbers or symbols</span>
+                        </li>
+                        <li className={`${authStyles.reqItem} ${newPassword && confirmNewPassword && newPassword === confirmNewPassword ? authStyles.reqItemValid : ''}`}>
+                          {newPassword && confirmNewPassword && newPassword === confirmNewPassword ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                          <span>Passwords match</span>
+                        </li>
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>

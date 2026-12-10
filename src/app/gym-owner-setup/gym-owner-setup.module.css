@@ -1,10 +1,7 @@
 .shell {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(15, 118, 110, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 80% 20%, rgba(2, 132, 199, 0.05) 0%, transparent 40%),
-    radial-gradient(ellipse at top, #FFFFFF 0%, #F1F5F9 55%, #E2E8F0 100%);
-  color: #0F172A;
+  background: var(--bg-base);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +26,7 @@
   font-weight: 800;
   margin-bottom: 1.75rem;
   letter-spacing: -0.02em;
-  color: #0F172A;
+  color: var(--text-primary);
   user-select: none;
 }
 
@@ -50,13 +47,11 @@
 }
 
 .card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
   padding: 2.5rem;
-  box-shadow:
-    0 20px 45px -10px rgba(15, 23, 42, 0.08),
-    0 1px 3px 0 rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-lg);
 }
 
 .headerRow {
@@ -81,13 +76,13 @@
 .title {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--text-primary);
   margin-bottom: 0.25rem;
   letter-spacing: -0.025em;
 }
 
 .subtitle {
-  color: #64748B;
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.5;
@@ -107,7 +102,7 @@
 .sectionHeading {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin-bottom: 0.875rem;
 }
 
@@ -126,10 +121,10 @@
 .textarea {
   width: 100%;
   padding: 0.625rem 0.875rem;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  color: #0F172A;
+  color: var(--text-primary);
   font-size: 0.9375rem;
   font-family: inherit;
   outline: none;
@@ -213,8 +208,8 @@
 .progressTrack {
   width: 100%;
   height: 6px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
+  background: var(--track-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 9999px;
   overflow: hidden;
   margin-bottom: 1.25rem;

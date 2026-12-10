@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 import { BarChart3, ChevronDown, Dumbbell } from 'lucide-react';
 import styles from '@/app/app/page.module.css';
 
@@ -20,6 +20,22 @@ interface TrainingProgressCardProps {
   onToggleDropdown: () => void;
 }
 
+function splitExerciseLabel(name: string): [string, string | null] {
+  if (name.length <= 16) return [name, null];
+  const words = name.split(/\s+/);
+  let line1 = '';
+  let line2 = '';
+  for (const w of words) {
+    if (!line2 && (line1 ? `${line1} ${w}` : w).length <= 15) {
+      line1 = line1 ? `${line1} ${w}` : w;
+    } else {
+      line2 = line2 ? `${line2} ${w}` : w;
+    }
+  }
+  if (!line1) return [name.slice(0, 14), name.slice(14)];
+  return [line1, line2 || null];
+}
+
 export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
   trainingProgressExercises,
   trainingRange,
@@ -27,6 +43,8 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
   isDropdownOpen,
   onToggleDropdown,
 }) => {
+  const barGradId = useId();
+
   return (
     <div className={styles.card}>
       <div className={styles.cardHeader}>
@@ -43,11 +61,10 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
             </div>
             <div className={styles.legendItem}>
               <span className={styles.tealDot} />
-              <span>Current</span>
+              <span>Current (kg)</span>
             </div>
           </div>
 
-          {/* Time Range Dropdown for Training */}
           <div style={{ position: 'relative' }}>
             <button
               type="button"
@@ -59,20 +76,7 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
             </button>
 
             {isDropdownOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: '115%',
-                  background: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-                  padding: '4px',
-                  zIndex: 30,
-                  minWidth: '130px',
-                }}
-              >
+              <div className={styles.dropdownMenu}>
                 {(['Last 4 Weeks', 'Last 8 Weeks'] as const).map((opt) => (
                   <button
                     key={opt}
@@ -81,18 +85,9 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
                       onTrainingRangeChange(opt);
                       onToggleDropdown();
                     }}
-                    style={{
-                      width: '100%',
-                      textAlign: 'left',
-                      padding: '6px 10px',
-                      border: 'none',
-                      background: trainingRange === opt ? '#F1F5F9' : 'transparent',
-                      borderRadius: '4px',
-                      fontSize: '0.75rem',
-                      fontWeight: trainingRange === opt ? 700 : 500,
-                      color: '#0F172A',
-                      cursor: 'pointer',
-                    }}
+                    className={`${styles.dropdownItem} ${
+                      trainingRange === opt ? styles.dropdownItemActive : ''
+                    }`}
                   >
                     {opt}
                   </button>
@@ -105,119 +100,149 @@ export const TrainingProgressCard: React.FC<TrainingProgressCardProps> = ({
 
       {/* Grouped Bar Chart or Clean Empty State */}
       {trainingProgressExercises.length > 0 ? (() => {
-        // Scale is derived from the actual data instead of a fixed 120 — a fixed
-        // scale silently clips/flattens any lift heavier than that ceiling.
-        const rawMax = Math.max(1, ...trainingProgressExercises.flatMap((item) => [item.curr, item.prev ?? 0]));
-        const chartMax = Math.ceil(rawMax / 30) * 30 || 30;
+        const rawMax = Math.max(
+          1,
+          ...trainingProgressExercises.flatMap((item) => [item.curr, item.prev ?? 0])
+        );
+        const step = Math.max(5, Math.ceil(rawMax / 4 / 5) * 5);
+        const chartMax = step * 4;
+
         return (
-        <div className={styles.chartContainer}>
-          <svg viewBox="0 0 500 200" className={styles.chartSvg}>
-            {/* Horizontal Gridlines */}
-            {[1, 0.75, 0.5, 0.25, 0].map((frac) => {
-              const tick = Math.round(chartMax * frac);
-              const y = 20 + (1 - frac) * 140;
-              return (
-                <g key={tick}>
-                  <line
-                    x1="35"
-                    y1={y}
-                    x2="480"
-                    y2={y}
-                    stroke="#F1F5F9"
-                    strokeWidth="1"
-                  />
-                  <text
-                    x="28"
-                    y={y + 4}
-                    fill="#94A3B8"
-                    fontSize="10"
-                    textAnchor="end"
-                    fontFamily="inherit"
-                  >
-                    {tick}
-                  </text>
-                </g>
-              );
-            })}
+          <div className={styles.chartContainer}>
+            <svg viewBox="0 0 500 218" className={styles.chartSvg}>
+              <defs>
+                <linearGradient id={barGradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--color-primary-light)" />
+                  <stop offset="100%" stopColor="var(--color-primary)" />
+                </linearGradient>
+              </defs>
 
-            {/* Grouped Bars */}
-            {trainingProgressExercises.map((item, idx) => {
-              const total = trainingProgressExercises.length;
-              const colWidth = 435 / Math.max(1, total);
-              const center = 45 + colWidth * idx + colWidth / 2;
-              const barWidth = 26;
-              const barGap = 4;
-              const prevX = center - barWidth - barGap / 2;
-              const currX = center + barGap / 2;
-              const hasPrev = item.prev != null;
-              const prevHeight = hasPrev ? Math.min(140, ((item.prev as number) / chartMax) * 140) : 0;
-              const currHeight = Math.min(140, (item.curr / chartMax) * 140);
-              const prevY = 160 - prevHeight;
-              const currY = 160 - currHeight;
+              {/* Horizontal Gridlines */}
+              {[1, 0.75, 0.5, 0.25, 0].map((frac) => {
+                const tick = Math.round(chartMax * frac);
+                const y = 26 + (1 - frac) * 140;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1="36"
+                      y1={y}
+                      x2="484"
+                      y2={y}
+                      stroke="var(--border-subtle)"
+                      strokeWidth="1"
+                      strokeDasharray={frac === 0 ? undefined : '3 3'}
+                    />
+                    <text
+                      x="28"
+                      y={y + 4}
+                      fill="var(--text-muted)"
+                      fontSize="10"
+                      fontWeight="500"
+                      textAnchor="end"
+                      fontFamily="inherit"
+                    >
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
 
-              return (
-                <g key={item.exercise}>
-                  {/* Previous Bar (Mint) — omitted entirely when there's no real prior weight to show */}
-                  {hasPrev && (
-                    <>
-                      <rect
-                        x={prevX}
-                        y={prevY}
-                        width={barWidth}
-                        height={prevHeight}
-                        fill="#A7E2D1"
-                        rx="4"
-                      />
+              {/* Grouped Bars */}
+              {trainingProgressExercises.map((item, idx) => {
+                const total = trainingProgressExercises.length;
+                const colWidth = 440 / Math.max(1, total);
+                const center = 42 + colWidth * idx + colWidth / 2;
+                const barWidth = 24;
+                const barGap = 6;
+                const hasPrev = item.prev != null;
+                const prevX = center - barWidth - barGap / 2;
+                const currX = hasPrev ? center + barGap / 2 : center - barWidth / 2;
+                const prevHeight = hasPrev ? Math.min(140, ((item.prev as number) / chartMax) * 140) : 0;
+                const currHeight = Math.min(140, (item.curr / chartMax) * 140);
+                const prevY = 166 - prevHeight;
+                const currY = 166 - currHeight;
+                const delta = hasPrev ? Math.round((item.curr - (item.prev as number)) * 10) / 10 : 0;
+                const [line1, line2] = splitExerciseLabel(item.exercise);
+
+                return (
+                  <g key={item.exercise}>
+                    <title>
+                      {`${item.exercise}: ${item.curr} kg${hasPrev ? ` (prev ${item.prev} kg)` : ''}`}
+                    </title>
+
+                    {hasPrev && (
+                      <>
+                        <rect
+                          x={prevX}
+                          y={prevY}
+                          width={barWidth}
+                          height={prevHeight}
+                          fill="var(--text-muted)"
+                          fillOpacity="0.32"
+                          rx="5"
+                        />
+                        <text
+                          x={prevX + barWidth / 2}
+                          y={prevY - 6}
+                          fill="var(--text-muted)"
+                          fontSize="10"
+                          fontWeight="600"
+                          textAnchor="middle"
+                        >
+                          {item.prev}
+                        </text>
+                      </>
+                    )}
+
+                    <rect
+                      x={currX}
+                      y={currY}
+                      width={barWidth}
+                      height={currHeight}
+                      fill={`url(#${barGradId})`}
+                      rx="5"
+                    />
+                    <text
+                      x={currX + barWidth / 2}
+                      y={currY - 6}
+                      fill="var(--text-primary)"
+                      fontSize="10.5"
+                      fontWeight="700"
+                      textAnchor="middle"
+                    >
+                      {item.curr}
+                    </text>
+
+                    {delta > 0 && (
                       <text
-                        x={prevX + barWidth / 2}
-                        y={prevY - 6}
-                        fill="#475569"
-                        fontSize="10"
-                        fontWeight="700"
+                        x={currX + barWidth / 2}
+                        y={currY - 17}
+                        fill="var(--color-primary)"
+                        fontSize="9"
+                        fontWeight="800"
                         textAnchor="middle"
                       >
-                        {item.prev}
+                        +{delta}
                       </text>
-                    </>
-                  )}
+                    )}
 
-                  {/* Current Bar (Teal) */}
-                  <rect
-                    x={currX}
-                    y={currY}
-                    width={barWidth}
-                    height={currHeight}
-                    fill="#0B856D"
-                    rx="4"
-                  />
-                  <text
-                    x={currX + barWidth / 2}
-                    y={currY - 6}
-                    fill="#0F172A"
-                    fontSize="10"
-                    fontWeight="700"
-                    textAnchor="middle"
-                  >
-                    {item.curr}
-                  </text>
-
-                  {/* Exercise Label */}
-                  <text
-                    x={center}
-                    y="182"
-                    fill="#475569"
-                    fontSize="11"
-                    fontWeight="600"
-                    textAnchor="middle"
-                    fontFamily="inherit"
-                  >
-                    {item.exercise}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+                    <text
+                      x={center}
+                      y="184"
+                      fill="var(--text-secondary)"
+                      fontSize="10.5"
+                      fontWeight="600"
+                      textAnchor="middle"
+                      fontFamily="inherit"
+                    >
+                      <tspan x={center} dy="0">{line1}</tspan>
+                      {line2 && <tspan x={center} dy="13">{line2}</tspan>}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         );
       })() : (
         <div className={styles.emptyCardMessage}>

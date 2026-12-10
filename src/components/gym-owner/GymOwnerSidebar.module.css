@@ -3,7 +3,7 @@
    Admin's slate. :global() keeps this rule's specificity above the shared
    .app-sidebar background regardless of CSS load order. */
 :global(.app-sidebar).sidebarTint {
-  background: #F0FBF7;
+  background: var(--bg-sidebar-gym);
 }
 
 .header {
@@ -34,12 +34,12 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #0A6C58;
+  background: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(10, 108, 88, 0.25);
+  box-shadow: 0 2px 6px var(--color-primary-glow);
 }
 
 .brandText {
@@ -54,7 +54,7 @@
   font-weight: 800;
   font-size: 1.1rem;
   letter-spacing: -0.02em;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -65,7 +65,7 @@
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #0A6C58;
+  color: var(--color-primary);
 }
 
 .mobileCloseBtn {
@@ -143,7 +143,7 @@
   border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #475569;
+  color: var(--text-secondary);
   text-decoration: none;
   transition: all 150ms ease;
   width: 100%;
@@ -151,8 +151,8 @@
 }
 
 .navItem:hover {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 .navItemCollapsed {
@@ -162,18 +162,18 @@
 }
 
 .navItemActive {
-  background: #E6F7F2 !important;
-  color: #0A6C58 !important;
+  background: var(--color-primary-tint) !important;
+  color: var(--color-primary) !important;
   font-weight: 600 !important;
 }
 
 .navItemIcon {
   flex-shrink: 0;
-  color: #64748B;
+  color: var(--text-muted);
 }
 
 .navItemActive .navItemIcon {
-  color: #0A6C58 !important;
+  color: var(--color-primary) !important;
 }
 
 .navItemLabel {
@@ -200,7 +200,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -208,7 +208,7 @@
   font-weight: 750;
   font-size: 0.8125rem;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+  box-shadow: 0 1px 3px var(--color-primary-glow);
 }
 
 .gymText {

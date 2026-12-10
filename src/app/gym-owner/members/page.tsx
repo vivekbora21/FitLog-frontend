@@ -237,11 +237,28 @@ function GymOwnerMembersPageInner() {
             />
             <Pagination page={currentPage} pageSize={PAGE_SIZE} totalItems={filtered.length} onPageChange={setPage} itemLabel="members" />
           </>
+        ) : members.length === 0 ? (
+          <div className={pageStyles.emptyState}>
+            <Users size={32} />
+            <span className={pageStyles.emptyStateTitle}>No members yet</span>
+            <span>Add your first member or share your gym&apos;s join link to get started.</span>
+            <Button variant="primary" onClick={() => setAddMemberOpen(true)} style={{ marginTop: '0.75rem' }}>
+              <Plus size={16} style={{ marginRight: 4 }} /> Add Member
+            </Button>
+          </div>
         ) : (
           <div className={pageStyles.emptyState}>
             <Users size={32} />
             <span className={pageStyles.emptyStateTitle}>No members match your filters</span>
             <span>Try adjusting your search or filters.</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => { setSearch(''); setStatusFilter('all'); setTrainerFilter('all'); setActiveTab('all'); setPage(1); }}
+              style={{ marginTop: '0.75rem' }}
+            >
+              Clear filters
+            </Button>
           </div>
         )}
       </div>

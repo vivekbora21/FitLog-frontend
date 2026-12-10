@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useRef, Suspense, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Plus, Trash2, Check, Trophy, X, Dumbbell, Sparkles, ArrowRight, CheckCircle2, Clock, Calendar } from 'lucide-react';
+import { Plus, Trash2, Check, Trophy, X, Dumbbell, Sparkles, ArrowRight, CheckCircle2, Clock, Calendar, Timer } from 'lucide-react';
 import { api } from '@/lib/api';
 import { createIdempotencyKey } from '@/lib/id';
 import { Exercise, ProgressionRecommendation, Routine, RoutineExerciseSwap } from '@/lib/types';
+import { useRestTimer } from '@/components/RestTimer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -73,6 +74,7 @@ type RoutinePayload = {
 function ActiveWorkoutLoggerInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { startTimer } = useRestTimer();
 
   const routineId = searchParams.get('routine');
   const assignedId = searchParams.get('assigned');
@@ -83,6 +85,7 @@ function ActiveWorkoutLoggerInner() {
   const [completedSession, setCompletedSession] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const startTimeRef = useRef<number>(Date.now());
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   // Stable for the lifetime of this page so a retried "finish workout" submission
   // (double-click, request timeout + retry) is recognized by the backend as the same
   // attempt instead of creating a duplicate session. A lazy useState initializer (not
@@ -288,7 +291,15 @@ function ActiveWorkoutLoggerInner() {
     );
   };
 
+  useEffect(() => {
+    const id = setInterval(() => {
+      setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startTimeRef.current) / 1000)));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const updateSet = <K extends keyof ActiveSet>(exIndex: number, setIndex: number, field: K, val: ActiveSet[K]) => {
+    const targetRest = field === 'completed' && val === true ? (exercises[exIndex]?.restSeconds || 90) : null;
     setExercises((prev) =>
       prev.map((ex, i) => {
         if (i !== exIndex) return ex;
@@ -298,6 +309,25 @@ function ActiveWorkoutLoggerInner() {
         };
       })
     );
+    if (targetRest) {
+      startTimer(targetRest);
+    }
+  };
+
+  const totalSetsCount = useMemo(
+    () => exercises.reduce((sum, ex) => sum + ex.sets.length, 0),
+    [exercises]
+  );
+  const completedSetsCount = useMemo(
+    () => exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).length, 0),
+    [exercises]
+  );
+  const sessionProgressPct = totalSetsCount > 0 ? Math.round((completedSetsCount / totalSetsCount) * 100) : 0;
+
+  const formatElapsed = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
   const calculateTotalVolume = () => {
@@ -606,7 +636,7 @@ function ActiveWorkoutLoggerInner() {
     <div className={styles.page}>
       {/* Top Banner & Controls */}
       <div className={styles.banner}>
-        <div>
+        <div className={styles.bannerMain}>
           <input
             type="text"
             value={title}
@@ -614,14 +644,35 @@ function ActiveWorkoutLoggerInner() {
             className={styles.titleInput}
           />
           <div className={styles.statsRow}>
+            <span className={`${styles.liveTimerChip} tabular-nums`}>
+              <Timer size={13} />
+              <span>{formatElapsed(elapsedSeconds)}</span>
+            </span>
+            <span className={styles.dot}>•</span>
             <span className={styles.statLabel}>
               {exercises.length} {exercises.length === 1 ? 'Exercise' : 'Exercises'}
             </span>
             <span className={styles.dot}>•</span>
-            <span className={styles.volumeText}>
+            <span className={`${styles.volumeText} tabular-nums`}>
               {calculateTotalVolume().toLocaleString()} kg lifted
             </span>
+            {totalSetsCount > 0 && (
+              <>
+                <span className={styles.dot}>•</span>
+                <span className={`${styles.setsDonePill} tabular-nums`}>
+                  {completedSetsCount}/{totalSetsCount} sets ({sessionProgressPct}%)
+                </span>
+              </>
+            )}
           </div>
+          {totalSetsCount > 0 && (
+            <div className={styles.sessionProgressTrack} aria-hidden="true">
+              <div
+                className={styles.sessionProgressFill}
+                style={{ width: `${sessionProgressPct}%` }}
+              />
+            </div>
+          )}
         </div>
 
         <div className={styles.bannerActions}>
@@ -734,9 +785,20 @@ function ActiveWorkoutLoggerInner() {
                   </div>
                 </div>
 
-                <Button size="sm" variant="ghost" onClick={() => removeExercise(exIdx)} aria-label="Remove exercise">
-                  <Trash2 size={16} color="var(--color-rose)" />
-                </Button>
+                <div className={styles.exerciseCardActions}>
+                  <button
+                    type="button"
+                    className={styles.restTriggerBtn}
+                    onClick={() => startTimer(ex.restSeconds || 90)}
+                    title={`Start ${ex.restSeconds || 90}s rest timer`}
+                  >
+                    <Timer size={13} />
+                    <span>Rest {ex.restSeconds || 90}s</span>
+                  </button>
+                  <Button size="sm" variant="ghost" onClick={() => removeExercise(exIdx)} aria-label="Remove exercise">
+                    <Trash2 size={16} color="var(--color-rose)" />
+                  </Button>
+                </div>
               </div>
 
               {ex.progression && (

@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Plus, Activity } from 'lucide-react';
+import Image from 'next/image';
+import { Plus, Flame, AlertTriangle, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useDomainEvent } from '@/lib/events';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 import {
   NutritionDayResponse,
   NutritionHistoryResponse,
@@ -38,6 +41,8 @@ export default function NutritionPage() {
   const [recentFoods, setRecentFoods] = useState<RecentFood[]>([]);
   const [applyingTargets, setApplyingTargets] = useState(false);
   const [deletingMealId, setDeletingMealId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Modals
   const [addMealModal, setAddMealModal] = useState(false);
@@ -54,6 +59,7 @@ export default function NutritionPage() {
   const rangeDays = selectedRange === '7D' ? 7 : selectedRange === '30D' ? 30 : 90;
 
   const loadNutrition = useCallback(async () => {
+    setLoadError(null);
     try {
       const [res, histRes, pacingRes, recRes, recentsRes] = await Promise.all([
         api.getNutrition('today'),
@@ -69,6 +75,9 @@ export default function NutritionPage() {
       setRecentFoods(recentsRes || []);
     } catch (err) {
       console.error('Failed to load nutrition data', err);
+      setLoadError('We could not load your nutrition data. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }, [rangeDays]);
 
@@ -162,35 +171,134 @@ export default function NutritionPage() {
     return [];
   }, [rawHistory]);
 
+  if (loading) {
+    return (
+      <div className={styles.page} role="status" aria-label="Loading nutrition data">
+        <div className="skeleton" style={{ width: '40%', height: 28, marginBottom: 20 }} />
+        <div className="skeleton" style={{ width: '100%', height: 140, marginBottom: 16 }} />
+        <div className="skeleton" style={{ width: '100%', height: 220 }} />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.page} style={{ display: 'flex', justifyContent: 'center', padding: '3rem 1rem' }}>
+        <Card elevated style={{ maxWidth: 440, textAlign: 'center', padding: '2.5rem' }} role="alert">
+          <AlertTriangle size={32} style={{ color: '#E11D48', marginBottom: 12 }} />
+          <h3 style={{ marginBottom: 8 }}>Could not load nutrition data</h3>
+          <p style={{ color: 'var(--text-secondary, #64748B)', marginBottom: 20 }}>{loadError}</p>
+          <Button variant="primary" onClick={() => { setLoading(true); loadNutrition(); }}>
+            <RefreshCw size={16} />
+            <span>Try again</span>
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  const remainingKcal = Math.max(0, targetKcal - loggedKcal);
+  const overKcal = loggedKcal > targetKcal ? loggedKcal - targetKcal : 0;
+  const remainingProtein = Math.max(0, targetProtein - loggedProtein);
+  const heroPct = targetKcal > 0 ? Math.min(100, Math.max(0, Math.round((loggedKcal / targetKcal) * 100))) : 0;
+  const ringR = 32;
+  const ringC = 2 * Math.PI * ringR;
+  const ringOffset = ringC * (1 - heroPct / 100);
+  const modeDisplay = pacing?.mode_label || (mode === 'BULK' ? 'Lean Bulk' : mode === 'CUT' ? 'Fat Loss Cut' : 'Recomp Mode');
+
   return (
     <div className={styles.page}>
-      {/* 1. Page Header */}
-      <div className={styles.pageHeader}>
-        <div className={styles.headerLeft}>
-          <div className={styles.headerIconBox}>
-            <Activity size={22} />
-          </div>
-          <div>
-            <h1 className={styles.title}>Nutrition &amp; Macro Tracking</h1>
-            <p className={styles.subtitle}>
-              Fuel muscle recovery and performance with the right balance of calories and macronutrients.
+      {/* 1. Obsidian Nutrition Command Banner */}
+      <section className={styles.heroBanner}>
+        <Image
+          src="/images/workout-command-banner.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={styles.heroBg}
+        />
+        <div className={styles.heroScrim} aria-hidden="true" />
+
+        <div className={styles.heroInner}>
+          <div className={styles.heroLeft}>
+            <div className={styles.heroPills}>
+              <span className={styles.heroModePill}>
+                <Flame size={12} />
+                <span>{modeDisplay}</span>
+              </span>
+              <span className={styles.heroProteinPill}>
+                Protein: {loggedProtein}/{targetProtein}g
+              </span>
+              <span className={styles.heroWaterPill}>
+                Water: {(loggedWaterMl / 1000).toFixed(1)}/{(targetWaterMl / 1000).toFixed(1)}L
+              </span>
+            </div>
+
+            <h1 className={styles.heroTitle}>Nutrition &amp; Macro Fuel</h1>
+            <p className={styles.heroSub}>
+              {overKcal > 0
+                ? `${overKcal.toLocaleString()} kcal above target today · ${remainingProtein > 0 ? `${Math.round(remainingProtein)}g protein still needed.` : 'Daily protein target achieved.'}`
+                : `${remainingKcal.toLocaleString()} kcal remaining today · ${remainingProtein > 0 ? `${Math.round(remainingProtein)}g protein left to lock in recovery.` : 'Protein target reached!'}`}
             </p>
           </div>
-        </div>
 
-        <button
-          type="button"
-          className={styles.logFoodBtn}
-          onClick={() => handleOpenLogModal('BREAKFAST')}
-        >
-          <Plus size={16} />
-          <span>Log Food</span>
-        </button>
-      </div>
+          <div className={styles.heroRight}>
+            <div className={styles.heroRingWrap} title={`${heroPct}% of daily calories`}>
+              <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
+                <circle
+                  cx="39"
+                  cy="39"
+                  r={ringR}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.14)"
+                  strokeWidth="6"
+                />
+                <circle
+                  cx="39"
+                  cy="39"
+                  r={ringR}
+                  fill="none"
+                  stroke={overKcal > 0 ? '#FB923C' : '#34D399'}
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={`${ringC} ${ringC}`}
+                  strokeDashoffset={ringOffset}
+                  transform="rotate(-90 39 39)"
+                />
+              </svg>
+              <div className={styles.heroRingText}>
+                <strong className="tabular-nums">{heroPct}%</strong>
+                <span>KCAL</span>
+              </div>
+            </div>
+
+            <div className={styles.heroActions}>
+              <button
+                type="button"
+                className={styles.heroSecondaryBtn}
+                onClick={() => setEditTargetsModal(true)}
+              >
+                <SlidersHorizontal size={15} />
+                <span>Targets</span>
+              </button>
+              <button
+                type="button"
+                className={styles.logFoodBtn}
+                onClick={() => handleOpenLogModal('BREAKFAST')}
+              >
+                <Plus size={16} />
+                <span>Log Food</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 2. Four Macro Summary Cards */}
       <MacroSummaryCards
         data={summaryData}
+        activeMetric={selectedMetric}
         onCardClick={(macro) => setSelectedMetric(macro)}
       />
 

@@ -73,7 +73,7 @@ export const GymOwnerSidebar: React.FC<GymOwnerSidebarProps> = ({
         title={item.label}
         className={`${styles.navItem} ${isCollapsed ? styles.navItemCollapsed : ''} ${active ? styles.navItemActive : ''}`}
       >
-        <Icon size={isCollapsed ? 20 : 18} color={active ? '#0A6C58' : '#64748B'} strokeWidth={active ? 2.5 : 2} className={styles.navItemIcon} />
+        <Icon size={isCollapsed ? 20 : 18} color={active ? 'var(--color-primary)' : 'var(--text-muted)'} strokeWidth={active ? 2.5 : 2} className={styles.navItemIcon} />
         {!isCollapsed && <span className={styles.navItemLabel}>{item.label}</span>}
       </Link>
     );

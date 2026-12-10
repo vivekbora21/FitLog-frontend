@@ -42,7 +42,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <span className={styles.cardTitle}>
             {isWorkoutDone ? (
-              <CheckCircle2 size={18} className={styles.cardIcon} style={{ color: '#0A6C58' }} />
+              <CheckCircle2 size={18} className={styles.cardIcon} style={{ color: 'var(--color-primary)' }} />
             ) : (
               <ListChecks size={18} className={styles.cardIcon} />
             )}
@@ -97,7 +97,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
 
           <div className={styles.completedMetricsGrid}>
             <div className={styles.completedMetricTile}>
-              <Dumbbell size={15} color="#0A6C58" />
+              <Dumbbell size={15} color="var(--color-primary)" />
               <div className={styles.completedMetricVal}>
                 {(completedWorkout?.volumeKg ?? 0) > 0
                   ? `${Math.round(completedWorkout!.volumeKg!).toLocaleString()} kg`
@@ -107,7 +107,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
             </div>
 
             <div className={styles.completedMetricTile}>
-              <Clock size={15} color="#0284C7" />
+              <Clock size={15} color="var(--color-cyan)" />
               <div className={styles.completedMetricVal}>
                 {(completedWorkout?.durationMin ?? 0) > 0
                   ? `${completedWorkout!.durationMin} min`
@@ -117,7 +117,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
             </div>
 
             <div className={styles.completedMetricTile}>
-              <CheckCircle2 size={15} color="#0A6C58" />
+              <CheckCircle2 size={15} color="var(--color-primary)" />
               <div className={styles.completedMetricVal}>
                 {(completedWorkout?.exercisesCount ?? 0) > 0
                   ? `${completedWorkout!.exercisesCount} exercises`
@@ -168,7 +168,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <Link href="/app/workouts/active" className={styles.startBtnOutline}>
-                      <Play size={10} fill="#0A6C58" />
+                      <Play size={10} fill="currentColor" />
                       <span>Start</span>
                     </Link>
                   </td>

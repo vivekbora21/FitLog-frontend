@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'emerald' | 'cyan' | 'violet' | 'amber' | 'rose' | 'slate';
+  variant?: 'emerald' | 'cyan' | 'orange' | 'violet' | 'amber' | 'rose' | 'slate';
   size?: 'sm' | 'md';
   children: React.ReactNode;
 }

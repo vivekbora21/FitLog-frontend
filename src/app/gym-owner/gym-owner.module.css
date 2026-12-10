@@ -1,7 +1,7 @@
 .gymOwnerWrapper {
   min-height: 100vh;
   display: flex;
-  background-color: #F8FAFC;
+  background-color: var(--bg-base);
 }
 
 .mainContentWrap {
@@ -141,7 +141,7 @@
   padding: 0.55rem 0.75rem 0.55rem 2.25rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   font-size: 0.8125rem;
   color: var(--text-primary);
 }
@@ -149,7 +149,7 @@
 .searchInput:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
 }
 
 .searchIcon {
@@ -165,7 +165,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   font-size: 0.8125rem;
   color: var(--text-secondary);
   cursor: pointer;
@@ -177,7 +177,7 @@
 }
 
 .card {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);

@@ -93,6 +93,20 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${this.token}`;
     }
 
+    // The backend's TimezoneMiddleware resolves every "today"/calendar
+    // boundary from this header (falling back to the stored profile
+    // timezone, which nothing currently writes) — without it, streaks and
+    // daily nutrition/workout totals compute against server UTC for any
+    // user outside that zone.
+    if (!headers['X-Timezone']) {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz) headers['X-Timezone'] = tz;
+      } catch {
+        // Intl unavailable — middleware falls back to stored profile timezone.
+      }
+    }
+
     const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
     let res: Response;
@@ -566,7 +580,9 @@ class ApiClient {
   }
 
   async extendPlan() {
-    return this.request<any>('/workouts/sessions/extend-plan/', { method: 'POST', body: JSON.stringify({}) });
+    const res = await this.request<any>('/workouts/sessions/extend-plan/', { method: 'POST', body: JSON.stringify({}) });
+    domainEvents.emit('plan-updated');
+    return res;
   }
 
   async declinePlanExtension() {
@@ -879,10 +895,11 @@ class ApiClient {
     recovery_notes?: string;
   }) {
     const today = localDateKey();
-    return this.request<any>('/progress/daily/', {
+    const date = data.date || today;
+    const res = await this.request<any>('/progress/daily/', {
       method: 'POST',
       body: JSON.stringify({
-        date: data.date || today,
+        date,
         steps: data.steps != null ? Number(data.steps) : null,
         sleep_hours: data.sleep_hours != null ? Number(data.sleep_hours) : null,
         sleep_quality: data.sleep_quality != null ? Number(data.sleep_quality) : null,
@@ -890,6 +907,8 @@ class ApiClient {
         recovery_notes: data.recovery_notes || '',
       }),
     });
+    domainEvents.emit('daily-log-updated', { date });
+    return res;
   }
 
 

@@ -25,10 +25,12 @@ import {
   ChevronRight,
   ShieldCheck,
   Search,
+  Activity,
   LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { isPlanGatedRoute } from '@/lib/planGating';
 import { JourneyPacingData } from '@/lib/types';
 import { Badge } from './ui/Badge';
 import styles from './Sidebar.module.css';
@@ -78,9 +80,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
     ? `DAY ${journey.current_day}/${journey.duration_days}`
     : undefined;
 
-  const mainNavItems: NavItem[] = [
+  const baseNavItems: NavItem[] = [
     { label: 'Dashboard', href: '/app', icon: LayoutDashboard },
     { label: 'Today', href: '/app/today', icon: Clock, badge: 'LIVE', badgeVariant: 'emerald' },
+    { label: 'Workouts', href: '/app/workouts', icon: Activity },
     { label: 'Plan', href: '/app/workouts/plan', icon: CalendarDays, badge: planBadge, badgeVariant: 'cyan' },
     { label: 'Plan History', href: '/app/workouts/plan/history', icon: History },
     { label: 'Routines', href: '/app/workouts/routines', icon: ListOrdered },
@@ -94,6 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
     { label: 'Milestones', href: '/app/expectations', icon: Target },
     { label: 'Profile', href: '/app/settings', icon: User },
   ];
+  const mainNavItems: NavItem[] = baseNavItems.map((item) => ({ ...item, isGated: isPlanGatedRoute(item.href) }));
 
   const managementNavItems: NavItem[] = [
     ...(isSuperAdmin ? [{ label: 'Admin Portal', href: '/admin', icon: ShieldCheck, badge: 'Super', badgeVariant: 'emerald' as const }] : []),
@@ -117,6 +121,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
       return (
         pathname === '/app/workouts/plan' ||
         (pathname.startsWith('/app/workouts/plan/') && !pathname.startsWith('/app/workouts/plan/history'))
+      );
+    }
+    if (href === '/app/workouts') {
+      return (
+        pathname === '/app/workouts' ||
+        pathname === '/app/workouts/active' ||
+        pathname.startsWith('/app/workouts/active/')
       );
     }
     if (href === '/app/workouts/active') {

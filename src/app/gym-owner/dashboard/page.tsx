@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Users,
@@ -29,12 +29,30 @@ import { CreateWorkoutPlanModal } from '@/components/gym-owner/CreateWorkoutPlan
 import pageStyles from '../gym-owner.module.css';
 import styles from './dashboard.module.css';
 
-const DATE_RANGES = [
-  { value: 'this-week', label: 'Oct 19, 2026 - Oct 25, 2026' },
-  { value: 'last-week', label: 'Oct 12, 2026 - Oct 18, 2026' },
-  { value: 'this-month', label: 'Oct 1, 2026 - Oct 31, 2026' },
-  { value: 'last-30', label: 'Last 30 days' },
-];
+const formatRangeLabel = (start: Date, end: Date) => {
+  const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return `${fmt(start)} - ${fmt(end)}`;
+};
+
+// Computed from the real current date (not hardcoded) — matches the
+// Monday-start week convention used elsewhere in the app (see the Member
+// Dashboard's "Week N" calculation in app/app/page.tsx).
+function buildDateRanges(now: Date) {
+  const dayOfWeek = (now.getDay() + 6) % 7; // Mon = 0, Sun = 6
+  const mondayThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+  const sundayThisWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() + 6);
+  const mondayLastWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() - 7);
+  const sundayLastWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() - 1);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+  return [
+    { value: 'this-week', label: formatRangeLabel(mondayThisWeek, sundayThisWeek) },
+    { value: 'last-week', label: formatRangeLabel(mondayLastWeek, sundayLastWeek) },
+    { value: 'this-month', label: formatRangeLabel(monthStart, monthEnd) },
+    { value: 'last-30', label: 'Last 30 days' },
+  ];
+}
 
 const KPI_CARDS: { key: keyof KpiSnapshot; label: string; icon: LucideIcon }[] = [
   { key: 'totalMembers', label: 'Total Members', icon: Users },
@@ -53,6 +71,7 @@ const ACTIVITY_ICON = {
 
 export default function GymOwnerDashboardPage() {
   const { kpi, memberGrowth, membershipStatusBreakdown, recentActivity, pendingJoinRequests, members } = useGymOwner();
+  const dateRanges = useMemo(() => buildDateRanges(new Date()), []);
   const [dateRange, setDateRange] = useState('this-week');
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [inviteTrainerOpen, setInviteTrainerOpen] = useState(false);
@@ -68,7 +87,7 @@ export default function GymOwnerDashboardPage() {
         subtitle="Overview of your gym's members, trainers and performance."
         actions={(
           <select className={styles.dateSelect} value={dateRange} onChange={(e) => setDateRange(e.target.value)}>
-            {DATE_RANGES.map((r) => (
+            {dateRanges.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>

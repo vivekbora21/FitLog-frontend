@@ -74,7 +74,9 @@ export const RecentActivityCard: React.FC<RecentActivityCardProps> = ({
                     </div>
                   </td>
                   <td style={{ fontWeight: 600, color: '#1E293B', whiteSpace: 'nowrap' }}>{row.volume}</td>
-                  <td style={{ color: '#64748B' }}>{row.notes}</td>
+                  <td style={{ color: '#64748B' }}>
+                    <span className={styles.activityNotes} title={row.notes}>{row.notes}</span>
+                  </td>
                   <td>
                     <span className={styles.statusCompleted}>
                       <span className={styles.greenDot} />

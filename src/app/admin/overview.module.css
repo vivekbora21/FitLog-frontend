@@ -6,7 +6,7 @@
 }
 
 .chartCard {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
@@ -23,7 +23,7 @@
 }
 
 .chartTitle {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -34,7 +34,7 @@
   padding: 0 1.75rem 0 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -52,7 +52,7 @@
 }
 
 .activityCard {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.5rem;

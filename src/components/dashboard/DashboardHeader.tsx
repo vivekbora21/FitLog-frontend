@@ -53,7 +53,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
         <div className={styles.greetingSubtitle}>
           {programName && programDay && programDuration ? (
-            <>Stay consistent. Day {programDay} of {programDuration} — {programName}</>
+            <>Stay consistent. Day {programDay} of {programDuration} elapsed — {programName}</>
           ) : (
             <>Stay consistent. Track your nutrition, workouts, and body metrics.</>
           )}
@@ -71,7 +71,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <span className={styles.programTitle}>{programName}</span>
               <span className={styles.programSubtitle}>
                 {programDay && programDuration ? (
-                  <>Day {programDay} of {programDuration}{daysRemaining != null ? ` · ${daysRemaining} days remaining` : ''}</>
+                  <>Day {programDay} of {programDuration} elapsed{daysRemaining != null ? ` · ${daysRemaining} days remaining` : ''}</>
                 ) : (
                   <>Active Journey</>
                 )}

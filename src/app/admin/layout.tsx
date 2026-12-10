@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { AdminProvider } from '@/components/admin/adminContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
@@ -11,6 +11,7 @@ import styles from './admin.module.css';
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -22,6 +23,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.replace('/app');
     }
   }, [loading, user, router]);
+
+  useEffect(() => {
+    const map: Record<string, string> = {
+      '/admin': 'Admin Overview',
+      '/admin/gyms': 'Admin Gyms',
+      '/admin/users': 'Admin Users',
+      '/admin/subscriptions': 'Admin Subscriptions',
+      '/admin/plans': 'Admin Plans & Features',
+      '/admin/analytics': 'Admin Analytics',
+      '/admin/content': 'Admin Exercise Content',
+      '/admin/audit-logs': 'Admin Audit Logs',
+      '/admin/settings': 'Admin Settings',
+    };
+    const match = Object.entries(map).find(([r]) => (r === '/admin' ? pathname === '/admin' : pathname.startsWith(r)));
+    if (match) document.title = `${match[1]} | FitLog Pro`;
+  }, [pathname]);
 
   const handleToggleSidebar = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {

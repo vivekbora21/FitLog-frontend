@@ -27,3 +27,5 @@ jobs:
       # is cleared.
       - run: npm run lint
         continue-on-error: true
+
+      - run: npx vitest run

@@ -56,13 +56,13 @@
 }
 
 .danger {
-  background: #FFF1F2;
+  background: var(--chip-rose);
   color: var(--color-rose);
-  border-color: #FECDD3;
+  border-color: rgba(225, 29, 72, 0.3);
 }
 
 .danger:hover:not(:disabled) {
-  background: #FFE4E6;
+  background: rgba(225, 29, 72, 0.22);
 }
 
 .ghost {
@@ -258,7 +258,7 @@
 .input, .select {
   width: 100%;
   padding: 0.625rem 0.875rem;
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   color: var(--text-primary);
@@ -302,7 +302,7 @@
 }
 
 .tabItemActive {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   color: var(--color-primary);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-subtle);

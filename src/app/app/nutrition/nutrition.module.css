@@ -6,72 +6,202 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.35rem;
   padding-bottom: 2.5rem;
   box-sizing: border-box;
 }
 
-/* Page Header */
-.pageHeader {
+/* ================= OBSIDIAN NUTRITION COMMAND BANNER ================= */
+.heroBanner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #090d16;
+  color: #ffffff;
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  box-shadow: var(--shadow-md);
+}
+
+.heroBg {
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(9, 13, 22, 0.96) 0%,
+    rgba(9, 13, 22, 0.85) 55%,
+    rgba(9, 13, 22, 0.45) 100%
+  );
+  z-index: 1;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+  padding: 1.55rem 2rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1.5rem;
   flex-wrap: wrap;
-  gap: 1rem;
-  width: 100%;
 }
 
-.headerLeft {
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 650px;
+  min-width: 0;
+}
+
+.heroPills {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.headerIconBox {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: rgba(15, 118, 110, 0.1);
-  color: var(--color-primary);
+.heroModePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.heroProteinPill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.heroWaterPill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.heroTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.heroSub {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.heroRight {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.heroRingWrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.title {
-  font-size: 1.625rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-family: 'Outfit', sans-serif;
-  line-height: 1.2;
+.heroRingText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
 }
 
-.subtitle {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  margin-top: 3px;
-}
-
-.logFoodBtn {
-  background: var(--color-primary);
+.heroRingText strong {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
   color: #ffffff;
+}
+
+.heroRingText span {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.heroActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.heroSecondaryBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0.5rem 1.125rem;
-  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  font-size: 0.875rem;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.heroSecondaryBtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.logFoodBtn {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  color: #022c22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.85rem;
   border: none;
   cursor: pointer;
   transition: all var(--transition-fast);
-  box-shadow: 0 1px 2px rgba(15, 118, 110, 0.2);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
 }
 
 .logFoodBtn:hover {
-  background: var(--color-primary-hover);
   transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45);
 }
 
 /* Section 2: Macro Breakdown & Hydration (2 Columns) */
@@ -80,6 +210,7 @@
   grid-template-columns: 1.55fr 1fr;
   gap: 1.25rem;
   width: 100%;
+  min-width: 0;
 }
 
 /* Section 4: Food Log & Analytics (2 Columns) */
@@ -88,22 +219,19 @@
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
   width: 100%;
+  min-width: 0;
   align-items: start;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 1100px) {
-  .section2Grid {
-    grid-template-columns: 1fr;
-  }
+  .section2Grid,
   .section4Grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 680px) {
-  .pageHeader {
-    flex-direction: column;
-    align-items: flex-start;
+  .heroInner {
+    padding: 1.25rem;
   }
 }

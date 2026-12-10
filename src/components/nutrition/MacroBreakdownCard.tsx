@@ -29,11 +29,12 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
   const proteinCals = Math.round(proteinG * 4);
   const carbsCals = Math.round(carbsG * 4);
   const fatCals = Math.round(fatG * 9);
-  const totalMacroCals = proteinCals + carbsCals + fatCals || totalCalories || 1;
+  const macroCalsSum = proteinCals + carbsCals + fatCals;
+  const hasMacros = macroCalsSum > 0;
 
-  const proteinDistPct = Math.round((proteinCals / totalMacroCals) * 100);
-  const carbsDistPct = Math.round((carbsCals / totalMacroCals) * 100);
-  const fatDistPct = 100 - proteinDistPct - carbsDistPct;
+  const proteinDistPct = hasMacros ? Math.round((proteinCals / macroCalsSum) * 100) : 0;
+  const carbsDistPct = hasMacros ? Math.round((carbsCals / macroCalsSum) * 100) : 0;
+  const fatDistPct = hasMacros ? Math.max(0, 100 - proteinDistPct - carbsDistPct) : 0;
 
   // Donut SVG circumference math (r = 48)
   const donutRadius = 48;
@@ -83,42 +84,48 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
                 cy="60"
                 r={donutRadius}
                 fill="none"
-                stroke="#f1f5f9"
+                stroke="var(--track-subtle)"
                 strokeWidth="14"
               />
-              {/* Protein Arc (Teal) */}
-              <circle
-                cx="60"
-                cy="60"
-                r={donutRadius}
-                fill="none"
-                stroke="#0d9488"
-                strokeWidth="14"
-                strokeDasharray={`${proteinArc} ${donutCircumference}`}
-                strokeDashoffset="0"
-              />
-              {/* Carbs Arc (Amber) */}
-              <circle
-                cx="60"
-                cy="60"
-                r={donutRadius}
-                fill="none"
-                stroke="#f59e0b"
-                strokeWidth="14"
-                strokeDasharray={`${carbsArc} ${donutCircumference}`}
-                strokeDashoffset={-proteinArc}
-              />
-              {/* Fat Arc (Purple) */}
-              <circle
-                cx="60"
-                cy="60"
-                r={donutRadius}
-                fill="none"
-                stroke="#8b5cf6"
-                strokeWidth="14"
-                strokeDasharray={`${fatArc} ${donutCircumference}`}
-                strokeDashoffset={-(proteinArc + carbsArc)}
-              />
+              {/* Protein Arc */}
+              {proteinArc > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="var(--color-protein)"
+                  strokeWidth="14"
+                  strokeDasharray={`${proteinArc} ${donutCircumference}`}
+                  strokeDashoffset="0"
+                />
+              )}
+              {/* Carbs Arc */}
+              {carbsArc > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="var(--color-carbs)"
+                  strokeWidth="14"
+                  strokeDasharray={`${carbsArc} ${donutCircumference}`}
+                  strokeDashoffset={-proteinArc}
+                />
+              )}
+              {/* Fat Arc */}
+              {fatArc > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={donutRadius}
+                  fill="none"
+                  stroke="var(--color-fat)"
+                  strokeWidth="14"
+                  strokeDasharray={`${fatArc} ${donutCircumference}`}
+                  strokeDashoffset={-(proteinArc + carbsArc)}
+                />
+              )}
             </svg>
             <div className={styles.donutCenterText}>
               <div className={styles.donutCalories}>{totalCalories.toLocaleString()}</div>
@@ -188,7 +195,7 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
               <div className={styles.vsTargetBarTrack}>
                 <div
                   className={styles.vsTargetBarFill}
-                  style={{ width: `${Math.min(100, proteinPct)}%`, background: '#0d9488' }}
+                  style={{ width: `${Math.min(100, proteinPct)}%`, background: 'var(--color-protein)' }}
                 />
               </div>
               <span className={styles.vsTargetPct}>{proteinPct}%</span>
@@ -207,7 +214,7 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
               <div className={styles.vsTargetBarTrack}>
                 <div
                   className={styles.vsTargetBarFill}
-                  style={{ width: `${Math.min(100, carbsPct)}%`, background: '#f59e0b' }}
+                  style={{ width: `${Math.min(100, carbsPct)}%`, background: 'var(--color-carbs)' }}
                 />
               </div>
               <span className={styles.vsTargetPct}>{carbsPct}%</span>
@@ -228,23 +235,23 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
                     className={styles.vsTargetBarFill}
                     style={{
                       width: `${Math.min(100, fatPct)}%`,
-                      background: fatDiff > 0 ? '#a855f7' : '#8b5cf6',
+                      background: fatDiff > 0 ? 'var(--color-fat-excess)' : 'var(--color-fat)',
                     }}
                   />
                 </div>
                 <span
                   className={styles.vsTargetPct}
-                  style={{ color: fatDiff > 0 ? '#a855f7' : undefined, fontWeight: 700 }}
+                  style={{ color: fatDiff > 0 ? 'var(--color-fat-excess)' : undefined, fontWeight: 700 }}
                 >
                   {fatPct}%
                 </span>
               </div>
               {fatDiff > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px', fontSize: '0.7rem' }}>
-                  <span style={{ color: '#9333ea', fontWeight: 600 }}>
+                  <span style={{ color: 'var(--color-fat)', fontWeight: 600 }}>
                     Exceeded target (+{fatDiff.toFixed(1)} g)
                   </span>
-                  <span style={{ color: '#059669', fontWeight: 600, background: 'rgba(16, 185, 129, 0.1)', padding: '1px 6px', borderRadius: '9999px' }}>
+                  <span style={{ color: 'var(--color-primary)', fontWeight: 600, background: 'var(--chip-emerald-soft)', padding: '1px 6px', borderRadius: '9999px' }}>
                     Budget intact
                   </span>
                 </div>

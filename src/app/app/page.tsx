@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { useDomainEvent } from '@/lib/events';
@@ -13,6 +14,8 @@ import {
 } from '@/lib/types';
 import { PlanSelectorModal } from '@/components/PlanSelectorModal';
 import { QuickCheckInModal } from '@/components/QuickCheckInModal';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 import {
   DashboardHeader,
   CoachInsightBanner,
@@ -29,6 +32,14 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user } = useAuth();
 
+  // This route's page.tsx is a client component sharing a layout.tsx with
+  // every other /app/* route, so it can't export the Next.js Metadata API's
+  // `title` like the leaf routes (today, nutrition) do via their own
+  // layout.tsx — set it directly instead.
+  useEffect(() => {
+    document.title = 'Dashboard | FitLog Pro';
+  }, []);
+
   // Database-driven state
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [pacingData, setPacingData] = useState<JourneyPacingData | null>(null);
@@ -39,6 +50,7 @@ export default function DashboardPage() {
   const [prsList, setPrsList] = useState<any[]>([]);
   const [cardioList, setCardioList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // UI Interactive state
   const [activeMetricTab, setActiveMetricTab] = useState<'weight' | 'waist'>('weight');
@@ -54,6 +66,7 @@ export default function DashboardPage() {
 
   // Load all real data from backend database
   const loadData = useCallback(async () => {
+    setLoadError(null);
     try {
       const [
         dashboard,
@@ -94,6 +107,7 @@ export default function DashboardPage() {
       setCardioList(cArray);
     } catch (err) {
       console.error('Failed to load database dashboard data', err);
+      setLoadError('We could not load your dashboard. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -565,7 +579,14 @@ export default function DashboardPage() {
     };
   }, [isTodayWorkoutDone, todaySession, todayPayload, todayCalendarDay, todayWorkoutExercises]);
 
-  const todayRoutineName = todayPayload?.today?.routine_details?.name || todayPayload?.today?.label || undefined;
+  // Prefer the day's own label (e.g. "Sun 27 Sep: Rest Day") over the
+  // attached routine's name. Rest/optional-day routines are reusable
+  // templates that can be assigned to more than one plan day, so a routine
+  // literally named "Day 7: Full Rest & Meal Prep" can end up attached to
+  // plan day 14 — showing it ahead of the day's own label previously made
+  // this card display a different "day" than the Sidebar, Today page, and
+  // the Dashboard's own headline, which are all keyed off day_number.
+  const todayRoutineName = todayPayload?.today?.label || todayPayload?.today?.routine_details?.name || undefined;
 
   // Recent Activity strictly from real DB sessions and cardio entries
   const recentActivities = useMemo(() => {
@@ -634,6 +655,33 @@ export default function DashboardPage() {
     list.sort((a, b) => b.rawTime - a.rawTime);
     return list.slice(0, 6);
   }, [sessionsList, cardioList]);
+
+  if (loading) {
+    return (
+      <div className={styles.page} role="status" aria-label="Loading dashboard">
+        <div className="skeleton" style={{ width: '40%', height: 28, marginBottom: 20 }} />
+        <div className="skeleton" style={{ width: '100%', height: 140, marginBottom: 16 }} />
+        <div className="skeleton" style={{ width: '100%', height: 220, marginBottom: 16 }} />
+        <div className="skeleton" style={{ width: '100%', height: 220 }} />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.page} style={{ display: 'flex', justifyContent: 'center', padding: '3rem 1rem' }}>
+        <Card elevated style={{ maxWidth: 440, textAlign: 'center', padding: '2.5rem' }} role="alert">
+          <AlertTriangle size={32} style={{ color: '#E11D48', marginBottom: 12 }} />
+          <h3 style={{ marginBottom: 8 }}>Could not load dashboard</h3>
+          <p style={{ color: 'var(--text-secondary, #64748B)', marginBottom: 20 }}>{loadError}</p>
+          <Button variant="primary" onClick={() => { setLoading(true); loadData(); }}>
+            <RefreshCw size={16} />
+            <span>Try again</span>
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>

@@ -1,5 +1,5 @@
 .tableContainer {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -48,7 +48,7 @@
   padding: 0 1rem 0 2.25rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface-elevated);
   font-size: 0.875rem;
   color: var(--text-primary);
   outline: none;
@@ -65,7 +65,7 @@
   padding: 0 2rem 0 0.875rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-secondary);

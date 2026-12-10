@@ -1,16 +1,20 @@
 .shell {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(15, 118, 110, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 80% 20%, rgba(2, 132, 199, 0.05) 0%, transparent 40%),
-    radial-gradient(ellipse at top, #FFFFFF 0%, #F1F5F9 55%, #E2E8F0 100%);
-  color: #0F172A;
+  background: var(--bg-base);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2.5rem 1.25rem;
   position: relative;
   overflow: hidden;
+}
+
+.themeCorner {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 10;
 }
 
 .container {
@@ -32,9 +36,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
   padding: 5px 12px;
   border-radius: 9999px;
   margin-bottom: 0.95rem;
@@ -51,7 +55,7 @@
 .badgeText {
   font-size: 0.6875rem;
   font-weight: 700;
-  color: #475569;
+  color: var(--text-secondary);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -65,7 +69,7 @@
   font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #0F172A;
+  color: var(--text-primary);
   margin-bottom: 1.75rem;
   cursor: pointer;
   user-select: none;
@@ -77,41 +81,39 @@
 }
 
 .logoMark {
-  color: #0F766E;
+  color: var(--color-primary);
 }
 
 .logoIcon {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0F766E 0%, #0D645D 100%);
+  background: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+  box-shadow: 0 3px 10px var(--color-primary-glow);
 }
 
 /* Card */
 .card {
-  background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 20px !important;
   padding: 2.25rem 2rem !important;
-  box-shadow:
-    0 20px 45px -10px rgba(15, 23, 42, 0.08),
-    0 1px 3px 0 rgba(15, 23, 42, 0.04) !important;
+  box-shadow: var(--shadow-lg) !important;
 }
 
 .title {
   font-size: 1.625rem;
   font-weight: 800;
-  color: #0F172A !important;
+  color: var(--text-primary) !important;
   letter-spacing: -0.025em;
   margin-bottom: 0.35rem;
 }
 
 .subtitle {
-  color: #64748B !important;
+  color: var(--text-secondary) !important;
   font-size: 0.875rem;
   line-height: 1.45;
   margin-bottom: 1.5rem;
@@ -120,8 +122,8 @@
 /* Top Segmented Tab Switcher */
 .segmentedControl {
   display: flex;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   padding: 3px;
   margin-bottom: 1.35rem;
@@ -135,21 +137,21 @@
   border-radius: 7px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #64748B;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: center;
 }
 
 .segmentBtn:hover {
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .segmentBtnActive {
-  background: #FFFFFF;
-  color: #0F172A;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-weight: 700;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Error Banner */
@@ -184,7 +186,7 @@
 .label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #475569;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   display: flex;
@@ -197,7 +199,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  color: #0F766E;
+  color: var(--color-primary);
   font-weight: 700;
   font-size: 0.75rem;
   text-transform: none;
@@ -206,30 +208,30 @@
 }
 
 .forgotLink:hover {
-  color: #0D645D;
+  color: var(--color-primary-hover);
   text-decoration: underline;
 }
 
 .input {
   width: 100%;
   padding: 0.7rem 0.95rem;
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-bright);
   border-radius: 10px;
-  color: #0F172A;
+  color: var(--text-primary);
   font-size: 0.9375rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .input::placeholder {
-  color: #94A3B8;
+  color: var(--text-muted);
 }
 
 .input:focus {
-  background: #FFFFFF;
-  border-color: #0F766E;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  background: var(--bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
 }
 
 .inputError {
@@ -246,23 +248,23 @@
 .passwordInput {
   width: 100%;
   padding: 0.7rem 2.75rem 0.7rem 0.95rem;
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-bright);
   border-radius: 10px;
-  color: #0F172A;
+  color: var(--text-primary);
   font-size: 0.9375rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .passwordInput::placeholder {
-  color: #94A3B8;
+  color: var(--text-muted);
 }
 
 .passwordInput:focus {
-  background: #FFFFFF;
-  border-color: #0F766E;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  background: var(--bg-surface);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-glow);
 }
 
 .passwordToggle {
@@ -274,7 +276,7 @@
   border: none;
   padding: 0.25rem;
   cursor: pointer;
-  color: #64748B;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,7 +285,7 @@
 }
 
 .passwordToggle:hover {
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .fieldError {

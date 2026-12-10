@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { GymOwnerProvider } from '@/components/gym-owner/gymOwnerContext';
@@ -13,6 +13,7 @@ import styles from './gym-owner.module.css';
 export default function GymOwnerLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hasGym, setHasGym] = useState<boolean | null>(null);
@@ -50,6 +51,23 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
       isMounted = false;
     };
   }, [loading, user, router]);
+
+  useEffect(() => {
+    const map: Record<string, string> = {
+      '/gym-owner': 'Gym Owner Dashboard',
+      '/gym-owner/dashboard': 'Gym Owner Dashboard',
+      '/gym-owner/members': 'Gym Members',
+      '/gym-owner/trainers': 'Gym Trainers',
+      '/gym-owner/attendance': 'Gym Attendance',
+      '/gym-owner/plans-programs': 'Plans & Programs',
+      '/gym-owner/analytics': 'Gym Analytics',
+      '/gym-owner/gym-settings': 'Gym Settings',
+      '/gym-owner/invitations': 'Gym Invitations',
+      '/gym-owner/profile-account': 'Owner Profile & Account',
+    };
+    const match = Object.entries(map).find(([r]) => (r === '/gym-owner' ? pathname === '/gym-owner' : pathname.startsWith(r)));
+    if (match) document.title = `${match[1]} | FitLog Pro`;
+  }, [pathname]);
 
   const handleToggleSidebar = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {

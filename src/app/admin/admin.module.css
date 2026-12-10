@@ -1,7 +1,7 @@
 .adminWrapper {
   min-height: 100vh;
   display: flex;
-  background-color: #F8FAFC;
+  background-color: var(--bg-base);
 }
 
 .mainContentWrap {
@@ -43,7 +43,7 @@
 }
 
 .pageTitle {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   font-size: 1.625rem;
   font-weight: 800;
   color: var(--text-primary);
@@ -102,7 +102,7 @@
 }
 
 .kpiCard {
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 1.25rem 1.5rem;
@@ -134,8 +134,8 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(15, 118, 110, 0.08);
-  color: #0F766E;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,9 +148,10 @@
 }
 
 .kpiValue {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   font-size: 1.875rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -161,8 +162,8 @@
   gap: 0.2rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #059669;
-  background: #ECFDF5;
+  color: var(--color-primary);
+  background: var(--color-primary-tint);
   padding: 0.15rem 0.45rem;
   border-radius: var(--radius-full);
 }

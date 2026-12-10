@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 import { TrendingUp, Scale, Ruler, Target } from 'lucide-react';
 import styles from './TrendChartCard.module.css';
 
@@ -44,6 +44,34 @@ export interface TrendChartCardProps<T extends string = string> {
   showLatestBadge?: boolean;
 }
 
+function buildSmoothSpline(points: Array<{ x: number; y: number }>): string {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  if (points.length === 2) {
+    return `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`;
+  }
+
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+
+    // Clamp Y control points within segment bounds to preserve monotonicity on flat runs
+    const minY = Math.min(p1.y, p2.y);
+    const maxY = Math.max(p1.y, p2.y);
+    const cp1y = Math.min(maxY, Math.max(minY, p1.y + (p2.y - p0.y) / 6));
+    const cp2y = Math.min(maxY, Math.max(minY, p2.y - (p3.y - p1.y) / 6));
+
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
 export function TrendChartCard<T extends string = string>({
   title = 'Bodyweight & Waist Trend',
   subtitle,
@@ -59,10 +87,22 @@ export function TrendChartCard<T extends string = string>({
   showGoal = true,
   showLatestBadge = false,
 }: TrendChartCardProps<T>) {
+  const gradId = useId();
   const tabs: MetricTabOption<T>[] = metricTabs || [
     { key: 'weight' as unknown as T, label: 'Weight', icon: <Scale size={12} /> },
     { key: 'waist' as unknown as T, label: 'Waist', icon: <Ruler size={12} /> },
   ];
+
+  const smoothD =
+    trendAnalysis.points.length >= 2
+      ? buildSmoothSpline(trendAnalysis.points)
+      : trendAnalysis.pathD;
+
+  const baseBottomY = trendAnalysis.padTop + trendAnalysis.usableH;
+  const areaD =
+    trendAnalysis.points.length >= 2 && smoothD
+      ? `${smoothD} L ${trendAnalysis.points[trendAnalysis.points.length - 1].x} ${baseBottomY} L ${trendAnalysis.points[0].x} ${baseBottomY} Z`
+      : '';
 
   return (
     <div className={styles.card}>
@@ -74,7 +114,7 @@ export function TrendChartCard<T extends string = string>({
               {title}
             </span>
             {subtitle && (
-              <span style={{ fontSize: '0.8rem', color: '#64748B', marginTop: '2px' }}>
+              <span className={styles.cardSubtitle}>
                 {subtitle}
               </span>
             )}
@@ -115,11 +155,11 @@ export function TrendChartCard<T extends string = string>({
           <div className={styles.trendStatsRight}>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>Latest</span>
-              <span className={styles.statValue}>{trendAnalysis.currentText}</span>
+              <span className={`${styles.statValue} tabular-nums`}>{trendAnalysis.currentText}</span>
             </div>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>Change ({timeRange.toLowerCase()})</span>
-              <span className={trendAnalysis.isChangeNegative ? styles.statValueGreen : styles.statValue}>
+              <span className={`${trendAnalysis.isChangeNegative ? styles.statValueGreen : styles.statValue} tabular-nums`}>
                 {trendAnalysis.changeText}
               </span>
             </div>
@@ -129,7 +169,7 @@ export function TrendChartCard<T extends string = string>({
                   <Target size={11} className={styles.cardIcon} />
                   <span className={styles.statLabel}>Goal</span>
                 </div>
-                <span className={styles.statValue}>{trendAnalysis.goalText}</span>
+                <span className={`${styles.statValue} tabular-nums`}>{trendAnalysis.goalText}</span>
               </div>
             )}
           </div>
@@ -139,11 +179,11 @@ export function TrendChartCard<T extends string = string>({
       {/* Dynamic SVG Line Chart or Clean Empty State */}
       {trendAnalysis.hasData ? (
         <div className={styles.chartContainer}>
-          <svg viewBox="0 0 740 190" className={styles.chartSvg}>
+          <svg viewBox="0 0 740 196" className={styles.chartSvg}>
             <defs>
-              <linearGradient id="trendAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0B856D" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#0B856D" stopOpacity="0.01" />
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
@@ -157,14 +197,14 @@ export function TrendChartCard<T extends string = string>({
                     y1={y}
                     x2="710"
                     y2={y}
-                    stroke="#F1F5F9"
+                    stroke="var(--border-subtle)"
                     strokeWidth="1"
                     strokeDasharray="3 3"
                   />
                   <text
                     x="32"
                     y={y + 4}
-                    fill="#94A3B8"
+                    fill="var(--text-muted)"
                     fontSize="10"
                     textAnchor="end"
                     fontFamily="inherit"
@@ -175,34 +215,69 @@ export function TrendChartCard<T extends string = string>({
               );
             })}
 
-            {/* Goal Line */}
+            {/* Goal Line + Pill Badge */}
             {showGoal && trendAnalysis.goalY > 0 && (
+              <g>
+                <line
+                  x1="40"
+                  y1={trendAnalysis.goalY}
+                  x2="710"
+                  y2={trendAnalysis.goalY}
+                  stroke="var(--color-primary-light)"
+                  strokeWidth="1.5"
+                  strokeDasharray="5 4"
+                  opacity="0.85"
+                />
+                {trendAnalysis.goalText !== '—' && (
+                  <g transform={`translate(636, ${Math.max(12, trendAnalysis.goalY - 14)})`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width="74"
+                      height="16"
+                      rx="8"
+                      fill="var(--color-primary)"
+                    />
+                    <text
+                      x="37"
+                      y="11"
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="9"
+                      fontWeight="700"
+                      fontFamily="inherit"
+                    >
+                      Goal {trendAnalysis.goalText}
+                    </text>
+                  </g>
+                )}
+              </g>
+            )}
+
+            {/* Vertical Hover Crosshair */}
+            {hoveredPoint && (
               <line
-                x1="40"
-                y1={trendAnalysis.goalY}
-                x2="710"
-                y2={trendAnalysis.goalY}
-                stroke="#10B981"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
+                x1={hoveredPoint.x}
+                y1={trendAnalysis.padTop}
+                x2={hoveredPoint.x}
+                y2={baseBottomY}
+                stroke="var(--color-primary)"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+                opacity="0.6"
               />
             )}
 
             {/* Gradient Area Fill under trend curve */}
-            {trendAnalysis.points.length >= 2 && (
-              <path
-                d={`${trendAnalysis.pathD} L ${trendAnalysis.points[trendAnalysis.points.length - 1].x} ${trendAnalysis.padTop + trendAnalysis.usableH} L ${trendAnalysis.points[0].x} ${trendAnalysis.padTop + trendAnalysis.usableH} Z`}
-                fill="url(#trendAreaGradient)"
-              />
-            )}
+            {areaD && <path d={areaD} fill={`url(#${gradId})`} />}
 
-            {/* Trend Polyline */}
-            {trendAnalysis.pathD && (
+            {/* Smooth Trend Curve */}
+            {smoothD && (
               <path
-                d={trendAnalysis.pathD}
+                d={smoothD}
                 fill="none"
-                stroke="#0B856D"
-                strokeWidth="2.5"
+                stroke="var(--color-primary)"
+                strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -214,29 +289,34 @@ export function TrendChartCard<T extends string = string>({
               const isHovered = hoveredPoint?.date === pt.date;
               return (
                 <g key={idx}>
+                  {(isLast || isHovered) && (
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isHovered ? 10 : 8}
+                      fill="var(--color-primary)"
+                      opacity="0.2"
+                      style={{ pointerEvents: 'none' }}
+                    />
+                  )}
                   <circle
                     cx={pt.x}
                     cy={pt.y}
-                    r={isHovered ? 6 : isLast ? 5 : 3.5}
-                    fill={isHovered ? '#0A6C58' : '#0B856D'}
-                    stroke="#FFFFFF"
-                    strokeWidth="1.8"
+                    r={isHovered ? 5.5 : isLast ? 4.8 : 3.5}
+                    fill={isHovered || isLast ? 'var(--color-primary-light)' : 'var(--color-primary)'}
+                    stroke="var(--bg-surface)"
+                    strokeWidth="2"
                     style={{ cursor: 'pointer', transition: 'all 150ms ease' }}
-                    onMouseEnter={() => onHoverPoint({ x: pt.x, y: pt.y, date: pt.date, value: pt.val, unit: trendAnalysis.unit })}
+                    onMouseEnter={() =>
+                      onHoverPoint({ x: pt.x, y: pt.y, date: pt.date, value: pt.val, unit: trendAnalysis.unit })
+                    }
                     onMouseLeave={() => onHoverPoint(null)}
                   />
 
                   {/* Floating badge over latest point */}
                   {showLatestBadge && isLast && (
                     <g transform={`translate(${pt.x}, ${pt.y - 12})`}>
-                      <rect
-                        x="-16"
-                        y="-13"
-                        width="32"
-                        height="16"
-                        rx="8"
-                        fill="#0F766E"
-                      />
+                      <rect x="-16" y="-13" width="32" height="16" rx="8" fill="var(--color-primary)" />
                       <text
                         x="0"
                         y="-2"
@@ -257,16 +337,18 @@ export function TrendChartCard<T extends string = string>({
             {/* X-axis Date Labels */}
             {trendAnalysis.points.map((pt, idx) => {
               const totalPoints = trendAnalysis.points.length;
-              const shouldShow = totalPoints <= 16 || idx === 0 || idx === totalPoints - 1 || idx % Math.ceil(totalPoints / 16) === 0;
+              const shouldShow =
+                totalPoints <= 12 || idx === 0 || idx === totalPoints - 1 || idx % Math.ceil(totalPoints / 12) === 0;
               if (!shouldShow) return null;
 
               return (
                 <text
                   key={idx}
                   x={pt.x}
-                  y="180"
-                  fill="#94A3B8"
+                  y="184"
+                  fill="var(--text-muted)"
                   fontSize="9.5"
+                  fontWeight="500"
                   textAnchor="middle"
                   fontFamily="inherit"
                 >
@@ -282,7 +364,7 @@ export function TrendChartCard<T extends string = string>({
               className={styles.tooltip}
               style={{
                 left: `${(hoveredPoint.x / 740) * 100}%`,
-                top: `${(hoveredPoint.y / 190) * 100}%`,
+                top: `${(hoveredPoint.y / 196) * 100}%`,
               }}
             >
               {hoveredPoint.date}: <strong>{hoveredPoint.value} {hoveredPoint.unit}</strong>
@@ -309,7 +391,7 @@ export function TrendChartCard<T extends string = string>({
           {showGoal && trendAnalysis.goalText !== '—' && (
             <div className={styles.legendItem}>
               <span className={styles.legendDashedGreen} />
-              <span>Goal ({trendAnalysis.goalText})</span>
+              <span>Target ({trendAnalysis.goalText})</span>
             </div>
           )}
         </div>

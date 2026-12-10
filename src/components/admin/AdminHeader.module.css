@@ -1,6 +1,8 @@
 .header {
   height: var(--header-height, 64px);
-  background: #FFFFFF;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -58,7 +60,7 @@
 
 .searchInput:focus {
   border-color: var(--color-primary);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   box-shadow: 0 0 0 3px var(--color-primary-glow);
 }
 
@@ -95,7 +97,7 @@
   height: 40px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   color: var(--text-secondary);
   display: flex;
   align-items: center;

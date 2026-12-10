@@ -55,13 +55,83 @@ export const WeeklyTargetsCard: React.FC<WeeklyTargetsCardProps> = ({
   dailySteps,
   stepsPct,
 }) => {
+  const rows = [
+    {
+      key: 'workouts',
+      label: 'Workouts',
+      icon: Dumbbell,
+      chipClass: styles.targetChipEmerald,
+      pct: workoutsThisWeekPct,
+      fill: 'var(--color-primary)',
+      valueText: `${workoutsThisWeekActual} / ${workoutsThisWeekTarget}`,
+      muted: false,
+    },
+    {
+      key: 'protein',
+      label: 'Protein',
+      icon: Utensils,
+      chipClass: styles.targetChipProtein,
+      pct: proteinPct,
+      fill: 'var(--color-protein)',
+      valueText: `${proteinConsumed} / ${proteinTarget} g`,
+      muted: false,
+    },
+    {
+      key: 'calories',
+      label: 'Calories',
+      icon: Flame,
+      chipClass: styles.targetChipCalories,
+      pct: caloriesPct,
+      fill: 'var(--color-calories)',
+      valueText: `${caloriesConsumed.toLocaleString()} / ${caloriesTarget.toLocaleString()} kcal`,
+      muted: false,
+    },
+    {
+      key: 'cardio',
+      label: 'Cardio',
+      icon: Heart,
+      chipClass: styles.targetChipRose,
+      pct: cardioPct,
+      fill: 'var(--color-rose)',
+      valueText: `${cardioActual} / ${cardioTarget} min`,
+      muted: false,
+    },
+    {
+      key: 'water',
+      label: 'Water',
+      icon: Droplets,
+      chipClass: styles.targetChipCyan,
+      pct: waterPct,
+      fill: 'var(--color-cyan)',
+      valueText: `${waterConsumedMl.toLocaleString()} / ${waterTargetMl.toLocaleString()} ml`,
+      muted: false,
+    },
+    {
+      key: 'steps',
+      label: 'Steps',
+      icon: Footprints,
+      chipClass: styles.targetChipAmber,
+      pct: stepsPct,
+      fill: 'var(--color-carbs)',
+      valueText: dailySteps ? `${dailySteps.toLocaleString()} steps` : 'Not logged',
+      muted: !dailySteps,
+    },
+  ];
+
+  const completedCount = rows.filter((r) => r.pct >= 100).length;
+
   return (
     <div className={styles.card}>
       <div className={styles.cardHeader}>
-        <span className={styles.cardTitle}>
-          <BarChart2 size={18} className={styles.cardIcon} />
-          Weekly Targets
-        </span>
+        <div className={styles.cardTitleGroup}>
+          <span className={styles.cardTitle}>
+            <BarChart2 size={18} className={styles.cardIcon} />
+            Weekly Targets
+          </span>
+          <span className={`${styles.summaryPill} tabular-nums`}>
+            {completedCount}/{rows.length} met
+          </span>
+        </div>
 
         <div className={styles.weekSelector}>
           <span>{currentWeekLabel}</span>
@@ -75,109 +145,30 @@ export const WeeklyTargetsCard: React.FC<WeeklyTargetsCardProps> = ({
       </div>
 
       <div className={styles.targetsList}>
-        {/* Row 1: Workouts */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Dumbbell size={16} />
-          </div>
-          <span className={styles.targetName}>Workouts</span>
-          <div className={styles.targetProgressTrack}>
-            <div className={styles.targetProgressFill} style={{ width: `${workoutsThisWeekPct}%`, background: '#0A6C58' }} />
-          </div>
-          <span className={styles.targetValues}>{workoutsThisWeekActual} / {workoutsThisWeekTarget}</span>
-          <span className={styles.targetPercent}>{workoutsThisWeekPct}%</span>
-        </div>
-
-        {/* Row 2: Protein */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Utensils size={16} />
-          </div>
-          <span className={styles.targetName}>Protein</span>
-          <div className={styles.targetProgressTrack}>
-            <div className={styles.targetProgressFill} style={{ width: `${proteinPct}%`, background: '#10B981' }} />
-          </div>
-          <span className={styles.targetValues}>{proteinConsumed} / {proteinTarget} g</span>
-          <span className={styles.targetPercent}>{proteinPct}%</span>
-        </div>
-
-        {/* Row 3: Calories */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Flame size={16} />
-          </div>
-          <span className={styles.targetName}>Calories</span>
-          <div className={styles.targetProgressTrack}>
-            <div className={styles.targetProgressFill} style={{ width: `${caloriesPct}%`, background: '#F59E0B' }} />
-          </div>
-          <span className={styles.targetValues}>{caloriesConsumed.toLocaleString()} / {caloriesTarget.toLocaleString()} kcal</span>
-          <span className={styles.targetPercent}>{caloriesPct}%</span>
-        </div>
-
-        {/* Row 4: Cardio */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Heart size={16} />
-          </div>
-          <span className={styles.targetName}>Cardio</span>
-          <div className={styles.targetProgressTrack}>
-            <div
-              className={styles.targetProgressFill}
-              style={{
-                width: `${cardioPct}%`,
-                background: '#EF4444',
-              }}
-            />
-          </div>
-          <span className={styles.targetValues}>
-            {cardioActual} / {cardioTarget} min
-          </span>
-          <span className={styles.targetPercent}>{cardioPct}%</span>
-        </div>
-
-        {/* Row 5: Water */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Droplets size={16} />
-          </div>
-          <span className={styles.targetName}>Water</span>
-          <div className={styles.targetProgressTrack}>
-            <div
-              className={styles.targetProgressFill}
-              style={{
-                width: `${waterPct}%`,
-                background: '#0284C7',
-              }}
-            />
-          </div>
-          <span className={styles.targetValues}>
-            {waterConsumedMl} / {waterTargetMl} ml
-          </span>
-          <span className={styles.targetPercent}>{waterPct}%</span>
-        </div>
-
-        {/* Row 6: Steps */}
-        <div className={styles.targetRow}>
-          <div className={styles.targetIcon}>
-            <Footprints size={16} />
-          </div>
-          <span className={styles.targetName}>Steps</span>
-          <div className={styles.targetProgressTrack}>
-            <div
-              className={styles.targetProgressFill}
-              style={{
-                width: `${stepsPct}%`,
-                background: '#94A3B8',
-              }}
-            />
-          </div>
-          <span className={dailySteps ? styles.targetValues : styles.targetValuesMuted}>
-            {dailySteps ? `${dailySteps.toLocaleString()} steps` : 'Not logged'}
-          </span>
-          <span className={styles.targetPercent}>
-            {dailySteps ? `${stepsPct}%` : '—'}
-          </span>
-        </div>
+        {rows.map((row) => {
+          const Icon = row.icon;
+          const pctVal = Math.min(100, Math.max(0, Math.round(row.pct)));
+          return (
+            <div key={row.key} className={styles.targetRow}>
+              <div className={`${styles.targetIcon} ${row.chipClass}`}>
+                <Icon size={14} />
+              </div>
+              <span className={styles.targetName}>{row.label}</span>
+              <div className={styles.targetProgressTrack}>
+                <div
+                  className={styles.targetProgressFill}
+                  style={{ width: `${pctVal}%`, background: row.fill }}
+                />
+              </div>
+              <span className={`${row.muted ? styles.targetValuesMuted : styles.targetValues} tabular-nums`}>
+                {row.valueText}
+              </span>
+              <span className={`${styles.targetPercent} tabular-nums`}>
+                {row.muted ? '—' : `${pctVal}%`}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

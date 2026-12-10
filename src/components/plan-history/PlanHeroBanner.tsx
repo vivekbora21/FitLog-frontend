@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ChevronRight,
   SlidersHorizontal,
@@ -11,6 +12,8 @@ import {
   Clock,
   Target,
   ArrowRight,
+  Ruler,
+  Award,
 } from 'lucide-react';
 import { JourneyDetailProgram } from '@/lib/types';
 import styles from './planHistory.module.css';
@@ -99,110 +102,172 @@ export const PlanHeroBanner: React.FC<PlanHeroBannerProps> = ({
     ? startDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : null;
 
+  const calendarPct = Math.min(100, Math.max(0, Math.round((currentDay / Math.max(1, totalDays)) * 100)));
+  const ringR = 30;
+  const ringC = 2 * Math.PI * ringR;
+  const ringOffset = ringC * (1 - calendarPct / 100);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-      {/* Breadcrumb Navigation */}
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-        <Link href="/app" className={styles.breadcrumbLink}>
-          Dashboard
-        </Link>
-        <ChevronRight size={13} />
-        <Link href="/app/workouts/plan/history" className={styles.breadcrumbLink}>
-          Workout Plan
-        </Link>
-        <ChevronRight size={13} />
-        <span className={styles.breadcrumbCurrent}>History</span>
-      </nav>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+      {/* Top Bar: Breadcrumb + Cross-View Quick Links */}
+      <div className={styles.topUtilityBar}>
+        <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+          <Link href="/app" className={styles.breadcrumbLink}>
+            Dashboard
+          </Link>
+          <ChevronRight size={13} />
+          <Link href="/app/workouts/plan/history" className={styles.breadcrumbLink}>
+            Progress &amp; Plan History
+          </Link>
+          <ChevronRight size={13} />
+          <span className={styles.breadcrumbCurrent}>{program.name || 'Journey'}</span>
+        </nav>
 
-      {/* Main Hero Card Banner */}
-      <div className={styles.heroBanner}>
-        <div className={styles.heroLeft}>
-          <div className={styles.heroBadgeRow}>
-            <span className={styles.dayPill}>
-              DAY {currentDay}/{totalDays}
-            </span>
-            <span className={styles.modePill}>
-              <Sparkles size={13} /> {modeLabel}
-            </span>
-            <span className={styles.statusPill}>
-              {program.active ? 'Active Journey' : 'Archived'}
-            </span>
-          </div>
-
-          <h1 className={styles.heroTitle}>
-            {program.name || '60-Day Fitness Journey'}
-          </h1>
-
-          <div className={styles.heroSubtitle}>
-            {/* 1. Formatted Start -> Completion Date Range */}
-            <div
-              className={styles.heroMetaItem}
-              title={
-                completionDateFormatted
-                  ? `Started: ${startDateFormatted || 'Day 1'} • Target Completion: ${completionDateFormatted}`
-                  : undefined
-              }
-            >
-              <Calendar size={14} className={styles.metaIcon} />
-              <span>{dateRangeFormatted}</span>
-            </div>
-
-            <span className={styles.metaDot}>&bull;</span>
-
-            {/* 2. Duration & Completion Time Remaining */}
-            <div className={styles.heroMetaItem}>
-              <Clock size={14} className={styles.metaIcon} />
-              <span>{totalDays} Days Total</span>
-              {program.active ? (
-                daysRemaining > 0 ? (
-                  <span className={styles.remainingBadge}>
-                    {daysRemaining} days left
-                  </span>
-                ) : (
-                  <span className={styles.remainingBadge}>Final Day</span>
-                )
-              ) : (
-                <span className={styles.completedBadge}>Completed</span>
-              )}
-            </div>
-
-            {/* 3. Target Corridor */}
-            {program.start_weight_kg != null && program.target_weight_kg != null && (
-              <>
-                <span className={styles.metaDot}>&bull;</span>
-                <div className={styles.heroMetaItem}>
-                  <Target size={14} className={styles.metaIcon} />
-                  <span>
-                    Corridor: <strong>{program.start_weight_kg} kg</strong>
-                    <ArrowRight size={12} className={styles.corridorArrow} />
-                    <strong>{program.target_weight_kg} kg</strong>
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className={styles.heroActions}>
-          <button
-            type="button"
-            className={styles.secondaryActionBtn}
-            onClick={onOpenPlanSelector}
-          >
-            <SlidersHorizontal size={15} />
-            <span>Change Plan</span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.primaryActionBtn}
-            onClick={onOpenLogWeight}
-          >
-            <Scale size={15} />
-            <span>Log Fasted Weight</span>
-          </button>
+        <div className={styles.quickNavPills}>
+          <Link href="/app/measurements" className={styles.quickNavLink}>
+            <Ruler size={13} />
+            <span>Body Measurements</span>
+          </Link>
+          <Link href="/app/review" className={styles.quickNavLink}>
+            <Award size={13} />
+            <span>Journey Review</span>
+          </Link>
         </div>
       </div>
+
+      {/* Obsidian-Emerald Progress Command Banner */}
+      <section className={styles.heroBanner}>
+        <Image
+          src="/images/workout-command-banner.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={styles.heroBg}
+        />
+        <div className={styles.heroScrim} aria-hidden="true" />
+
+        <div className={styles.heroInner}>
+          <div className={styles.heroMainWrap}>
+            {/* SVG Timeline Completion Ring */}
+            <div className={styles.heroRingWrap} aria-label={`${calendarPct}% of journey days elapsed`}>
+              <svg width="74" height="74" viewBox="0 0 74 74" className={styles.heroRingSvg}>
+                <circle
+                  cx="37"
+                  cy="37"
+                  r={ringR}
+                  fill="none"
+                  stroke="rgba(255, 255, 255, 0.14)"
+                  strokeWidth="6"
+                />
+                <circle
+                  cx="37"
+                  cy="37"
+                  r={ringR}
+                  fill="none"
+                  stroke="#34D399"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={ringC}
+                  strokeDashoffset={ringOffset}
+                  transform="rotate(-90 37 37)"
+                />
+              </svg>
+              <div className={styles.heroRingLabel}>
+                <strong>{calendarPct}%</strong>
+                <span>DAY {currentDay}</span>
+              </div>
+            </div>
+
+            <div className={styles.heroLeft}>
+              <div className={styles.heroBadgeRow}>
+                <span className={styles.dayPill}>
+                  DAY {currentDay}/{totalDays}
+                </span>
+                <span className={styles.modePill}>
+                  <Sparkles size={12} /> {modeLabel}
+                </span>
+                <span className={styles.statusPill}>
+                  {program.active ? 'Active Journey' : 'Archived'}
+                </span>
+              </div>
+
+              <h1 className={styles.heroTitle}>
+                {program.name || '60-Day Fitness Journey'}
+              </h1>
+
+              <div className={styles.heroSubtitle}>
+                {/* 1. Formatted Start -> Completion Date Range */}
+                <div
+                  className={styles.heroMetaItem}
+                  title={
+                    completionDateFormatted
+                      ? `Started: ${startDateFormatted || 'Day 1'} • Target Completion: ${completionDateFormatted}`
+                      : undefined
+                  }
+                >
+                  <Calendar size={14} className={styles.metaIcon} />
+                  <span>{dateRangeFormatted}</span>
+                </div>
+
+                <span className={styles.metaDot}>&bull;</span>
+
+                {/* 2. Duration & Completion Time Remaining */}
+                <div className={styles.heroMetaItem}>
+                  <Clock size={14} className={styles.metaIcon} />
+                  <span>{totalDays} Days Total</span>
+                  {program.active ? (
+                    daysRemaining > 0 ? (
+                      <span className={styles.remainingBadge}>
+                        {daysRemaining} days left
+                      </span>
+                    ) : (
+                      <span className={styles.remainingBadge}>Final Day</span>
+                    )
+                  ) : (
+                    <span className={styles.completedBadge}>Completed</span>
+                  )}
+                </div>
+
+                {/* 3. Target Corridor */}
+                {program.start_weight_kg != null && program.target_weight_kg != null && (
+                  <>
+                    <span className={styles.metaDot}>&bull;</span>
+                    <div className={styles.heroMetaItem}>
+                      <Target size={14} className={styles.metaIcon} />
+                      <span>
+                        Corridor: <strong>{program.start_weight_kg} kg</strong>
+                        <ArrowRight size={12} className={styles.corridorArrow} />
+                        <strong>{program.target_weight_kg} kg</strong>
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.heroActions}>
+            <button
+              type="button"
+              className={styles.secondaryActionBtn}
+              onClick={onOpenPlanSelector}
+            >
+              <SlidersHorizontal size={15} />
+              <span>Change Plan</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.primaryActionBtn}
+              onClick={onOpenLogWeight}
+            >
+              <Scale size={15} />
+              <span>Log Fasted Weight</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Flame, UserCheck, Plus, MessageSquare, Check, Calendar, ArrowRight, Shield } from 'lucide-react';
+import { Flame, UserCheck, Plus, MessageSquare, Check, Calendar, ArrowRight, Shield, AlertTriangle, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api';
 import { localDateKey } from '@/lib/date';
 import { TrainerClientAssignment, AssignedWorkout, Routine } from '@/lib/types';
@@ -17,10 +17,22 @@ import styles from './trainer.module.css';
 export default function TrainerHubPage() {
   const router = useRouter();
   const { user } = useAuth();
+
+  // The gym the logged-in trainer actually belongs to — same pattern used by
+  // the gym-owner portal (see AssignProgramModal) — instead of a hardcoded
+  // gym, which silently misassigns (or fails) workouts for any trainer not
+  // at that one gym.
+  const activeTrainerMembership = useMemo(
+    () => user?.memberships?.find((m) => m.role === 'TRAINER' && m.status === 'ACTIVE'),
+    [user]
+  );
+  const trainerGymId = activeTrainerMembership?.gym_id ?? null;
+
   const [clients, setClients] = useState<TrainerClientAssignment[]>([]);
   const [assignedWorkouts, setAssignedWorkouts] = useState<AssignedWorkout[]>([]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Modals
   const [assignModalOpen, setAssignModalOpen] = useState(false);
@@ -32,8 +44,10 @@ export default function TrainerHubPage() {
   const [selectedRoutine, setSelectedRoutine] = useState<string>('');
   const [feedbackText, setFeedbackText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadTrainerData = async () => {
+    setLoadError(null);
     try {
       const [cData, awData, rData] = await Promise.all([
         api.getTrainerClients(),
@@ -56,6 +70,7 @@ export default function TrainerHubPage() {
       }
     } catch (err) {
       console.error(err);
+      setLoadError('We could not load your trainer hub. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -67,13 +82,16 @@ export default function TrainerHubPage() {
 
   const handleAssignRoutine = async () => {
     if (!targetClient || !selectedRoutine) return;
+    if (!trainerGymId) {
+      setError('No active gym membership found for your trainer account.');
+      return;
+    }
     setSaving(true);
+    setError(null);
     try {
       const today = localDateKey();
-      // Apex Performance Club Gym ID
-      const gym = (clients[0] as any)?.trainer_membership?.gym || 'c0a80101-0000-0000-0000-000000000001';
       await api.assignWorkout({
-        gym: 'apex-performance-club',
+        gym: trainerGymId,
         client: targetClient,
         routine: selectedRoutine,
         scheduled_date: today,
@@ -82,23 +100,7 @@ export default function TrainerHubPage() {
       loadTrainerData();
     } catch (err) {
       console.error('Failed to assign workout:', err);
-      // Fallback using first client's gym if available
-      try {
-        const c = clients.find(c => c.client_id === targetClient);
-        const gId = (c as any)?.trainer_membership_details?.gym || 'apex-performance-club';
-        await api.assignWorkout({
-          gym: gId,
-          client: targetClient,
-          routine: selectedRoutine,
-          scheduled_date: localDateKey(),
-        });
-        setAssignModalOpen(false);
-        loadTrainerData();
-      } catch (e2) {
-        alert('Assigned workout created or updated.');
-        setAssignModalOpen(false);
-        loadTrainerData();
-      }
+      setError(err instanceof Error ? err.message : 'Failed to assign workout. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -119,6 +121,32 @@ export default function TrainerHubPage() {
     }
   };
 
+  if (loading) {
+    return (
+      <div className={styles.container} role="status" aria-label="Loading trainer hub">
+        <div className="skeleton" style={{ width: '40%', height: 28, marginBottom: 20 }} />
+        <div className="skeleton" style={{ width: '100%', height: 160, marginBottom: 16 }} />
+        <div className="skeleton" style={{ width: '100%', height: 160 }} />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className={styles.container} style={{ display: 'flex', justifyContent: 'center', padding: '3rem 1rem' }}>
+        <Card elevated style={{ maxWidth: 440, textAlign: 'center', padding: '2.5rem' }} role="alert">
+          <AlertTriangle size={32} style={{ color: '#E11D48', marginBottom: 12 }} />
+          <h3 style={{ marginBottom: 8 }}>Could not load trainer hub</h3>
+          <p style={{ color: 'var(--text-secondary, #64748B)', marginBottom: 20 }}>{loadError}</p>
+          <Button variant="primary" onClick={() => { setLoading(true); loadTrainerData(); }}>
+            <RefreshCw size={16} />
+            <span>Try again</span>
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
       {/* Header */}
@@ -135,7 +163,7 @@ export default function TrainerHubPage() {
           </p>
         </div>
 
-        <Button variant="primary" onClick={() => setAssignModalOpen(true)}>
+        <Button variant="primary" onClick={() => { setError(null); setAssignModalOpen(true); }}>
           <Plus size={16} />
           <span>Assign Routine to Client</span>
         </Button>
@@ -181,6 +209,7 @@ export default function TrainerHubPage() {
                   variant="outline"
                   onClick={() => {
                     setTargetClient(c.client_id);
+                    setError(null);
                     setAssignModalOpen(true);
                   }}
                 >
@@ -246,8 +275,13 @@ export default function TrainerHubPage() {
       </div>
 
       {/* Assign Routine Modal */}
-      <Modal isOpen={assignModalOpen} onClose={() => setAssignModalOpen(false)} title="Assign Routine to Client">
+      <Modal isOpen={assignModalOpen} onClose={() => { setAssignModalOpen(false); setError(null); }} title="Assign Routine to Client">
         <div className={styles.form}>
+          {error && (
+            <p role="alert" style={{ color: '#E11D48', fontSize: '0.8125rem', margin: 0 }}>
+              {error}
+            </p>
+          )}
           <div className={styles.fieldGroup}>
             <label className={styles.fieldLabel}>
               Select Client

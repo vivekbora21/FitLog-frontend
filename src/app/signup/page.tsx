@@ -16,6 +16,7 @@ import { useAuth } from '@/lib/authContext';
 import { GuestGuard } from '@/components/GuestGuard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import {
   validateEmail,
   validateName,
@@ -200,6 +201,9 @@ export default function SignupPage() {
   return (
     <GuestGuard>
       <div className={styles.shell}>
+        <div className={styles.themeCorner}>
+          <ThemeToggle />
+        </div>
         <div className={styles.containerWide}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <div className={styles.badgePill}>

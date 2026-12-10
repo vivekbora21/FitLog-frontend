@@ -16,6 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './Navbar.module.css';
 
 interface NavbarProps {
@@ -183,9 +184,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
                       zIndex: 100,
                       padding: '6px 8px',
                       borderRadius: 6,
-                      border: '1px solid #CBD5E1',
-                      background: '#FFFFFF',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                      border: '1px solid var(--border-bright)',
+                      background: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      boxShadow: 'var(--shadow-md)',
                     }}
                     onChange={handleDateSelect}
                     onBlur={() => setIsDatePickerOpen(false)}
@@ -204,7 +206,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
               </button>
             </div>
 
+            {/* Theme Switcher */}
+            <ThemeToggle />
+
             {/* Notification Bell with red dot */}
+            <ThemeToggle />
+
             <button className={styles.bellBtn} title="Notifications" aria-label="Notifications">
               <Bell size={17} />
               <span className={styles.notificationDot} />
@@ -271,6 +278,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
               <span>{formattedDate}</span>
               <ChevronDown size={14} className={styles.chevronIcon} />
             </div>
+
+            <ThemeToggle />
 
             <button className={styles.bellBtn} title="Notifications" aria-label="Notifications">
               <Bell size={17} />

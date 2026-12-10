@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Scale, Dumbbell, Utensils, CheckCircle2, TrendingUp, Sparkles } from 'lucide-react';
+import { Scale, Dumbbell, Utensils, CheckCircle2, TrendingUp, TrendingDown, Sparkles } from 'lucide-react';
 import { JourneySummary, JourneyDetailProgram } from '@/lib/types';
 import styles from './planHistory.module.css';
 
@@ -16,6 +16,8 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
   const targetWeight = program.target_weight_kg ?? 74.0;
   const weightChange = summary.weight_change_kg ?? (Math.round((currentWeight - startWeight) * 10) / 10);
   const weightChangeStr = weightChange > 0 ? `+${weightChange.toFixed(1)}` : `${weightChange.toFixed(1)}`;
+  const isCutting = targetWeight < startWeight;
+  const weightOnTrack = isCutting ? weightChange <= 0 : weightChange >= 0;
 
   // Denominator is the plan's prescribed (non-rest) workout days, not every
   // calendar day — a 60-day plan with rest days doesn't have 60 sessions.
@@ -40,16 +42,17 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
   return (
     <div className={styles.metricsGrid}>
       {/* Card 1: Current Weight */}
-      <div className={styles.metricCard}>
+      <div className={`${styles.metricCard} ${styles.metricCardEmerald}`}>
         <div className={styles.metricCardHeader}>
           <div className={styles.metricCardTitleWrap}>
-            <div className={styles.metricIconBox}>
+            <div className={`${styles.metricIconBox} ${styles.metricIconEmerald}`}>
               <Scale size={16} />
             </div>
             <span className={styles.metricCardLabel}>Current Weight</span>
           </div>
-          <span className={styles.deltaBadgeGreen}>
-            <TrendingUp size={11} /> {weightChangeStr} kg
+          <span className={weightOnTrack ? styles.deltaBadgeGreen : styles.deltaBadgeAmber}>
+            {weightChange <= 0 ? <TrendingDown size={11} /> : <TrendingUp size={11} />}
+            <span>{weightChangeStr} kg</span>
           </span>
         </div>
 
@@ -65,15 +68,15 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
       </div>
 
       {/* Card 2: Workouts Completed */}
-      <div className={styles.metricCard}>
+      <div className={`${styles.metricCard} ${styles.metricCardCyan}`}>
         <div className={styles.metricCardHeader}>
           <div className={styles.metricCardTitleWrap}>
-            <div className={styles.metricIconBox}>
+            <div className={`${styles.metricIconBox} ${styles.metricIconCyan}`}>
               <Dumbbell size={16} />
             </div>
-            <span className={styles.metricCardLabel}>Workouts Completed</span>
+            <span className={styles.metricCardLabel}>Workouts Done</span>
           </div>
-          <span className={styles.statusPill}>
+          <span className={styles.statusPillCyan}>
             {workoutPct}% Done
           </span>
         </div>
@@ -84,7 +87,7 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
         </div>
 
         <div className={styles.metricProgressTrack}>
-          <div className={styles.metricProgressFill} style={{ width: `${workoutPct}%` }} />
+          <div className={`${styles.metricProgressFill} ${styles.metricProgressFillCyan}`} style={{ width: `${workoutPct}%` }} />
         </div>
 
         <div className={styles.metricCardFooter}>
@@ -94,45 +97,43 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
       </div>
 
       {/* Card 3: Nutrition Status */}
-      <div className={styles.metricCard}>
+      <div className={`${styles.metricCard} ${styles.metricCardAmber}`}>
         <div className={styles.metricCardHeader}>
           <div className={styles.metricCardTitleWrap}>
-            <div className={styles.metricIconBox}>
+            <div className={`${styles.metricIconBox} ${styles.metricIconAmber}`}>
               <Utensils size={16} />
             </div>
             <span className={styles.metricCardLabel}>Nutrition Status</span>
           </div>
-          <span className={styles.deltaBadgeGreen}>
-            <CheckCircle2 size={11} /> On Track
+          <span className={nutritionStatus.is_on_track ? styles.deltaBadgeGreen : styles.deltaBadgeAmber}>
+            <CheckCircle2 size={11} /> {nutritionStatus.is_on_track ? 'On Track' : 'Monitor'}
           </span>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', fontFamily: 'Outfit, sans-serif' }}>
-            {nutritionStatus.label}
-          </span>
-          <span style={{ fontSize: '0.8125rem', color: '#64748b' }}>
+        <div className={styles.metricStatusHeadline}>
+          <span className={styles.metricStatusTitle}>{nutritionStatus.label}</span>
+          <span className={styles.metricStatusSub}>
             Calorie budget intact &amp; protein on target
           </span>
         </div>
 
         <div className={styles.metricCardFooter}>
-          <span>Empirical recomp adherence</span>
-          <span>Optimal</span>
+          <span>Empirical adherence</span>
+          <strong className={styles.metricHighlightEmerald}>Optimal</strong>
         </div>
       </div>
 
       {/* Card 4: Completion Rate / Consistency */}
-      <div className={styles.metricCard}>
+      <div className={`${styles.metricCard} ${styles.metricCardEmerald}`}>
         <div className={styles.metricCardHeader}>
           <div className={styles.metricCardTitleWrap}>
-            <div className={styles.metricIconBox}>
+            <div className={`${styles.metricIconBox} ${styles.metricIconEmerald}`}>
               <Sparkles size={16} />
             </div>
             <span className={styles.metricCardLabel}>Completion Rate</span>
           </div>
           <span className={styles.encouragementTag}>
-            On track, great job!
+            {consistencyPct >= 80 ? 'On track' : 'Building habit'}
           </span>
         </div>
 
@@ -152,13 +153,15 @@ export const PlanMetricCards: React.FC<PlanMetricCardsProps> = ({ summary, progr
           </svg>
           <div>
             <div className={styles.metricBigNumber}>{consistencyPct}%</div>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Workout Consistency</span>
+            <span className={styles.metricMeterCaption}>Workout Consistency</span>
           </div>
         </div>
 
         <div className={styles.metricCardFooter}>
-          <span>Based on prescribed schedule</span>
-          <span style={{ color: '#059669', fontWeight: 700 }}>Excellent</span>
+          <span>Prescribed schedule</span>
+          <strong className={styles.metricHighlightEmerald}>
+            {consistencyPct >= 85 ? 'Excellent' : consistencyPct >= 65 ? 'Steady' : 'Keep going'}
+          </strong>
         </div>
       </div>
     </div>

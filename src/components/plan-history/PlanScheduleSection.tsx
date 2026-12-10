@@ -87,7 +87,7 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
           </div>
           <div>
             <h2 className={styles.panelTitle}>Plan Schedule &amp; Completed Workouts</h2>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+            <div className={styles.panelSubtitle}>
               Day-by-day workout logs, session duration, and exercise performance
             </div>
           </div>
@@ -132,10 +132,9 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
                 </div>
                 <ChevronDown
                   size={16}
+                  className={styles.dayChevron}
                   style={{
                     transform: isExpanded ? 'rotate(180deg)' : 'none',
-                    transition: 'transform 0.2s ease',
-                    color: '#64748b',
                   }}
                 />
               </div>
@@ -168,24 +167,15 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
 
               {/* Collapsible Details */}
               {isExpanded && session && session.exercises && (
-                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem', marginTop: '0.25rem' }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '0.5rem' }}>
+                <div className={styles.dayExpandedWrap}>
+                  <div className={styles.dayExpandedHeading}>
                     Exercises Performed:
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <div className={styles.dayExpandedList}>
                     {session.exercises.map((ex) => (
-                      <div
-                        key={ex.id}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '0.75rem',
-                          padding: '3px 0',
-                          borderBottom: '1px dashed #f1f5f9',
-                        }}
-                      >
-                        <span style={{ fontWeight: 600, color: '#0f172a' }}>{ex.exercise_name}</span>
-                        <span style={{ color: '#059669', fontWeight: 600 }}>
+                      <div key={ex.id} className={styles.dayExpandedRow}>
+                        <span className={styles.dayExpandedExName}>{ex.exercise_name}</span>
+                        <span className={styles.dayExpandedSets}>
                           {ex.sets.map((s) => `${s.weight_kg}k×${s.reps}`).join(', ')}
                         </span>
                       </div>

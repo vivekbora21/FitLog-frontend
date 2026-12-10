@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Bell, ChevronDown, Menu, X, Settings, UserCircle, LogOut } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './GymOwnerHeader.module.css';
 
 interface GymOwnerHeaderProps {
@@ -69,6 +70,8 @@ export const GymOwnerHeader: React.FC<GymOwnerHeaderProps> = ({ onToggleSidebar 
       </div>
 
       <div className={styles.rightSection}>
+        <ThemeToggle />
+
         <div ref={notifRef} style={{ position: 'relative' }}>
           <button className={styles.iconButton} onClick={() => setNotificationsOpen((p) => !p)} aria-label="Notifications">
             <Bell size={18} />

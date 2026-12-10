@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Activity,
@@ -20,6 +20,7 @@ import {
   Save,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useDomainEvent } from '@/lib/events';
 import { localDateKey } from '@/lib/date';
 import type { WeeklyHealth } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
@@ -51,7 +52,7 @@ export default function DailyLogPage() {
     day: 'numeric',
   }).format(new Date());
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [n, s, dl] = await Promise.all([
         api.getNutrition(),
@@ -72,11 +73,16 @@ export default function DailyLogPage() {
     } catch (err) {
       console.error(err);
     }
-  };
+  }, [todayStr]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
+
+  // Logging daily steps/sleep/energy from another open tab (or the Today
+  // page) should refresh this page's form/summary instead of leaving it
+  // stale until a manual reload.
+  useDomainEvent('daily-log-updated', loadData);
 
   async function save() {
     setSaving(true);

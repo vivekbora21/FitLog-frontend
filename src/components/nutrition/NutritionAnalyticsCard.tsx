@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useId } from 'react';
 import { BarChart2 } from 'lucide-react';
 import { NutritionHistoryDay } from '@/lib/types';
 import styles from './nutritionComponents.module.css';
@@ -30,9 +30,9 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
   targetCarbs,
   targetFat,
 }) => {
+  const gradId = useId();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  // Reverse list for the Daily Macro Summary Table (newest first)
   const tableRows = useMemo(() => {
     return [...historyDays].reverse();
   }, [historyDays]);
@@ -51,20 +51,29 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
     return targetKcal;
   };
 
+  const metricColorVar =
+    selectedMetric === 'protein'
+      ? 'var(--color-protein)'
+      : selectedMetric === 'carbs'
+      ? 'var(--color-carbs)'
+      : selectedMetric === 'fat'
+      ? 'var(--color-fat)'
+      : 'var(--color-calories)';
+
+  const metricUnit = selectedMetric === 'calories' ? 'kcal' : 'g';
   const currentTargetValue = getMetricTarget();
 
-  // SVG dimensions
-  const chartHeight = 160;
+  const chartHeight = 172;
   const chartWidth = 520;
   const paddingLeft = 46;
-  const paddingRight = 36;
+  const paddingRight = 46;
   const paddingTop = 22;
-  const paddingBottom = 26;
+  const paddingBottom = 28;
 
   const yMax = useMemo(() => {
     const vals = historyDays.map(getMetricValue);
     vals.push(currentTargetValue);
-    const maxVal = Math.max(...vals);
+    const maxVal = Math.max(1, ...vals);
     if (selectedMetric === 'calories') {
       return Math.max(3000, Math.ceil(maxVal / 500) * 500);
     }
@@ -77,6 +86,8 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
   };
 
   const targetY = getYCoord(currentTargetValue);
+  const hoveredDay = hoveredIndex !== null ? historyDays[hoveredIndex] : null;
+  const hoveredVal = hoveredDay ? getMetricValue(hoveredDay) : 0;
 
   return (
     <div className={styles.analyticsCard}>
@@ -86,13 +97,12 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
           <div>
             <h2 className={styles.cardTitle}>
               {selectedMetric === 'calories'
-                ? 'Calorie Intake This Week'
+                ? `Calorie Intake (${selectedRange})`
                 : `${selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)} Intake (${selectedRange})`}
             </h2>
           </div>
         </div>
 
-        {/* Selectable Date Range */}
         <div className={styles.analyticsHeaderRight}>
           <div className={styles.rangePillsGroup}>
             {(['7D', '30D', '90D'] as const).map((r) => (
@@ -136,115 +146,113 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
       {/* Interactive SVG Bar Chart with Target Reference Line */}
       <div className={styles.chartContainer}>
         {historyDays.length === 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: chartHeight, color: '#64748B', fontSize: '0.9rem' }}>
+          <div className={styles.emptyAnalyticsText}>
             No nutrition entries logged in this period.
           </div>
         ) : (
-          <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className={styles.chartSvg}>
-          {/* Y Axis Guide Lines */}
-          {[0, 0.2, 0.4, 0.6, 0.8, 1].map((pct) => {
-            const val = Math.round(yMax * pct);
-            const y = getYCoord(val);
-            return (
-              <g key={pct}>
-                <line
-                  x1={paddingLeft}
-                  y1={y}
-                  x2={chartWidth - paddingRight}
-                  y2={y}
-                  className={styles.gridLine}
-                />
-                <text x={paddingLeft - 6} y={y + 3} className={styles.yAxisLabel}>
-                  {val.toLocaleString()}
-                </text>
-              </g>
-            );
-          })}
+          <>
+            <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className={styles.chartSvg}>
+              <defs>
+                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={metricColorVar} stopOpacity="1" />
+                  <stop offset="100%" stopColor={metricColorVar} stopOpacity="0.65" />
+                </linearGradient>
+              </defs>
 
-          {/* Target Reference Line */}
-          {targetY >= paddingTop && targetY <= chartHeight - paddingBottom && (
-            <g>
-              <line
-                x1={paddingLeft}
-                y1={targetY}
-                x2={chartWidth - paddingRight}
-                y2={targetY}
-                className={styles.refLine}
-              />
-              <text
-                x={chartWidth - paddingRight + 3}
-                y={targetY + 3.5}
-                className={styles.refLineLabel}
-              >
-                -- {currentTargetValue}
-              </text>
-            </g>
-          )}
+              {[0, 0.25, 0.5, 0.75, 1].map((pct) => {
+                const val = Math.round(yMax * pct);
+                const y = getYCoord(val);
+                return (
+                  <g key={pct}>
+                    <line
+                      x1={paddingLeft}
+                      y1={y}
+                      x2={chartWidth - paddingRight}
+                      y2={y}
+                      className={styles.gridLine}
+                    />
+                    <text x={paddingLeft - 6} y={y + 3} className={styles.yAxisLabel}>
+                      {val.toLocaleString()}
+                    </text>
+                  </g>
+                );
+              })}
 
-          {/* Day Bars */}
-          {historyDays.map((d, idx) => {
-            const totalBars = historyDays.length;
-            const availableW = chartWidth - paddingLeft - paddingRight;
-            const slotW = availableW / totalBars;
-            const barW = Math.min(26, Math.max(10, slotW * 0.58));
-            const xCenter = paddingLeft + slotW * idx + slotW / 2;
-            const val = getMetricValue(d);
-            const barTopY = getYCoord(val);
-            const barHeight = Math.max(3, chartHeight - paddingBottom - barTopY);
-            const isHovered = hoveredIndex === idx;
-
-            const dateObj = new Date(d.date + 'T00:00:00');
-            const dateLabel = isNaN(dateObj.getTime())
-              ? d.date.slice(5)
-              : dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-            return (
-              <g
-                key={d.date}
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              >
-                <rect
-                  x={xCenter - barW / 2}
-                  y={barTopY}
-                  width={barW}
-                  height={barHeight}
-                  rx="4"
-                  className={`${styles.chartBar} ${
-                    selectedMetric === 'protein'
-                      ? styles.chartBarProtein
-                      : selectedMetric === 'carbs'
-                      ? styles.chartBarCarbs
-                      : selectedMetric === 'fat'
-                      ? styles.chartBarFat
-                      : ''
-                  }`}
-                  opacity={isHovered ? 1 : 0.9}
-                />
-
-                {totalBars <= 14 && (
-                  <text
-                    x={xCenter}
-                    y={barTopY - 5}
-                    className={styles.barValueLabel}
-                  >
-                    {val.toLocaleString()}
+              {/* Target Reference Line + Pill Label */}
+              {targetY >= paddingTop && targetY <= chartHeight - paddingBottom && (
+                <g>
+                  <line
+                    x1={paddingLeft}
+                    y1={targetY}
+                    x2={chartWidth - paddingRight}
+                    y2={targetY}
+                    className={styles.refLine}
+                  />
+                  <text x={chartWidth - paddingRight + 4} y={targetY + 3.5} className={styles.refLineLabel}>
+                    {currentTargetValue}
                   </text>
-                )}
+                </g>
+              )}
 
-                {(totalBars <= 14 || idx % Math.ceil(totalBars / 10) === 0) && (
-                  <text
-                    x={xCenter}
-                    y={chartHeight - 6}
-                    className={styles.barDateLabel}
+              {/* Day Bars */}
+              {historyDays.map((d, idx) => {
+                const totalBars = historyDays.length;
+                const availableW = chartWidth - paddingLeft - paddingRight;
+                const slotW = availableW / totalBars;
+                const barW = Math.min(28, Math.max(10, slotW * 0.58));
+                const xCenter = paddingLeft + slotW * idx + slotW / 2;
+                const val = getMetricValue(d);
+                const barTopY = getYCoord(val);
+                const barHeight = Math.max(3, chartHeight - paddingBottom - barTopY);
+                const isHovered = hoveredIndex === idx;
+
+                const dateObj = new Date(d.date + 'T00:00:00');
+                const dateLabel = isNaN(dateObj.getTime())
+                  ? d.date.slice(5)
+                  : dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+                return (
+                  <g
+                    key={d.date}
+                    onMouseEnter={() => setHoveredIndex(idx)}
+                    onMouseLeave={() => setHoveredIndex(null)}
+                    style={{ cursor: 'pointer' }}
                   >
-                    {dateLabel}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+                    <rect
+                      x={xCenter - barW / 2}
+                      y={barTopY}
+                      width={barW}
+                      height={barHeight}
+                      rx="5"
+                      fill={`url(#${gradId})`}
+                      opacity={hoveredIndex === null || isHovered ? 1 : 0.45}
+                    />
+
+                    {(totalBars <= 14 || isHovered) && (
+                      <text x={xCenter} y={barTopY - 5} className={styles.barValueLabel}>
+                        {val.toLocaleString()}
+                      </text>
+                    )}
+
+                    {(totalBars <= 14 || idx % Math.ceil(totalBars / 10) === 0) && (
+                      <text x={xCenter} y={chartHeight - 7} className={styles.barDateLabel}>
+                        {dateLabel}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+
+            {hoveredDay && (
+              <div className={styles.chartHoverReadout}>
+                <strong>{hoveredDay.date}</strong>
+                <span className="tabular-nums">
+                  {hoveredVal.toLocaleString()} {metricUnit} / {currentTargetValue.toLocaleString()} {metricUnit} target
+                </span>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -265,34 +273,35 @@ export const NutritionAnalyticsCard: React.FC<NutritionAnalyticsCardProps> = ({
             <tbody>
               {tableRows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '1.5rem', color: '#64748B' }}>
+                  <td colSpan={5} className={styles.emptyTableTd}>
                     No meals logged for this timeframe.
                   </td>
                 </tr>
               ) : (
                 tableRows.map((r) => {
-                const dateObj = new Date(r.date + 'T00:00:00');
-                const formatted = isNaN(dateObj.getTime())
-                  ? r.date
-                  : dateObj.toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    });
-                const isToday = r.date === currentDate;
+                  const dateObj = new Date(r.date + 'T00:00:00');
+                  const formatted = isNaN(dateObj.getTime())
+                    ? r.date
+                    : dateObj.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      });
+                  const isToday = r.date === currentDate;
 
-                return (
-                  <tr key={r.date} className={isToday ? styles.activeDayRow : ''}>
-                    <td>
-                      {formatted} {isToday && <span style={{ color: '#059669', fontSize: '0.72rem' }}>(Today)</span>}
-                    </td>
-                    <td>{r.total_calories.toLocaleString()}</td>
-                    <td>{r.total_protein}</td>
-                    <td>{r.total_carbs}</td>
-                    <td>{r.total_fat}</td>
-                  </tr>
-                );
-              })
+                  return (
+                    <tr key={r.date} className={isToday ? styles.activeDayRow : ''}>
+                      <td>
+                        {formatted}{' '}
+                        {isToday && <span className={styles.todayTag}>(Today)</span>}
+                      </td>
+                      <td className="tabular-nums">{r.total_calories.toLocaleString()}</td>
+                      <td className="tabular-nums">{r.total_protein}</td>
+                      <td className="tabular-nums">{r.total_carbs}</td>
+                      <td className="tabular-nums">{r.total_fat}</td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

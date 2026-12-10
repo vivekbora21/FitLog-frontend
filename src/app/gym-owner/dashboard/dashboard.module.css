@@ -34,7 +34,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   font-size: 0.8125rem;
   color: var(--text-secondary);
   cursor: pointer;
@@ -65,8 +65,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(15, 118, 110, 0.1);
-  color: #0F766E;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
 }
 
 .activityText {
@@ -139,7 +139,7 @@
   padding: 0.7rem 0.85rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.8438rem;
   font-weight: 600;

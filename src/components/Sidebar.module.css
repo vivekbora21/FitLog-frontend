@@ -46,12 +46,12 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #0A6C58;
+  background: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(10, 108, 88, 0.25);
+  box-shadow: 0 2px 6px var(--color-primary-glow);
 }
 
 .brandTitle {
@@ -59,7 +59,7 @@
   font-weight: 800;
   font-size: 1.25rem;
   letter-spacing: -0.02em;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .proBadge {
@@ -68,9 +68,9 @@
   letter-spacing: 0.05em;
   padding: 0.15rem 0.45rem;
   border-radius: 9999px;
-  border: 1px solid rgba(10, 108, 88, 0.35);
-  color: #0A6C58;
-  background: rgba(10, 108, 88, 0.06);
+  border: 1px solid var(--color-primary-tint-border);
+  color: var(--color-primary);
+  background: var(--color-primary-tint);
 }
 
 .navList {
@@ -96,14 +96,14 @@
   border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #475569;
+  color: var(--text-secondary);
   text-decoration: none;
   transition: all 150ms ease;
 }
 
 .navItem:hover {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 .navItemCollapsed {
@@ -113,8 +113,8 @@
 }
 
 .navItemActive {
-  background: #E6F7F2 !important;
-  color: #0A6C58 !important;
+  background: var(--color-primary-tint) !important;
+  color: var(--color-primary) !important;
   font-weight: 600 !important;
 }
 
@@ -124,11 +124,11 @@
 
 .navItemIcon {
   flex-shrink: 0;
-  color: #64748B;
+  color: var(--text-muted);
 }
 
 .navItemActive .navItemIcon {
-  color: #0A6C58 !important;
+  color: var(--color-primary) !important;
 }
 
 .navItemLabel {
@@ -155,7 +155,7 @@
 
 .quickActionWrap {
   padding: 1rem 0.85rem;
-  border-top: 1px solid #E2E8F0;
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   justify-content: center;
 }
@@ -175,7 +175,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -183,7 +183,7 @@
   font-weight: 750;
   font-size: 0.8125rem;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+  box-shadow: 0 1px 3px var(--color-primary-glow);
 }
 
 .logWorkoutBtn {
@@ -194,32 +194,32 @@
   gap: 0.5rem;
   padding: 0.65rem 1rem;
   border-radius: 8px;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   border: none;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.2);
+  box-shadow: 0 1px 3px var(--color-primary-glow);
   transition: background 150ms ease;
 }
 
 .logWorkoutBtn:hover {
-  background: #085A4A;
+  background: var(--color-primary-hover);
 }
 
 .quickActionBtnCollapsed {
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(10, 108, 88, 0.3);
+  box-shadow: 0 2px 8px var(--color-primary-glow);
   transition: transform var(--transition-fast);
 }
 

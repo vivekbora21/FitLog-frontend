@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+/* Typography loaded via next/font/google in layout.tsx (--font-outfit, --font-jakarta) */
 
 :root {
   /* Athletic Clean Light Palette */
@@ -7,6 +7,7 @@
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #F8FAFC;
   --bg-surface-hover: #E2E8F0;
+  --bg-highlighted: #F0FDFA;
   --bg-glass: rgba(255, 255, 255, 0.92);
   --bg-glass-elevated: rgba(255, 255, 255, 0.98);
 
@@ -19,7 +20,21 @@
   --color-primary: #0F766E;
   --color-primary-hover: #0D645D;
   --color-primary-light: #10B981;
-  --color-primary-glow: rgba(16, 185, 129, 0.12);
+  --color-primary-glow: rgba(15, 118, 110, 0.12);
+  --color-primary-tint: #E6F7F2;
+  --color-primary-tint-border: rgba(15, 118, 110, 0.22);
+
+  /* Portal Sidebar Surfaces */
+  --bg-sidebar-gym: #F0FBF7;
+  --bg-sidebar-admin: #EEF2F6;
+  --track-subtle: #E2E8F0;
+
+  /* Macro & Nutrition Semantic Palette */
+  --color-calories: #EA580C;
+  --color-protein: #0284C7;
+  --color-carbs: #D97706;
+  --color-fat: #7C3AED;
+  --color-fat-excess: #A855F7;
 
   /* Functional Accents */
   --color-cyan: #0284C7;
@@ -73,6 +88,10 @@
   --chip-rose: rgba(225, 29, 72, 0.14);
   --chip-emerald-soft: rgba(16, 185, 129, 0.1);
   --chip-emerald-softer: rgba(16, 185, 129, 0.08);
+  --chip-calories: rgba(234, 88, 12, 0.12);
+  --chip-protein: rgba(2, 132, 199, 0.12);
+  --chip-carbs: rgba(217, 119, 6, 0.14);
+  --chip-fat: rgba(124, 58, 237, 0.14);
 }
 
 * {
@@ -89,7 +108,7 @@ html, body {
   min-height: 100%;
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -97,10 +116,14 @@ html, body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -216,6 +239,12 @@ button, input, select, textarea {
   background: #FFF1F2;
   color: #BE123C;
   border: 1px solid #FECDD3;
+}
+
+.badge-orange {
+  background: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid #FED7AA;
 }
 
 .badge-slate {
@@ -358,7 +387,7 @@ button, input, select, textarea {
 .landing-page {
   min-height: 100vh;
   width: 100%;
-  background: radial-gradient(ellipse at top, #EDF2F7 0%, #F8FAFC 70%);
+  background: var(--bg-base);
   color: var(--text-primary);
   overflow-x: hidden;
   display: flex;
@@ -411,7 +440,7 @@ button, input, select, textarea {
 .landing-highlights-section {
   flex: 1;
   border-top: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--bg-surface);
   padding: 3.5rem 2.5rem;
   box-shadow: var(--shadow-sm);
 }
@@ -513,23 +542,170 @@ button, input, select, textarea {
 }
 
 
-/* Shared semantic dark palette. Components use the same variable names in mobile/web. */
+/* Shared semantic dark palette. Supports both explicit [data-theme='dark'] toggle and OS prefers-color-scheme. */
+:root[data-theme='dark'] {
+  --bg-base: #080B11;
+  --bg-canvas: #0B0F19;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #1E293B;
+  --bg-surface-hover: #283548;
+  --bg-highlighted: #0F2423;
+  --bg-glass: rgba(17, 24, 39, 0.94);
+  --bg-glass-elevated: rgba(30, 41, 59, 0.96);
+  --bg-sidebar-gym: #0D1B1A;
+  --bg-sidebar-admin: #0E131F;
+  --track-subtle: rgba(148, 163, 184, 0.18);
+  --border-subtle: #1F2937;
+  --border-bright: #475569;
+  --border-glow: rgba(16, 185, 129, 0.4);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-inverse: #080B11;
+  --color-primary: #10B981;
+  --color-primary-hover: #34D399;
+  --color-primary-light: #34D399;
+  --color-primary-glow: rgba(16, 185, 129, 0.18);
+  --color-primary-tint: rgba(16, 185, 129, 0.14);
+  --color-primary-tint-border: rgba(16, 185, 129, 0.35);
+  --color-calories: #FB923C;
+  --color-protein: #38BDF8;
+  --color-carbs: #FBBF24;
+  --color-fat: #A78BFA;
+  --color-fat-excess: #C084FC;
+  --chip-slate: rgba(148, 163, 184, 0.16);
+  --chip-emerald: rgba(16, 185, 129, 0.18);
+  --chip-cyan: rgba(56, 189, 248, 0.16);
+  --chip-amber: rgba(251, 191, 36, 0.18);
+  --chip-rose: rgba(251, 113, 133, 0.18);
+  --chip-emerald-soft: rgba(16, 185, 129, 0.14);
+  --chip-emerald-softer: rgba(16, 185, 129, 0.1);
+  --chip-calories: rgba(251, 146, 60, 0.18);
+  --chip-protein: rgba(56, 189, 248, 0.18);
+  --chip-carbs: rgba(251, 191, 36, 0.18);
+  --chip-fat: rgba(167, 139, 250, 0.18);
+}
+
+:root[data-theme='dark'] .badge-emerald {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+:root[data-theme='dark'] .badge-cyan {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+:root[data-theme='dark'] .badge-orange {
+  background: rgba(251, 146, 60, 0.16);
+  color: #FB923C;
+  border-color: rgba(251, 146, 60, 0.35);
+}
+:root[data-theme='dark'] .badge-violet {
+  background: rgba(167, 139, 250, 0.16);
+  color: #C4B5FD;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+:root[data-theme='dark'] .badge-amber {
+  background: rgba(251, 191, 36, 0.16);
+  color: #FBBF24;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+:root[data-theme='dark'] .badge-rose {
+  background: rgba(251, 113, 133, 0.16);
+  color: #FDA4AF;
+  border-color: rgba(251, 113, 133, 0.35);
+}
+:root[data-theme='dark'] .badge-slate {
+  background: rgba(148, 163, 184, 0.16);
+  color: #CBD5E1;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg-base: #080B11;
     --bg-canvas: #0B0F19;
     --bg-surface: #111827;
     --bg-surface-elevated: #1E293B;
     --bg-surface-hover: #283548;
+    --bg-highlighted: #0F2423;
     --bg-glass: rgba(17, 24, 39, 0.94);
+    --bg-glass-elevated: rgba(30, 41, 59, 0.96);
+    --bg-sidebar-gym: #0D1B1A;
+    --bg-sidebar-admin: #0E131F;
+    --track-subtle: rgba(148, 163, 184, 0.18);
     --border-subtle: #1F2937;
     --border-bright: #475569;
+    --border-glow: rgba(16, 185, 129, 0.4);
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
     --text-muted: #64748B;
     --text-inverse: #080B11;
     --color-primary: #10B981;
     --color-primary-hover: #34D399;
+    --color-primary-light: #34D399;
+    --color-primary-glow: rgba(16, 185, 129, 0.18);
+    --color-primary-tint: rgba(16, 185, 129, 0.14);
+    --color-primary-tint-border: rgba(16, 185, 129, 0.35);
+    --color-calories: #FB923C;
+    --color-protein: #38BDF8;
+    --color-carbs: #FBBF24;
+    --color-fat: #A78BFA;
+    --color-fat-excess: #C084FC;
+    --chip-slate: rgba(148, 163, 184, 0.16);
+    --chip-emerald: rgba(16, 185, 129, 0.18);
+    --chip-cyan: rgba(56, 189, 248, 0.16);
+    --chip-amber: rgba(251, 191, 36, 0.18);
+    --chip-rose: rgba(251, 113, 133, 0.18);
+    --chip-emerald-soft: rgba(16, 185, 129, 0.14);
+    --chip-emerald-softer: rgba(16, 185, 129, 0.1);
+    --chip-calories: rgba(251, 146, 60, 0.18);
+    --chip-protein: rgba(56, 189, 248, 0.18);
+    --chip-carbs: rgba(251, 191, 36, 0.18);
+    --chip-fat: rgba(167, 139, 250, 0.18);
+  }
+
+  :root:not([data-theme='light']) .badge-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-cyan {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38BDF8;
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-orange {
+    background: rgba(251, 146, 60, 0.16);
+    color: #FB923C;
+    border-color: rgba(251, 146, 60, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-violet {
+    background: rgba(167, 139, 250, 0.16);
+    color: #C4B5FD;
+    border-color: rgba(167, 139, 250, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-amber {
+    background: rgba(251, 191, 36, 0.16);
+    color: #FBBF24;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-rose {
+    background: rgba(251, 113, 133, 0.16);
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.35);
+  }
+
+  :root:not([data-theme='light']) .badge-slate {
+    background: rgba(148, 163, 184, 0.16);
+    color: #CBD5E1;
+    border-color: rgba(148, 163, 184, 0.3);
   }
 }
 

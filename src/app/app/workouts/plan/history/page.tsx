@@ -82,13 +82,13 @@ export default function PlanHistoryPage() {
 
           {/* Other / Archived Journeys Section */}
           {journeys.length > 1 && (
-            <div style={{ marginTop: '2rem', borderTop: '1px solid #e2e8f0', paddingTop: '1.5rem' }}>
+            <div style={{ marginTop: '2rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '1.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <div>
-                  <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
                     All Journeys &amp; Plan Archive
                   </h3>
-                  <p style={{ fontSize: '0.8125rem', color: '#64748b', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
                     Switch between active and past training plans
                   </p>
                 </div>

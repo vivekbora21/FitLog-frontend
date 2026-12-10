@@ -73,29 +73,21 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
           </div>
           <div>
             <h2 className={styles.panelTitle}>Exercise Stats &amp; Performance</h2>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+            <div className={styles.panelSubtitle}>
               Best lifts, calculated 1RM and cumulative volume
             </div>
           </div>
         </div>
 
         {/* Search input */}
-        <div style={{ position: 'relative', minWidth: '180px' }}>
-          <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+        <div className={styles.searchWrap}>
+          <Search size={14} className={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search exercises..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              padding: '6px 10px 6px 30px',
-              fontSize: '0.75rem',
-              border: '1px solid #cbd5e1',
-              borderRadius: '6px',
-              outline: 'none',
-              width: '100%',
-              boxSizing: 'border-box',
-            }}
+            className={styles.searchInput}
           />
         </div>
       </div>
@@ -148,7 +140,7 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
                 <td>
                   <span className={styles.oneRmValue}>{item.estimated_1rm} kg</span>
                 </td>
-                <td style={{ color: '#64748b', fontSize: '0.75rem' }}>
+                <td className={styles.tableDateCell}>
                   {item.best_date}
                 </td>
               </tr>
@@ -156,7 +148,7 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <div style={{ padding: '1.5rem', textAlign: 'center', fontSize: '0.8125rem', color: '#64748b' }}>
+          <div className={styles.tableEmptyState}>
             No exercises match your filters.
           </div>
         )}

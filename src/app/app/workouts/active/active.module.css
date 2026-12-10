@@ -12,16 +12,82 @@
   flex-wrap: wrap;
   gap: 1rem;
   padding: 1.25rem 1.5rem;
-  background: var(--bg-glass);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bannerMain {
+  flex: 1;
+  min-width: 240px;
+}
+
+.liveTimerChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--chip-emerald-soft);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.setsDonePill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sessionProgressTrack {
+  width: 100%;
+  max-width: 440px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--track-subtle);
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.sessionProgressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: width 250ms ease;
+}
+
+.exerciseCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.restTriggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--color-protein);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.restTriggerBtn:hover {
+  border-color: var(--color-protein);
+  background: var(--chip-protein);
 }
 
 .titleInput {
   font-size: 1.5rem;
   font-weight: 800;
-  font-family: Outfit, sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   background: transparent;
   border: none;
   color: var(--text-primary);

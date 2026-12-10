@@ -45,7 +45,7 @@ export const MuscleBreakdownCard: React.FC<MuscleBreakdownCardProps> = ({ muscle
           </div>
           <div>
             <h2 className={styles.panelTitle}>Muscle Group Breakdown</h2>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+            <div className={styles.panelSubtitle}>
               Set volume distribution across primary muscle targets
             </div>
           </div>

@@ -12,8 +12,8 @@
 /* PAST DAY BANNER & DATE JUMP BAR                               */
 /* ------------------------------------------------------------- */
 .pastDayBanner {
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: var(--chip-protein);
+  border: 1px solid var(--border-bright);
   border-radius: 12px;
   padding: 0.75rem 1.25rem;
   display: flex;
@@ -21,21 +21,22 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .pastDayBannerLeft {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  color: #1E40AF;
+  color: var(--color-protein);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 .pastDayTag {
-  background: #DBEAFE;
-  color: #1D4ED8;
+  background: var(--bg-surface);
+  color: var(--color-protein);
+  border: 1px solid var(--border-subtle);
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
   font-size: 0.75rem;
@@ -45,8 +46,8 @@
 }
 
 .returnTodayBtn {
-  background: #0A6C58;
-  color: #FFFFFF;
+  background: var(--color-primary);
+  color: var(--text-inverse);
   border: none;
   border-radius: 8px;
   padding: 0.45rem 0.95rem;
@@ -57,11 +58,11 @@
   align-items: center;
   gap: 6px;
   transition: all 150ms ease;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 .returnTodayBtn:hover {
-  background: #085848;
+  background: var(--color-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -69,11 +70,11 @@
 /* 7-DAY ATHLETIC WEEK CALENDAR STRIP (WHOOP / APPLE FITNESS)    */
 /* ------------------------------------------------------------- */
 .weekStripCard {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 1rem 1.35rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
@@ -96,15 +97,15 @@
 }
 
 .weekBadge {
-  background: #E6F7F0;
-  color: #0A6C58;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
   font-family: 'Outfit', sans-serif;
   font-size: 0.8125rem;
   font-weight: 800;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   letter-spacing: 0.04em;
-  border: 1px solid #B8EBD0;
+  border: 1px solid var(--color-primary-tint-border);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -112,7 +113,7 @@
 
 .weekRangeText {
   font-size: 0.875rem;
-  color: #475569;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
@@ -123,32 +124,32 @@
 }
 
 .weekNavBtn {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 0.4rem 0.85rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   transition: all 150ms ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 .weekNavBtn:hover {
-  background: #F8FAFC;
-  border-color: #0A6C58;
-  color: #0A6C58;
+  background: var(--bg-surface-elevated);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
   transform: translateY(-1px);
 }
 
 .weekJumpTodayBtn {
-  background: #0A6C58;
-  color: #FFFFFF;
-  border: 1px solid #0A6C58;
+  background: var(--color-primary);
+  color: var(--text-inverse);
+  border: 1px solid var(--color-primary);
   border-radius: 8px;
   padding: 0.4rem 0.85rem;
   font-size: 0.8125rem;
@@ -158,11 +159,11 @@
   align-items: center;
   gap: 5px;
   transition: all 150ms ease;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 .weekJumpTodayBtn:hover {
-  background: #085848;
+  background: var(--color-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -180,8 +181,8 @@
 }
 
 .weekDayCard {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 0.85rem 0.5rem;
   display: flex;
@@ -194,28 +195,28 @@
   position: relative;
   text-align: center;
   min-height: 94px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+  box-shadow: var(--shadow-sm);
 }
 
 .weekDayCard:hover {
-  background: #FFFFFF;
-  border-color: #0A6C58;
+  background: var(--bg-surface);
+  border-color: var(--color-primary);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .weekDayCardActive {
-  background: linear-gradient(135deg, #0A6C58 0%, #064E3B 100%) !important;
-  border-color: #0A6C58 !important;
+  background: linear-gradient(135deg, #0F766E 0%, #065F46 100%) !important;
+  border-color: #0F766E !important;
   color: #FFFFFF !important;
-  box-shadow: 0 8px 22px rgba(10, 108, 88, 0.32) !important;
+  box-shadow: 0 8px 22px rgba(15, 118, 110, 0.28) !important;
   transform: translateY(-2px);
 }
 
 .dayCardName {
   font-size: 0.725rem;
   font-weight: 750;
-  color: #64748B;
+  color: var(--text-muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -228,7 +229,7 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.4rem;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--text-primary);
   line-height: 1;
 }
 
@@ -250,11 +251,11 @@
   gap: 3px;
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
-  background: #E6F7F0;
-  color: #0A6C58;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
   font-size: 0.6875rem;
   font-weight: 750;
-  border: 1px solid #B8EBD0;
+  border: 1px solid var(--color-primary-tint-border);
 }
 
 .weekDayCardActive .statusBadgeCompleted {
@@ -313,8 +314,8 @@
   align-items: center;
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
-  background: #F1F5F9;
-  color: #475569;
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
   font-size: 0.6875rem;
   font-weight: 600;
   white-space: nowrap;
@@ -335,7 +336,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
 }
 
 .weekDayCardActive .todayIndicatorDot {
@@ -366,11 +367,11 @@
 
 /* Common Card Base */
 .statCard {
-  background: #FFFFFF;
-  border: 1px solid #EEF2F6;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 1.25rem 1.35rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.02);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -378,17 +379,17 @@
 }
 
 .statCard:hover {
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-  border-color: #E2E8F0;
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-bright);
 }
 
 /* Journey Progress Card (Day 14 of 60) */
 .journeyCard {
-  background: #FFFFFF;
-  border: 1px solid #EEF2F6;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 1.25rem 1.45rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -398,7 +399,7 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0 0 0.85rem 0;
   letter-spacing: -0.01em;
 }
@@ -413,7 +414,7 @@
 .progressBarTrack {
   flex: 1;
   height: 8px;
-  background: #EEF2F6;
+  background: var(--track-subtle);
   border-radius: 9999px;
   overflow: hidden;
   position: relative;
@@ -421,7 +422,7 @@
 
 .progressBarFillTeal {
   height: 100%;
-  background: #10B981;
+  background: var(--color-primary-light);
   border-radius: 9999px;
   transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -429,13 +430,13 @@
 .journeyPctText {
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .journeySubtext {
   font-size: 0.8125rem;
-  color: #64748B;
+  color: var(--text-muted);
   margin: 0;
   font-weight: 500;
 }
@@ -459,23 +460,23 @@
 }
 
 .iconCalories {
-  background: #FFF7ED;
-  color: #F97316;
+  background: var(--chip-calories);
+  color: var(--color-calories);
 }
 
 .iconProtein {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--chip-protein);
+  color: var(--color-protein);
 }
 
 .iconCarbs {
-  background: #FEF3C7;
-  color: #D97706;
+  background: var(--chip-carbs);
+  color: var(--color-carbs);
 }
 
 .iconFat {
-  background: #F5F3FF;
-  color: #7C3AED;
+  background: var(--chip-fat);
+  color: var(--color-fat);
 }
 
 .macroMeta {
@@ -495,47 +496,47 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.15rem;
   font-weight: 750;
-  color: #0F172A;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .macroTarget {
   font-size: 0.775rem;
   font-weight: 500;
-  color: #64748B;
+  color: var(--text-muted);
 }
 
 .macroLabel {
   font-size: 0.775rem;
   font-weight: 500;
-  color: #64748B;
+  color: var(--text-muted);
   margin-top: 1px;
 }
 
 .macroBarFillCalories {
   height: 100%;
-  background: #10B981;
+  background: var(--color-calories);
   border-radius: 9999px;
   transition: width 400ms ease;
 }
 
 .macroBarFillProtein {
   height: 100%;
-  background: #2563EB;
+  background: var(--color-protein);
   border-radius: 9999px;
   transition: width 400ms ease;
 }
 
 .macroBarFillCarbs {
   height: 100%;
-  background: #F59E0B;
+  background: var(--color-carbs);
   border-radius: 9999px;
   transition: width 400ms ease;
 }
 
 .macroBarFillFat {
   height: 100%;
-  background: #8B5CF6;
+  background: var(--color-fat);
   border-radius: 9999px;
   transition: width 400ms ease;
 }
@@ -585,8 +586,8 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -596,7 +597,7 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -609,9 +610,9 @@
   font-size: 0.6875rem;
   font-weight: 750;
   letter-spacing: 0.04em;
-  background: #E6F7F0;
-  color: #0A6C58;
-  border: 1px solid #B8EBD0;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-tint-border);
   text-transform: uppercase;
 }
 
@@ -651,20 +652,20 @@
   font-size: 0.6875rem;
   font-weight: 750;
   letter-spacing: 0.04em;
-  background: #EFF6FF;
-  color: #2563EB;
-  border: 1px solid #BFDBFE;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-tint-border);
   text-transform: uppercase;
 }
 
 .viewDetailsLink {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 0.35rem 0.85rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -673,18 +674,18 @@
 }
 
 .viewDetailsLink:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: #0F172A;
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-bright);
+  color: var(--text-primary);
 }
 
 /* Workout Card */
 .workoutCard {
-  background: #FFFFFF;
-  border: 1px solid #EEF2F6;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 1.45rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 .workoutCardTop {
@@ -692,7 +693,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid var(--border-subtle);
   gap: 1rem;
 }
 
@@ -707,7 +708,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -719,7 +720,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #8B5CF6;
+  background: var(--color-violet);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -735,7 +736,7 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0 0 0.25rem 0;
   white-space: nowrap;
   overflow: hidden;
@@ -747,13 +748,13 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8125rem;
-  color: #64748B;
+  color: var(--text-muted);
   font-weight: 500;
   flex-wrap: wrap;
 }
 
 .viewSummaryBtn {
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -767,13 +768,13 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 150ms ease;
-  box-shadow: 0 1px 3px rgba(10, 108, 88, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 .viewSummaryBtn:hover {
-  background: #085848;
+  background: var(--color-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(10, 108, 88, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 /* Exercises List */
@@ -785,8 +786,8 @@
 }
 
 .exerciseRow {
-  background: #FFFFFF;
-  border: 1px solid #F1F5F9;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 0.95rem 1.15rem;
   display: flex;
@@ -798,8 +799,8 @@
 }
 
 .exerciseRow:hover {
-  background: #F8FAFC;
-  border-color: #E2E8F0;
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-bright);
   transform: translateX(2px);
 }
 
@@ -814,8 +815,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #D1FAE5;
-  color: #065F46;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
   font-size: 0.8125rem;
   font-weight: 750;
   display: flex;
@@ -831,7 +832,7 @@
 .exerciseName {
   font-size: 0.925rem;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -840,7 +841,7 @@
 
 .exerciseMeta {
   font-size: 0.8125rem;
-  color: #64748B;
+  color: var(--text-muted);
   margin: 2px 0 0 0;
   font-weight: 500;
 }
@@ -856,7 +857,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -882,7 +883,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.85rem;
-  background: #F8FAFC;
+  background: var(--bg-surface-elevated);
   border-radius: 12px;
   margin-top: 1rem;
 }
@@ -891,8 +892,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #F3E8FF;
-  color: #7C3AED;
+  background: var(--chip-fat);
+  color: var(--color-fat);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -902,13 +903,13 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .restDayDesc {
   font-size: 0.85rem;
-  color: #64748B;
+  color: var(--text-muted);
   max-width: 460px;
   line-height: 1.5;
   margin: 0;
@@ -927,11 +928,11 @@
 
 /* Card General Wrapper */
 .panelCard {
-  background: #FFFFFF;
-  border: 1px solid #EEF2F6;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 1.35rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 .panelCardHeader {
@@ -957,25 +958,25 @@
 }
 
 .panelIconNutrition {
-  background: #E6F7F0;
-  color: #0A6C58;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
 }
 
 .panelIconChecklist {
-  background: #FFF7ED;
-  color: #F97316;
+  background: var(--chip-calories);
+  color: var(--color-calories);
 }
 
 .panelIconQuickActions {
-  background: #FEF9C3;
-  color: #D97706;
+  background: var(--chip-carbs);
+  color: var(--color-carbs);
 }
 
 .panelTitle {
   font-family: 'Outfit', sans-serif;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -983,7 +984,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #64748B;
+  color: var(--text-muted);
   text-decoration: none;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -992,7 +993,7 @@
 }
 
 .panelHeaderRight:hover {
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 /* Nutrition Split: Donut + Bars */
@@ -1002,7 +1003,7 @@
   gap: 1.35rem;
   align-items: center;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .donutContainer {
@@ -1021,11 +1022,11 @@
 }
 
 .donutBg {
-  stroke: #E2E8F0;
+  stroke: var(--track-subtle);
 }
 
 .donutProgress {
-  stroke: #0D9488;
+  stroke: var(--color-calories);
   stroke-linecap: round;
   transition: stroke-dashoffset 500ms ease;
 }
@@ -1044,13 +1045,13 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.45rem;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .donutLabel {
   font-size: 0.725rem;
-  color: #64748B;
+  color: var(--text-muted);
   font-weight: 500;
   margin-top: 1px;
 }
@@ -1076,18 +1077,18 @@
 
 .macroBarItemLabel {
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .macroBarItemValue {
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .macroMiniTrack {
   width: 100%;
   height: 6px;
-  background: #F1F5F9;
+  background: var(--track-subtle);
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -1107,8 +1108,8 @@
 }
 
 .mealCard {
-  background: #F8FAFC;
-  border: 1px solid #F1F5F9;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 0.75rem 0.5rem;
   display: flex;
@@ -1122,8 +1123,8 @@
 }
 
 .mealCard:hover {
-  background: #F1F5F9;
-  border-color: #E2E8F0;
+  background: var(--bg-surface-hover);
+  border-color: var(--border-bright);
 }
 
 .mealIconWrap {
@@ -1138,13 +1139,13 @@
 .mealName {
   font-size: 0.725rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .mealCalories {
   font-size: 0.775rem;
   font-weight: 750;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .mealStatusCircle {
@@ -1158,23 +1159,23 @@
 }
 
 .mealStatusLogged {
-  background: #E6F7F0;
-  color: #0A6C58;
-  border: 1px solid #B8EBD0;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-tint-border);
 }
 
 .mealStatusAdd {
-  background: #FFFFFF;
-  color: #94A3B8;
-  border: 1px dashed #CBD5E1;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px dashed var(--border-bright);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .mealCard:hover .mealStatusAdd {
-  color: #0F172A;
-  border-color: #94A3B8;
-  background: #F8FAFC;
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+  background: var(--bg-surface-elevated);
 }
 
 /* Daily Checklist */
@@ -1188,20 +1189,20 @@
   font-family: 'Outfit', sans-serif;
   font-size: 0.8125rem;
   font-weight: 750;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .checklistMiniBar {
   width: 60px;
   height: 6px;
-  background: #E2E8F0;
+  background: var(--track-subtle);
   border-radius: 9999px;
   overflow: hidden;
 }
 
 .checklistMiniFill {
   height: 100%;
-  background: #10B981;
+  background: var(--color-primary-light);
   border-radius: 9999px;
   transition: width 300ms ease;
 }
@@ -1243,29 +1244,29 @@
 }
 
 .checkboxChecked {
-  background: #0A6C58;
-  border: 1.5px solid #0A6C58;
+  background: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
   color: #FFFFFF;
 }
 
 .checkboxUnchecked {
-  background: #FFFFFF;
-  border: 1.5px solid #CBD5E1;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-bright);
 }
 
 .checklistItem:hover .checkboxUnchecked {
-  border-color: #0A6C58;
+  border-color: var(--color-primary);
 }
 
 .checklistLabel {
   font-size: 0.8125rem;
-  color: #334155;
+  color: var(--text-primary);
   font-weight: 500;
   transition: color 150ms ease;
 }
 
 .checklistLabelChecked {
-  color: #475569;
+  color: var(--text-muted);
 }
 
 /* Quick Actions */
@@ -1305,29 +1306,29 @@
 }
 
 .actionFood {
-  background: #EAF7EE;
-  color: #16A34A;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
 }
 
 .actionWorkout {
-  background: #EBF3FE;
-  color: #2563EB;
+  background: var(--chip-emerald-soft);
+  color: var(--color-primary);
 }
 
 .actionWater {
-  background: #E6F7FC;
-  color: #0284C7;
+  background: var(--chip-cyan);
+  color: var(--color-cyan);
 }
 
 .actionNote {
-  background: #FEF6E9;
-  color: #D97706;
+  background: var(--chip-amber);
+  color: var(--color-amber);
 }
 
 .actionTileLabel {
   font-size: 0.775rem;
   font-weight: 650;
-  color: #0F172A;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 

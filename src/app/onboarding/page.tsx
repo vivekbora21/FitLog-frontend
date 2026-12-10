@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
-import { localDateKey } from '@/lib/date';
+import { localDateKey, calculateAge } from '@/lib/date';
 import { onboardingSkipKey } from '@/lib/onboarding';
 import { JourneyMode } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
@@ -114,20 +114,6 @@ const GOAL_OPTIONS = [
 ];
 
 const WORKOUT_OPTIONS = [2, 3, 4, 5, 6];
-
-function calculateAge(dobStr?: string | null): number | null {
-  if (!dobStr || !/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) return null;
-  const [y, m, d] = dobStr.split('-').map(Number);
-  const birthDate = new Date(y, (m || 1) - 1, d || 1);
-  if (isNaN(birthDate.getTime())) return null;
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
-  return age >= 0 && age < 130 ? age : null;
-}
 
 const round1 = (n: number) => Number(n.toFixed(1));
 

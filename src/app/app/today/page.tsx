@@ -168,6 +168,7 @@ function TodayContent() {
   useDomainEvent('nutrition-updated', () => setReloadKey((k) => k + 1));
   useDomainEvent('measurement-updated', () => setReloadKey((k) => k + 1));
   useDomainEvent('plan-updated', () => setReloadKey((k) => k + 1));
+  useDomainEvent('daily-log-updated', () => setReloadKey((k) => k + 1));
 
   // Modals state
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
@@ -198,7 +199,15 @@ function TodayContent() {
       try {
         const [journeyRes, workoutRes, nutritionRes, dailyRes, planRes] = await Promise.all([
           api.getJourneyPacingStatus().catch(() => null),
-          api.getTodaysWorkout(targetDateStr).catch(() => null),
+          // Only pass an explicit date when the user has navigated away from
+          // "today" (via the date strip / ?date= param). When viewing today,
+          // omit it so the backend resolves the day from the same status
+          // pointer (program.current_day) as the Sidebar and Dashboard use —
+          // passing today's calendar date here instead looks up the day by
+          // scheduled_date, which can diverge from current_day once a user
+          // falls behind schedule, showing a different "today" on this page
+          // than everywhere else in the app.
+          api.getTodaysWorkout(isViewingDifferentDate ? targetDateStr : undefined).catch(() => null),
           api.getNutrition(targetDateStr).catch(() => null),
           api.getDailyLogForDate(targetDateStr).catch(() => null),
           api.getWorkoutPlan().catch(() => null),
@@ -868,7 +877,14 @@ function TodayContent() {
                 {isViewingDifferentDate ? `${formatHumanDate(targetDateStr)} Workout` : "Today's Workout"}
               </h3>
               {isPreStart ? (
-                <span className={styles.statusTagUpcoming} style={{ background: '#0284C7' }}>
+                <span
+                  className={styles.statusTagUpcoming}
+                  style={{
+                    background: 'var(--chip-cyan)',
+                    color: 'var(--color-cyan)',
+                    borderColor: 'rgba(2, 132, 199, 0.3)',
+                  }}
+                >
                   Starts {programStartDate}
                 </span>
               ) : isWorkoutCompleted ? (
@@ -906,7 +922,7 @@ function TodayContent() {
                     <Sparkles size={20} strokeWidth={2.5} />
                   </div>
                 ) : (
-                  <div className={styles.heroRestCircle} style={{ background: '#2563EB' }}>
+                  <div className={styles.heroRestCircle} style={{ background: 'var(--color-primary)' }}>
                     <Dumbbell size={20} strokeWidth={2.5} />
                   </div>
                 )}
@@ -951,7 +967,7 @@ function TodayContent() {
               </div>
 
               {isPreStart ? (
-                <Link href="/app/workouts/plan" className={styles.viewSummaryBtn} style={{ background: '#0284C7' }}>
+                <Link href="/app/workouts/plan" className={styles.viewSummaryBtn}>
                   <span>View Roadmap</span>
                   <ChevronRight size={15} />
                 </Link>
@@ -969,12 +985,28 @@ function TodayContent() {
                   <span>Workout Hub</span>
                   <ChevronRight size={15} />
                 </Link>
+              ) : exercises.length === 0 ? (
+                <button
+                  type="button"
+                  disabled
+                  className={styles.viewSummaryBtn}
+                  style={{
+                    background: 'var(--bg-surface-elevated)',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border-subtle)',
+                    boxShadow: 'none',
+                    cursor: 'not-allowed',
+                  }}
+                  title="No exercises scheduled for this day"
+                >
+                  <span>Start Session</span>
+                  <ArrowRight size={15} strokeWidth={2.5} />
+                </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => router.push('/app/workouts/active')}
                   className={styles.viewSummaryBtn}
-                  style={{ background: '#2563EB' }}
                 >
                   <span>Start Session</span>
                   <ArrowRight size={15} strokeWidth={2.5} />
@@ -1002,6 +1034,16 @@ function TodayContent() {
                 <p className={styles.restDayText}>
                   Rest days are when muscle fibers adapt, repair, and grow stronger. Focus on reaching
                   your <strong>{targets?.water_ml || 3500} ml</strong> water intake, hitting protein targets, and getting 7-8 hours of restful sleep.
+                </p>
+              </div>
+            ) : exercises.length === 0 ? (
+              <div className={styles.restDayBox}>
+                <div className={styles.restDayIconCircle}>
+                  <Dumbbell size={24} />
+                </div>
+                <h5 className={styles.restDayTitle}>No Exercises Scheduled</h5>
+                <p className={styles.restDayText}>
+                  This day doesn&apos;t have any exercises attached yet. Check the Workout Hub for your full plan, or reach out if this looks wrong.
                 </p>
               </div>
             ) : (
@@ -1160,7 +1202,7 @@ function TodayContent() {
                 }}
                 title={mealsMap.BREAKFAST.logged ? 'View Breakfast details' : 'Log Breakfast'}
               >
-                <div className={styles.mealIconWrap} style={{ background: '#FFF7ED', color: '#F97316' }}>
+                <div className={styles.mealIconWrap} style={{ background: 'var(--chip-calories)', color: 'var(--color-calories)' }}>
                   <Flame size={14} strokeWidth={2.4} />
                 </div>
                 <span className={styles.mealName}>Breakfast</span>
@@ -1191,7 +1233,7 @@ function TodayContent() {
                 }}
                 title={mealsMap.LUNCH.logged ? 'View Lunch details' : 'Log Lunch'}
               >
-                <div className={styles.mealIconWrap} style={{ background: '#E6F7F0', color: '#0A6C58' }}>
+                <div className={styles.mealIconWrap} style={{ background: 'var(--color-primary-tint)', color: 'var(--color-primary)' }}>
                   <Soup size={14} strokeWidth={2.4} />
                 </div>
                 <span className={styles.mealName}>Lunch</span>
@@ -1531,7 +1573,7 @@ function TodayContent() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#0A6C58' }}>#{ex.num}</span>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--color-primary)' }}>#{ex.num}</span>
                     <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0F172A' }}>{ex.name}</span>
                   </div>
                   <span style={{ fontSize: '0.775rem', color: '#64748B', fontWeight: 500 }}>{ex.details}</span>

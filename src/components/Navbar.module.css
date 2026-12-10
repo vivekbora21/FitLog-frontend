@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 500;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
@@ -55,13 +55,13 @@
 }
 
 .sectionIcon {
-  color: #1E293B;
+  color: var(--text-primary);
 }
 
 .pageTitle {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -73,9 +73,9 @@
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #0A6C58;
-  background: #E6F7F2;
-  border: 1px solid rgba(10, 108, 88, 0.2);
+  color: var(--color-primary);
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-primary-tint-border);
 }
 
 .rightSection {
@@ -89,27 +89,27 @@
   align-items: center;
   gap: 7px;
   padding: 6px 12px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #334155;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .dateSelector:hover {
-  border-color: #CBD5E1;
-  background: #F8FAFC;
+  border-color: var(--border-bright);
+  background: var(--bg-surface-elevated);
 }
 
 .dateIcon {
-  color: #64748B;
+  color: var(--text-muted);
 }
 
 .chevronIcon {
-  color: #64748B;
+  color: var(--text-muted);
 }
 
 .bellBtn {
@@ -117,20 +117,20 @@
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #475569;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .bellBtn:hover {
-  border-color: #CBD5E1;
-  background: #F8FAFC;
-  color: #0F172A;
+  border-color: var(--border-bright);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
 }
 
 .notificationDot {
@@ -140,8 +140,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #EF4444;
-  border: 1.5px solid #FFFFFF;
+  background: var(--color-rose);
+  border: 1.5px solid var(--bg-surface);
 }
 
 .dropdownWrap {
@@ -153,10 +153,10 @@
   align-items: center;
   gap: 8px;
   padding: 3px 10px 3px 3px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 9999px;
-  color: #0F172A;
+  color: var(--text-primary);
   cursor: pointer;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -164,15 +164,15 @@
 }
 
 .profileBtn:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-bright);
 }
 
 .avatar {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -264,8 +264,8 @@
 /* Today Page Custom Navbar Styles */
 .headerToday {
   height: 72px;
-  background: #FFFFFF;
-  border-bottom: 1px solid #EEF2F6;
+  background: var(--bg-glass);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .todayLeft {
@@ -283,7 +283,7 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.5rem;
   font-weight: 750;
-  color: #0F172A;
+  color: var(--text-primary);
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0;
@@ -291,7 +291,7 @@
 
 .todayDateSubtitle {
   font-size: 0.8125rem;
-  color: #64748B;
+  color: var(--text-muted);
   font-weight: 500;
   margin-top: 1px;
 }
@@ -312,20 +312,20 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748B;
+  color: var(--text-muted);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .dateNavBtn:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: #0F172A;
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-bright);
+  color: var(--text-primary);
 }
 
 .todayProfileBtn {
@@ -341,14 +341,14 @@
 }
 
 .todayProfileBtn:hover {
-  background: #F1F5F9;
+  background: var(--bg-surface-hover);
 }
 
 .todayAvatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -361,6 +361,48 @@
 .todayUserName {
   font-size: 0.875rem;
   font-weight: 650;
-  color: #0F172A;
+  color: var(--text-primary);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Today page's header crams a prev/next day navigator in addition to
+   the date pill, bell and profile pill that the rest of the app's header
+   has room for — at narrow widths this pushes the profile button off the
+   right edge of the viewport (confirmed: ~56px of horizontal overflow at
+   390px). The 7-day week strip below this header already offers the same
+   day-to-day navigation, so the arrows are redundant on mobile and are
+   hidden here rather than shrinking everything else. */
+@media (max-width: 640px) {
+  .todayHeaderRight {
+    gap: 0.5rem;
+  }
+
+  .todayDateNav .dateNavBtn {
+    display: none;
+  }
+
+  .todayUserName {
+    max-width: 72px;
+  }
+
+  /* Normal header: the date pill is a static display (no onClick, unlike
+     the Today page's pill) duplicating the date already shown on every
+     page's own content, so it's hidden rather than shrunk. Combined with
+     the bell and full profile pill it was ~130px past the viewport edge
+     at 390px. */
+  .inner {
+    padding: 0 1rem;
+  }
+
+  .rightSection .dateSelector {
+    display: none;
+  }
+
+  .userNameLabel {
+    max-width: 72px;
+  }
 }
 

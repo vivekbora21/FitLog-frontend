@@ -348,7 +348,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
                     y1={y}
                     x2={width - padRight}
                     y2={y}
-                    stroke="#F1F5F9"
+                    stroke="rgba(148, 163, 184, 0.22)"
                     strokeWidth="1"
                     strokeDasharray="3 3"
                   />
@@ -399,7 +399,7 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
               <path
                 d={pathActual}
                 fill="none"
-                stroke="#0B856D"
+                stroke="#10B981"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -415,8 +415,8 @@ export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
                   cx={pt.x}
                   cy={pt.y}
                   r={isHovered ? 6 : 4}
-                  fill="#FFFFFF"
-                  stroke="#0B856D"
+                  fill="var(--bg-surface, #FFFFFF)"
+                  stroke="#10B981"
                   strokeWidth={isHovered ? 2.5 : 1.8}
                   style={{ cursor: 'pointer', transition: 'all 120ms ease' }}
                   onMouseEnter={() => setHoveredIdx(idx)}

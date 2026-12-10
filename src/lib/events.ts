@@ -12,7 +12,8 @@ export type DomainEventType =
   | 'workout-deleted'
   | 'nutrition-updated'
   | 'measurement-updated'
-  | 'plan-updated';
+  | 'plan-updated'
+  | 'daily-log-updated';
 
 export interface DomainEventPayloadMap {
   'workout-completed': { program_day_id?: string; session_id?: string };
@@ -20,6 +21,7 @@ export interface DomainEventPayloadMap {
   'nutrition-updated': { date?: string };
   'measurement-updated': { date?: string };
   'plan-updated': { program_id?: string };
+  'daily-log-updated': { date?: string };
 }
 
 export type EventCallback<T extends DomainEventType> = (payload?: DomainEventPayloadMap[T]) => void;
