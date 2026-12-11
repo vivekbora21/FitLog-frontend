@@ -21,7 +21,9 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
-import { parseDateKey } from '@/lib/date';
+import { calculateAge } from '@/lib/date';
+import { defaultWeekdaysFor } from '@/lib/planSchedules';
+import { extractErrorMessage } from '@/lib/validation';
 import { Blueprint, JourneyMode, PlanRequest, PlanRoadmap, TrainingSplit } from '@/lib/types';
 import styles from './PlanSelectorModal.module.css';
 
@@ -61,11 +63,6 @@ const MODE_ORDER: JourneyMode[] = ['CUT', 'BULK', 'RECOMP', 'FOCUS', 'HABIT'];
 const STEP_LABELS = ['Path', 'Mode', 'Details', 'Preview'];
 
 /** First N weekday ints (1=Mon..7=Sun), a simple sensible default spread across the week. */
-const defaultWeekdaysFor = (count: number): number[] => {
-  const n = Math.max(1, Math.min(7, count));
-  return WEEKDAYS.slice(0, n).map((w) => w.value);
-};
-
 /** Mirrors the backend's conservative first-goal guard for blueprint defaults. */
 const conservativeGoalWeight = (mode: JourneyMode, currentWeight: number, height: number, duration: number, pacing?: number) => {
   if (currentWeight <= 0) return undefined;
@@ -81,40 +78,9 @@ const conservativeGoalWeight = (mode: JourneyMode, currentWeight: number, height
   return Math.round(candidate * 10) / 10;
 };
 
-/** Age in whole years from a stored `date_of_birth` (YYYY-MM-DD); undefined if absent/unparseable. */
-const ageFromDateOfBirth = (dateOfBirth?: string | null): number | undefined => {
-  if (!dateOfBirth) return undefined;
-  // date_of_birth is a date-only string (YYYY-MM-DD); new Date(string) parses
-  // that as UTC midnight, which can render as the prior day in local time and
-  // shift the computed age by a year near a birthday for anyone west of UTC.
-  const dob = parseDateKey(dateOfBirth);
-  if (Number.isNaN(dob.getTime())) return undefined;
-  const now = new Date();
-  let years = now.getFullYear() - dob.getFullYear();
-  const monthDiff = now.getMonth() - dob.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) years--;
-  return years;
-};
-
 /** Backend only stores a date_of_birth, not a raw age, so a manually-entered age is
  * backed into an approximate birth date (Jan 1 of the implied birth year) for storage. */
 const dateOfBirthFromAge = (ageYears: number): string => `${new Date().getFullYear() - ageYears}-01-01`;
-
-/** Pulls a human-readable message out of an ApiClient error (DRF-style {field: [msgs]} / {non_field_errors: [...]} / {detail}). */
-const extractApiError = (err: unknown, fallback: string): string => {
-  const response = (err as { response?: unknown })?.response;
-  if (response && typeof response === 'object') {
-    const r = response as Record<string, unknown>;
-    if (typeof r.detail === 'string') return r.detail;
-    const nonField = r.non_field_errors;
-    if (Array.isArray(nonField) && typeof nonField[0] === 'string') return nonField[0];
-    for (const value of Object.values(r)) {
-      if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
-    }
-  }
-  if (err instanceof Error && err.message) return err.message;
-  return fallback;
-};
 
 const feasibilityColor = (status: PlanRoadmap['feasibility']['status']) => {
   if (status === 'safe') return '#059669';
@@ -168,7 +134,10 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
   // Reset the wizard to a fresh first step each time the modal is (re)opened, prefilling
   // height/age/sex from the user's profile when it's already on file.
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setStep(0);
       setError(null);
       setRoadmap(null);
@@ -181,10 +150,13 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
         setGoalWeight(Math.round((w + defaultDelta) * 10) / 10);
       }
       if (user?.profile?.height_cm != null) setHeightCm(user.profile.height_cm);
-      const profileAge = ageFromDateOfBirth(user?.profile?.date_of_birth);
+      const profileAge = calculateAge(user?.profile?.date_of_birth) ?? undefined;
       if (profileAge != null) setAge(profileAge);
       if (user?.profile?.sex === 'MALE' || user?.profile?.sex === 'FEMALE') setSex(user.profile.sex);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen]);
 
   // Close on Escape only if dismissible
@@ -211,17 +183,20 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
 
     let cancelled = false;
     blueprintsFetchingRef.current = true;
-    setBlueprintsLoading(true);
-    setBlueprintsError(null);
-    api
-      .getBlueprints()
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return undefined;
+        setBlueprintsLoading(true);
+        setBlueprintsError(null);
+        return api.getBlueprints();
+      })
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || !data) return;
         setBlueprints(data.blueprints);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setBlueprintsError(extractApiError(err, 'Failed to load blueprints.'));
+        setBlueprintsError(extractErrorMessage(err, 'Failed to load blueprints.'));
       })
       .finally(() => {
         blueprintsFetchingRef.current = false;
@@ -236,10 +211,14 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
   useEffect(() => {
     if (!isOpen || step !== 2) return;
     let cancelled = false;
-    setSplitsLoading(true);
-    api.getTrainingSplits({ daysPerWeek, equipmentLevel: 'full_gym' })
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return undefined;
+        setSplitsLoading(true);
+        return api.getTrainingSplits({ daysPerWeek, equipmentLevel: 'full_gym' });
+      })
       .then((data) => {
-        if (!cancelled) {
+        if (!cancelled && data) {
           setTrainingSplits(data.splits);
           setSplitSlug((current) => data.splits.some((split) => split.slug === current) ? current : data.splits[0]?.slug);
         }
@@ -270,18 +249,21 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
     if (!isOpen || step !== 3) return;
 
     let cancelled = false;
-    setRoadmapLoading(true);
-    setRoadmapError(null);
-    api
-      .previewPlan(buildPlanRequest())
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return undefined;
+        setRoadmapLoading(true);
+        setRoadmapError(null);
+        return api.previewPlan(buildPlanRequest());
+      })
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || !data) return;
         setRoadmap(data);
         setRoadmapTab('workouts');
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setRoadmapError(extractApiError(err, 'Failed to build a preview for this plan.'));
+        setRoadmapError(extractErrorMessage(err, 'Failed to build a preview for this plan.'));
       })
       .finally(() => {
         if (!cancelled) setRoadmapLoading(false);
@@ -427,7 +409,7 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
       onClose();
     } catch (err: unknown) {
       console.error(err);
-      setError(extractApiError(err, 'Failed to start plan. Please check your inputs.'));
+      setError(extractErrorMessage(err, 'Failed to start plan. Please check your inputs.'));
     } finally {
       setSubmitting(false);
     }
@@ -701,7 +683,7 @@ export const PlanSelectorModal: React.FC<PlanSelectorModalProps> = ({
                           });
                           setGoalWeight(goal_weight_kg);
                         } catch (err: unknown) {
-                          setError(extractApiError(err, 'Could not get a recommendation. Please try again.'));
+                          setError(extractErrorMessage(err, 'Could not get a recommendation. Please try again.'));
                         } finally {
                           setRecommendingGoal(false);
                         }

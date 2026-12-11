@@ -12,7 +12,7 @@ import {
   BUSINESS_TYPES, COUNTRIES, STATES_BY_COUNTRY,
   isValidPhone, isValidPostalCode, isValidWebsiteUrl,
   defaultFacilityGroups, defaultOpeningHoursPayload,
-} from '@/components/gym-owner/gym-settings/mockSettingsData';
+} from '@/components/gym-owner/gym-settings/settingsConstants';
 import { FacilityGroup } from '@/lib/types';
 import styles from './gym-owner-setup.module.css';
 import tabStyles from '@/components/gym-owner/gym-settings/gymSettingsTabs.module.css';

@@ -81,7 +81,7 @@ export default function WorkoutHistoryPage() {
   };
 
   useEffect(() => {
-    loadAll();
+    void Promise.resolve().then(() => loadAll());
   }, []);
 
   const toggleExpand = (id: string) => {

@@ -4,18 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getModeMeta } from '@/lib/journeyModes';
-import { JourneyMode, JourneyPacingData } from '@/lib/types';
+import { JourneyMode, JourneyPacingData, WorkoutPlanProgram } from '@/lib/types';
 import { PlanSelectorModal } from '@/components/PlanSelectorModal';
 import styles from './expectations.module.css';
 
-type Program = {
-  mode?: JourneyMode;
-  mode_label?: string;
-  duration_days: number;
-  current_day: number;
-  start_weight_kg?: number;
-  target_weight_kg?: number;
-} | null;
+type Program = WorkoutPlanProgram | null;
 
 type TrackedLift = {
   exercise: string;

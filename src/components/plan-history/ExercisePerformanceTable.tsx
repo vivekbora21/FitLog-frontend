@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Award, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './planHistory.module.css';
 
@@ -27,18 +27,10 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [page, setPage] = useState(1);
 
-  // Default fallback data matching reference if not yet populated
-  const list: ExerciseStatItem[] = exerciseStats && exerciseStats.length > 0
-    ? exerciseStats
-    : [
-        { exercise: 'Barbell Bench Press', category: 'Chest', best_weight_kg: 85, best_reps: 6, total_volume_kg: 3420, estimated_1rm: 98.6, best_date: '2026-10-12' },
-        { exercise: 'Barbell Back Squat', category: 'Legs / Quads', best_weight_kg: 110, best_reps: 5, total_volume_kg: 4850, estimated_1rm: 125.0, best_date: '2026-10-10' },
-        { exercise: 'Conventional Deadlift', category: 'Back / Posterior', best_weight_kg: 130, best_reps: 4, total_volume_kg: 5200, estimated_1rm: 143.0, best_date: '2026-10-08' },
-        { exercise: 'Overhead Barbell Press', category: 'Shoulders', best_weight_kg: 55, best_reps: 6, total_volume_kg: 2150, estimated_1rm: 63.8, best_date: '2026-10-11' },
-        { exercise: 'Barbell Bent-Over Row', category: 'Back', best_weight_kg: 75, best_reps: 8, total_volume_kg: 3600, estimated_1rm: 91.5, best_date: '2026-10-09' },
-        { exercise: 'Incline Dumbbell Press', category: 'Chest', best_weight_kg: 30, best_reps: 8, total_volume_kg: 2400, estimated_1rm: 36.6, best_date: '2026-10-14' },
-        { exercise: 'Lat Pulldown', category: 'Back', best_weight_kg: 70, best_reps: 10, total_volume_kg: 2800, estimated_1rm: 88.2, best_date: '2026-10-13' },
-      ];
+  const list: ExerciseStatItem[] = useMemo(
+    () => (exerciseStats && exerciseStats.length > 0 ? exerciseStats : []),
+    [exerciseStats]
+  );
 
   const categories = useMemo(
     () => ['ALL', ...Array.from(new Set(list.map((item) => item.category))).sort()],
@@ -52,17 +44,9 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
 
-  // Reset to page 1 whenever the result set changes shape (new search/category).
-  useEffect(() => {
-    setPage(1);
-  }, [searchQuery, categoryFilter]);
-
-  useEffect(() => {
-    setPage((p) => Math.min(p, totalPages));
-  }, [totalPages]);
-
-  const pagedList = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedList = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className={styles.panelCard}>
@@ -86,7 +70,10 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
             type="text"
             placeholder="Search exercises..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
             className={styles.searchInput}
           />
         </div>
@@ -99,7 +86,10 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
             key={c}
             type="button"
             className={`${styles.filterBtn} ${categoryFilter === c ? styles.filterBtnActive : ''}`}
-            onClick={() => setCategoryFilter(c)}
+            onClick={() => {
+              setCategoryFilter(c);
+              setPage(1);
+            }}
           >
             {c === 'ALL' ? 'All' : c}
           </button>
@@ -157,27 +147,27 @@ export const ExercisePerformanceTable: React.FC<ExercisePerformanceTableProps> =
       {filtered.length > 0 && (
         <div className={styles.scheduleFooterRow}>
           <span className={styles.paginationInfo}>
-            Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} exercises
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} exercises
           </span>
           {totalPages > 1 && (
             <div className={styles.paginationControls}>
               <button
                 type="button"
                 className={styles.pageBtn}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                disabled={safePage === 1}
                 aria-label="Previous page"
               >
                 <ChevronLeft size={14} />
               </button>
               <span className={styles.paginationInfo}>
-                Page {page} of {totalPages}
+                Page {safePage} of {totalPages}
               </span>
               <button
                 type="button"
                 className={styles.pageBtn}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
+                disabled={safePage === totalPages}
                 aria-label="Next page"
               >
                 <ChevronRight size={14} />

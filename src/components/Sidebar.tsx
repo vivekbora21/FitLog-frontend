@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -29,7 +29,6 @@ import {
   LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
-import { api } from '@/lib/api';
 import { isPlanGatedRoute } from '@/lib/planGating';
 import { JourneyPacingData } from '@/lib/types';
 import { Badge } from './ui/Badge';
@@ -49,9 +48,10 @@ interface SidebarProps {
   isCollapsed?: boolean;
   onClose: () => void;
   onToggleCollapse?: () => void;
+  journey?: JourneyPacingData | null;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, onClose, onToggleCollapse }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, onClose, onToggleCollapse, journey = null }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuth();
@@ -60,20 +60,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
   const isPlatformGymOwner = user?.role === 'GYM_OWNER';
   const isPlatformTrainer = user?.role === 'TRAINER';
   const isTrainer = user?.memberships?.some((m) => m.role === 'TRAINER');
-  const isOwner = user?.memberships?.some((m) => m.role === 'OWNER');
-
-  const [journey, setJourney] = useState<JourneyPacingData | null>(null);
-
-  const fetchJourney = () => {
-    api.getJourneyPacingStatus().then(setJourney).catch(() => setJourney(null));
-  };
-
-  useEffect(() => {
-    fetchJourney();
-    const handleUpdate = () => fetchJourney();
-    window.addEventListener('fitlog:journey-updated', handleUpdate);
-    return () => window.removeEventListener('fitlog:journey-updated', handleUpdate);
-  }, []);
 
   const hasProgram = Boolean(journey?.has_program);
   const planBadge = journey?.has_program && journey?.current_day && journey?.duration_days
@@ -104,7 +90,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
     ...(isPlatformGymOwner ? [{ label: 'Gym Owner Portal', href: '/gym-owner', icon: Building2, badge: 'Owner', badgeVariant: 'violet' as const }] : []),
     ...(isPlatformTrainer ? [{ label: 'Trainer Portal', href: '/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
     ...(isTrainer ? [{ label: 'Trainer Hub', href: '/app/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
-    ...(isOwner ? [{ label: 'Gym Admin', href: '/app/gym', icon: Building2, badge: 'Owner', badgeVariant: 'violet' as const }] : []),
   ];
 
   const isItemActive = (href: string) => {
@@ -128,13 +113,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
         pathname === '/app/workouts' ||
         pathname === '/app/workouts/active' ||
         pathname.startsWith('/app/workouts/active/')
-      );
-    }
-    if (href === '/app/workouts/active') {
-      return (
-        pathname === '/app/workouts/active' ||
-        pathname.startsWith('/app/workouts/active/') ||
-        pathname === '/app/workouts'
       );
     }
     return pathname === href || pathname.startsWith(href + '/') || pathname.startsWith(href + '?');

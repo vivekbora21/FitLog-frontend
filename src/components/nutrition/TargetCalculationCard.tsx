@@ -66,12 +66,14 @@ export const TargetCalculationCard: React.FC<TargetCalculationCardProps> = ({
             <span>BMR (Mifflin-St Jeor)</span>
           </div>
           <div className={styles.targetStepCardValue}>
-            {recommended?.available ? `${recommended.bmr.toLocaleString()} kcal` : '1,712 kcal'}
+            {recommended?.available ? `${recommended.bmr.toLocaleString()} kcal` : '--'}
           </div>
           <div className={styles.targetStepCardSub}>
             {recommended?.available
-              ? `${recommended.inputs.weight_kg} kg, ${recommended.inputs.height_cm} cm, ${recommended.inputs.age_years} y (latest weight)`
-              : '76.8 kg, 175 cm, 31 y (latest weight)'}
+              ? `${recommended.inputs.weight_kg} kg, ${recommended.inputs.height_cm} cm, ${recommended.inputs.age_years} y (${recommended.inputs.weight_source})`
+              : recommended && !recommended.available && recommended.missing?.length
+                ? `Missing: ${recommended.missing.join(', ')}`
+                : 'Complete profile biometrics to compute'}
           </div>
         </div>
 
@@ -81,12 +83,12 @@ export const TargetCalculationCard: React.FC<TargetCalculationCardProps> = ({
             <span>Maintenance (TDEE)</span>
           </div>
           <div className={styles.targetStepCardValue}>
-            {recommended?.available ? `${recommended.tdee.toLocaleString()} kcal` : '2,653 kcal'}
+            {recommended?.available ? `${recommended.tdee.toLocaleString()} kcal` : '--'}
           </div>
           <div className={styles.targetStepCardSub}>
             {recommended?.available
               ? `BMR × ${recommended.activity_factor} (${recommended.inputs.activity_level.toLowerCase()} activity)`
-              : 'BMR × 1.55 (moderate activity)'}
+              : 'Requires BMR and activity level'}
           </div>
         </div>
 
@@ -98,10 +100,10 @@ export const TargetCalculationCard: React.FC<TargetCalculationCardProps> = ({
           <div className={styles.targetStepCardValue}>
             {recommended?.available
               ? `${recommended.calorie_adjustment > 0 ? '+' : ''}${recommended.calorie_adjustment} kcal`
-              : '-250 kcal'}
+              : '--'}
           </div>
           <div className={styles.targetStepCardSub}>
-            {recommended?.available ? recommended.goal_source : 'Recomp Mode (active journey)'}
+            {recommended?.available ? recommended.goal_source : 'No active goal derivation'}
           </div>
         </div>
 
@@ -126,12 +128,12 @@ export const TargetCalculationCard: React.FC<TargetCalculationCardProps> = ({
             <span className={`${styles.targetStepBadge} ${styles.badgeRec}`}>Rec</span>
           </div>
           <div className={styles.targetStepCardValue} style={{ color: '#0f766e' }}>
-            {recommended?.available ? `${recommended.daily_calories.toLocaleString()} kcal` : '2,400 kcal'}
+            {recommended?.available ? `${recommended.daily_calories.toLocaleString()} kcal` : '--'}
           </div>
           <div className={styles.targetStepCardSub}>
             {recommended?.available
               ? `P ${recommended.protein_g} g | C ${recommended.carbs_g} g | F ${recommended.fat_g} g`
-              : 'P 161 g | C 288 g | F 67 g'}
+              : 'Add weight, height, DOB & sex in Settings'}
           </div>
         </div>
       </div>

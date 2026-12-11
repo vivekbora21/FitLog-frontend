@@ -11,11 +11,11 @@ import {
   PanelLeftOpen,
   User,
   Calendar,
-  Bell,
   LayoutDashboard,
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
+import { localDateKey } from '@/lib/date';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './Navbar.module.css';
 
@@ -43,7 +43,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
     if (pathname.startsWith('/app/workouts/plan')) return { title: 'Workout Plan', badge: 'Program' };
     if (pathname.startsWith('/app/workouts/routines')) return { title: 'Workout Routines', badge: 'Splits' };
     if (pathname.startsWith('/app/workouts')) return { title: 'Workout History', badge: 'Sessions' };
+    if (pathname.startsWith('/app/exercises')) return { title: 'Exercise Library', badge: 'Catalog' };
     if (pathname.startsWith('/app/daily')) return { title: 'Daily Log', badge: 'Check-in' };
+    if (pathname.startsWith('/app/measurements')) return { title: 'Body Measurements', badge: 'Metrics' };
+    if (pathname.startsWith('/app/gyms')) return { title: 'Find a Gym', badge: 'Directory' };
     if (pathname.startsWith('/app/progress')) return { title: 'Journey Progress & Analytics', badge: 'Journey' };
     if (pathname.startsWith('/app/nutrition')) return { title: 'Nutrition & Macros', badge: 'Fuel' };
     if (pathname.startsWith('/app/review')) return { title: 'Weekly Review', badge: 'Protocol' };
@@ -51,7 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
     if (pathname.startsWith('/app/expectations')) return { title: 'Milestones & Expectations', badge: 'Transformation' };
     if (pathname.startsWith('/app/settings')) return { title: 'Profile', badge: 'Account' };
     if (pathname.startsWith('/app/trainer')) return { title: 'Trainer Hub', badge: 'Coach Portal' };
-    if (pathname.startsWith('/app/gym')) return { title: 'Gym Admin', badge: 'Facility' };
     return { title: 'FitLog Pro', badge: 'App' };
   };
 
@@ -62,8 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
     router.push('/login');
   };
 
-  const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : (user?.username || 'Vivek'));
-  const userInitial = userName[0]?.toUpperCase() || 'V';
+  const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : (user?.username || 'Athlete'));
+  const userInitial = userName[0]?.toUpperCase() || 'A';
 
   // Selected date management for Today navigation
   const dateParam = searchParams?.get('date');
@@ -87,15 +89,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
   const handlePrevDay = () => {
     const prev = new Date(selectedDateObj);
     prev.setDate(prev.getDate() - 1);
-    const iso = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
-    router.push(`/app/today?date=${iso}`);
+    router.push(`/app/today?date=${localDateKey(prev)}`);
   };
 
   const handleNextDay = () => {
     const next = new Date(selectedDateObj);
     next.setDate(next.getDate() + 1);
-    const iso = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
-    router.push(`/app/today?date=${iso}`);
+    router.push(`/app/today?date=${localDateKey(next)}`);
   };
 
   const handleDateSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,6 +104,44 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
       setIsDatePickerOpen(false);
     }
   };
+
+  const renderDropdownMenu = () => (
+    <div className={styles.dropdownMenu}>
+      <div className={styles.dropdownHeader}>
+        <div className={styles.dropdownHeaderName}>{user?.full_name || userName}</div>
+        <div className={styles.dropdownHeaderEmail}>{user?.email || ''}</div>
+      </div>
+
+      {user?.role === 'SUPER_ADMIN' && (
+        <button
+          onClick={() => {
+            setDropdownOpen(false);
+            router.push('/admin');
+          }}
+          className={styles.dropdownItem}
+        >
+          <ShieldCheck size={14} color="#10B981" />
+          <span style={{ color: '#10B981', fontWeight: 600 }}>Admin Portal</span>
+        </button>
+      )}
+
+      <button
+        onClick={() => {
+          setDropdownOpen(false);
+          router.push('/app/settings');
+        }}
+        className={styles.dropdownItem}
+      >
+        <User size={14} />
+        <span>Profile</span>
+      </button>
+
+      <button onClick={handleLogout} className={`${styles.dropdownItem} ${styles.logoutItem}`}>
+        <LogOut size={14} />
+        <span>Log Out</span>
+      </button>
+    </div>
+  );
 
   return (
     <header className={`${styles.header} ${isTodayPage ? styles.headerToday : ''}`}>
@@ -209,15 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
             {/* Theme Switcher */}
             <ThemeToggle />
 
-            {/* Notification Bell with red dot */}
-            <ThemeToggle />
-
-            <button className={styles.bellBtn} title="Notifications" aria-label="Notifications">
-              <Bell size={17} />
-              <span className={styles.notificationDot} />
-            </button>
-
-            {/* User Profile Pill: (V) Vivek */}
+            {/* User Profile Pill */}
             <div className={styles.dropdownWrap}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -229,46 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
                 <span className={styles.todayUserName}>{userName}</span>
               </button>
 
-              {dropdownOpen && (
-                <div className={styles.dropdownMenu}>
-                  <div className={styles.dropdownHeader}>
-                    <div className={styles.dropdownHeaderName}>{user?.full_name || 'Vivek'}</div>
-                    <div className={styles.dropdownHeaderEmail}>{user?.email || 'svivek431@gmail.com'}</div>
-                  </div>
-
-                  {user?.role === 'SUPER_ADMIN' && (
-                    <button
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        router.push('/admin');
-                      }}
-                      className={styles.dropdownItem}
-                    >
-                      <ShieldCheck size={14} color="#10B981" />
-                      <span style={{ color: '#10B981', fontWeight: 600 }}>Admin Portal</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      router.push('/app/settings');
-                    }}
-                    className={styles.dropdownItem}
-                  >
-                    <User size={14} />
-                    <span>Profile</span>
-                  </button>
-
-                  <button
-                    onClick={handleLogout}
-                    className={`${styles.dropdownItem} ${styles.logoutItem}`}
-                  >
-                    <LogOut size={14} />
-                    <span>Log Out</span>
-                  </button>
-                </div>
-              )}
+              {dropdownOpen && renderDropdownMenu()}
             </div>
           </div>
         ) : (
@@ -280,11 +271,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
             </div>
 
             <ThemeToggle />
-
-            <button className={styles.bellBtn} title="Notifications" aria-label="Notifications">
-              <Bell size={17} />
-              <span className={styles.notificationDot} />
-            </button>
 
             <div className={styles.dropdownWrap}>
               <button
@@ -298,46 +284,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
                 <ChevronDown size={14} color="#64748B" />
               </button>
 
-              {dropdownOpen && (
-                <div className={styles.dropdownMenu}>
-                  <div className={styles.dropdownHeader}>
-                    <div className={styles.dropdownHeaderName}>{user?.full_name || 'Vivek'}</div>
-                    <div className={styles.dropdownHeaderEmail}>{user?.email || 'svivek431@gmail.com'}</div>
-                  </div>
-
-                  {user?.role === 'SUPER_ADMIN' && (
-                    <button
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        router.push('/admin');
-                      }}
-                      className={styles.dropdownItem}
-                    >
-                      <ShieldCheck size={14} color="#10B981" />
-                      <span style={{ color: '#10B981', fontWeight: 600 }}>Admin Portal</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      router.push('/app/settings');
-                    }}
-                    className={styles.dropdownItem}
-                  >
-                    <User size={14} />
-                    <span>Profile</span>
-                  </button>
-
-                  <button
-                    onClick={handleLogout}
-                    className={`${styles.dropdownItem} ${styles.logoutItem}`}
-                  >
-                    <LogOut size={14} />
-                    <span>Log Out</span>
-                  </button>
-                </div>
-              )}
+              {dropdownOpen && renderDropdownMenu()}
             </div>
           </div>
         )}

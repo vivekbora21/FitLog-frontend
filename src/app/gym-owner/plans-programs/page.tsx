@@ -49,7 +49,7 @@ export default function PlansProgramsPage() {
   }, []);
 
   useEffect(() => {
-    loadPrograms();
+    void Promise.resolve().then(() => loadPrograms());
   }, [loadPrograms]);
 
   const memberCountFor = (plan: MembershipPlanDefinition['plan']) =>

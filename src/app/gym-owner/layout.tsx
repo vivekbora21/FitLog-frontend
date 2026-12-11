@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { Gym } from '@/lib/types';
 import { GymOwnerProvider } from '@/components/gym-owner/gymOwnerContext';
 import { GymOwnerToastProvider } from '@/components/gym-owner/Toast';
 import { GymOwnerSidebar } from '@/components/gym-owner/GymOwnerSidebar';
@@ -17,6 +18,7 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hasGym, setHasGym] = useState<boolean | null>(null);
+  const [initialGym, setInitialGym] = useState<Gym | null>(null);
 
   useEffect(() => {
     if (loading) return;
@@ -35,11 +37,12 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
     let isMounted = true;
     api.getGyms()
       .then((data) => {
-        const gyms = data?.results || data || [];
+        const gyms: Gym[] = data?.results || data || [];
         if (!isMounted) return;
         if (!Array.isArray(gyms) || gyms.length === 0) {
           router.replace('/gym-owner-setup');
         } else {
+          setInitialGym(gyms[0]);
           setHasGym(true);
         }
       })
@@ -82,7 +85,7 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <GymOwnerProvider>
+    <GymOwnerProvider initialGym={initialGym}>
       <GymOwnerToastProvider>
         <div className={styles.gymOwnerWrapper}>
           <GymOwnerSidebar

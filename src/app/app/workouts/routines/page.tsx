@@ -37,7 +37,7 @@ export default function RoutinesPage() {
   };
 
   useEffect(() => {
-    loadRoutines();
+    void Promise.resolve().then(() => loadRoutines());
   }, []);
 
   const handleAddExerciseToRoutine = (ex: Exercise) => {
@@ -109,7 +109,7 @@ export default function RoutinesPage() {
       <div>
         <div className={styles.sectionHeader}>
           <Shield size={20} color="var(--color-primary)" />
-          <h2 className={styles.sectionTitle}>Apex Gym Templates</h2>
+          <h2 className={styles.sectionTitle}>Gym Templates</h2>
           <Badge variant="emerald">Coach Verified</Badge>
         </div>
 

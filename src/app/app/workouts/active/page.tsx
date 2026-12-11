@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Plus, Trash2, Check, Trophy, X, Dumbbell, Sparkles, ArrowRight, CheckCircle2, Clock, Calendar, Timer } from 'lucide-react';
 import { api } from '@/lib/api';
 import { createIdempotencyKey } from '@/lib/id';
-import { Exercise, ProgressionRecommendation, Routine, RoutineExerciseSwap } from '@/lib/types';
+import { Exercise, ProgressionRecommendation, Routine, RoutineExercise } from '@/lib/types';
 import { useRestTimer } from '@/components/RestTimer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -51,7 +51,7 @@ type RoutineExercisePayload = {
   suggested_weight_kg?: number | null;
   progression?: ProgressionRecommendation | null;
   // Per-day override of which exercise fills this slot; sets/reps/rest/RPE/load stay the original prescription.
-  swap?: RoutineExerciseSwap | null;
+  swap?: RoutineExercise['swap'];
 };
 
 // The load to prescribe: server progression first, routine default as fallback.
@@ -71,6 +71,55 @@ type RoutinePayload = {
   exercises?: RoutineExercisePayload[];
 };
 
+function toActiveExercise(re: RoutineExercisePayload): ActiveExercise {
+  const targetRepMatch = re.target_reps?.match(/\d+/);
+  const defaultReps = targetRepMatch ? parseInt(targetRepMatch[0], 10) : 8;
+  const weight = plannedLoad(re) ?? 0;
+  const effective = effectiveExercise(re);
+  const isCardio = (effective.muscle || '').toLowerCase() === 'cardio' ||
+    effective.name.toLowerCase().includes('treadmill') ||
+    effective.name.toLowerCase().includes('incline') ||
+    effective.name.toLowerCase().includes('bike') ||
+    effective.name.toLowerCase().includes('rowing');
+
+  let defaultDurationMins = 20;
+  const durMatch = (re.target_reps || '').match(/(\d+)/);
+  if (durMatch) defaultDurationMins = parseInt(durMatch[1], 10);
+
+  let defaultIncline: number | null = null;
+  const incMatch = effective.name.match(/(\d+(?:\.\d+)?)\s*%/);
+  if (incMatch) defaultIncline = parseFloat(incMatch[1]);
+  else if (effective.name.toLowerCase().includes('incline')) defaultIncline = 10;
+
+  let defaultSpeed: number | null = null;
+  const spdMatch = effective.name.match(/(\d+(?:\.\d+)?)\s*(?:km\/h|kmh)/i);
+  if (spdMatch) defaultSpeed = parseFloat(spdMatch[1]);
+  else if (effective.name.toLowerCase().includes('walk') || effective.name.toLowerCase().includes('treadmill')) defaultSpeed = 4.8;
+
+  return {
+    exerciseId: effective.id,
+    name: effective.name,
+    primaryMuscle: effective.muscle,
+    restSeconds: re.rest_seconds || 90,
+    notes: re.notes || '',
+    targetReps: re.target_reps,
+    targetRpe: re.target_rpe,
+    progression: re.progression,
+    sets: Array.from({ length: isCardio ? Math.max(1, re.target_sets || 1) : (re.target_sets || 3) }).map((_, sIdx) => ({
+      set_number: sIdx + 1,
+      set_type: 'NORMAL',
+      weight_kg: weight,
+      reps: re.progression?.target_reps[sIdx] ?? defaultReps,
+      rpe: re.target_rpe || null,
+      completed: false,
+      duration_seconds: isCardio ? defaultDurationMins * 60 : null,
+      incline_percent: defaultIncline,
+      speed_kmh: defaultSpeed,
+      intensity: isCardio ? 'Zone 2' : '',
+    })),
+  };
+}
+
 function ActiveWorkoutLoggerInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -84,7 +133,8 @@ function ActiveWorkoutLoggerInner() {
   const [routineExercises, setRoutineExercises] = useState<RoutineExercisePayload[]>([]);
   const [completedSession, setCompletedSession] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
-  const startTimeRef = useRef<number>(Date.now());
+  const [startTimestamp] = useState<number>(() => Date.now());
+  const startTimeRef = useRef<number>(startTimestamp);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   // Stable for the lifetime of this page so a retried "finish workout" submission
   // (double-click, request timeout + retry) is recognized by the backend as the same
@@ -186,58 +236,6 @@ function ActiveWorkoutLoggerInner() {
         ],
       },
     ]);
-  };
-
-  // Build an active exercise from the routine prescription, pre-filling each set with
-  // the server's progression recommendation so it matches what the Plan page shows.
-  const toActiveExercise = (re: RoutineExercisePayload): ActiveExercise => {
-    const setsCount = re.target_sets || 1;
-    const targetRepMatch = re.target_reps?.match(/\d+/);
-    const defaultReps = targetRepMatch ? parseInt(targetRepMatch[0], 10) : 8;
-    const weight = plannedLoad(re) ?? 0;
-    const effective = effectiveExercise(re);
-    const isCardio = (effective.muscle || '').toLowerCase() === 'cardio' ||
-      effective.name.toLowerCase().includes('treadmill') ||
-      effective.name.toLowerCase().includes('incline') ||
-      effective.name.toLowerCase().includes('bike') ||
-      effective.name.toLowerCase().includes('rowing');
-
-    let defaultDurationMins = 20;
-    const durMatch = (re.target_reps || '').match(/(\d+)/);
-    if (durMatch) defaultDurationMins = parseInt(durMatch[1], 10);
-
-    let defaultIncline: number | null = null;
-    const incMatch = effective.name.match(/(\d+(?:\.\d+)?)\s*%/);
-    if (incMatch) defaultIncline = parseFloat(incMatch[1]);
-    else if (effective.name.toLowerCase().includes('incline')) defaultIncline = 10;
-
-    let defaultSpeed: number | null = null;
-    const spdMatch = effective.name.match(/(\d+(?:\.\d+)?)\s*(?:km\/h|kmh)/i);
-    if (spdMatch) defaultSpeed = parseFloat(spdMatch[1]);
-    else if (effective.name.toLowerCase().includes('walk') || effective.name.toLowerCase().includes('treadmill')) defaultSpeed = 4.8;
-
-    return {
-      exerciseId: effective.id,
-      name: effective.name,
-      primaryMuscle: effective.muscle,
-      restSeconds: re.rest_seconds || 90,
-      notes: re.notes || '',
-      targetReps: re.target_reps,
-      targetRpe: re.target_rpe,
-      progression: re.progression,
-      sets: Array.from({ length: isCardio ? Math.max(1, re.target_sets || 1) : (re.target_sets || 3) }).map((_, sIdx) => ({
-        set_number: sIdx + 1,
-        set_type: 'NORMAL',
-        weight_kg: weight,
-        reps: re.progression?.target_reps[sIdx] ?? defaultReps,
-        rpe: re.target_rpe || null,
-        completed: false,
-        duration_seconds: isCardio ? defaultDurationMins * 60 : null,
-        incline_percent: defaultIncline,
-        speed_kmh: defaultSpeed,
-        intensity: isCardio ? 'Zone 2' : '',
-      })),
-    };
   };
 
   const addRoutineExercise = (re: RoutineExercisePayload) => {

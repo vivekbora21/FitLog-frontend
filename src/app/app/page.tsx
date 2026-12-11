@@ -114,7 +114,7 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   // The dashboard previously never reacted to a meal/water/target/workout mutation
@@ -128,7 +128,7 @@ export default function DashboardPage() {
   useDomainEvent('measurement-updated', () => loadData());
 
   // Derived user details
-  const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : (user?.username || 'Vivek'));
+  const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : (user?.username || 'Athlete'));
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';

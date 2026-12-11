@@ -77,7 +77,7 @@ export default function TrainerHubPage() {
   };
 
   useEffect(() => {
-    loadTrainerData();
+    void Promise.resolve().then(() => loadTrainerData());
   }, []);
 
   const handleAssignRoutine = async () => {

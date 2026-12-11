@@ -41,7 +41,7 @@ export default function PlanHistoryPage() {
   }, [selectedJourneyId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   const handleSelectJourney = async (id: string) => {

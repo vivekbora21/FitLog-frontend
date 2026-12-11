@@ -28,7 +28,7 @@ export const PLAN_GATE_EXEMPT_PREFIXES = [
   '/app/today',
   '/app/settings',
   '/app/guidelines',
-  '/app/gym',
+  '/app/gyms',
   '/app/trainer',
   '/app/workouts',
 ] as const;

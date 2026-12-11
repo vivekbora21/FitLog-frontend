@@ -5,7 +5,7 @@ import { Check, Info, Plus, X } from 'lucide-react';
 import { useGymOwner } from '../gymOwnerContext';
 import { useGymOwnerToast } from '../Toast';
 import { Button } from '@/components/ui/Button';
-import { defaultFacilityGroups } from './mockSettingsData';
+import { defaultFacilityGroups } from './settingsConstants';
 import { FacilityGroup } from '@/lib/types';
 import styles from './gymSettingsTabs.module.css';
 
@@ -21,9 +21,16 @@ export const FacilitiesTab: React.FC = () => {
 
   useEffect(() => {
     if (!gymProfile) return;
-    const saved = gymProfile.facilities;
-    setGroups(saved?.groups?.length ? saved.groups : defaultFacilityGroups());
-    setCustom(saved?.custom ?? []);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const saved = gymProfile.facilities;
+      setGroups(saved?.groups?.length ? saved.groups : defaultFacilityGroups());
+      setCustom(saved?.custom ?? []);
+    });
+    return () => {
+      active = false;
+    };
   }, [gymProfile]);
 
   const toggleItem = (category: string, itemId: string) => {

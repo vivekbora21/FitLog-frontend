@@ -56,22 +56,20 @@ export const RestTimerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   useEffect(() => {
-    let interval: any = null;
-    if (isActive && !isPaused && secondsRemaining > 0) {
-      interval = setInterval(() => {
-        setSecondsRemaining((sec) => {
-          if (sec <= 1) {
-            playBeep();
-            return 0;
-          }
-          return sec - 1;
-        });
-      }, 1000);
-    } else if (secondsRemaining === 0 && isActive) {
-      setIsActive(false);
-    }
+    if (!isActive || isPaused || secondsRemaining <= 0) return;
+    const interval = setInterval(() => {
+      setSecondsRemaining((sec) => {
+        if (sec <= 1) {
+          playBeep();
+          return 0;
+        }
+        return sec - 1;
+      });
+    }, 1000);
     return () => clearInterval(interval);
-  }, [isActive, isPaused, secondsRemaining]);
+  }, [isActive, isPaused, secondsRemaining > 0]);
+
+  const effectiveActive = isActive && secondsRemaining > 0;
 
   const formatTime = (secs: number) => {
     const mins = Math.floor(secs / 60);
@@ -85,14 +83,14 @@ export const RestTimerProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   const contextValue = React.useMemo(
-    () => ({ startTimer, stopTimer, secondsRemaining, isActive }),
-    [startTimer, stopTimer, secondsRemaining, isActive]
+    () => ({ startTimer, stopTimer, secondsRemaining, isActive: effectiveActive }),
+    [startTimer, stopTimer, secondsRemaining, effectiveActive]
   );
 
   return (
     <RestTimerContext.Provider value={contextValue}>
       {children}
-      {isActive && (
+      {effectiveActive && (
         <div className={styles.floatingToast}>
           {/* Circular Countdown Progress */}
           <div className={styles.circleWrap}>

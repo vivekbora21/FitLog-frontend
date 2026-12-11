@@ -76,7 +76,7 @@ export default function DailyLogPage() {
   }, [todayStr]);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   // Logging daily steps/sleep/energy from another open tab (or the Today

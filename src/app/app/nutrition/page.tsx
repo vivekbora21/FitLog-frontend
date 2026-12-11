@@ -82,7 +82,7 @@ export default function NutritionPage() {
   }, [rangeDays]);
 
   useEffect(() => {
-    loadNutrition();
+    void Promise.resolve().then(() => loadNutrition());
   }, [loadNutrition]);
 
   // Reactive cross-view synchronization
@@ -312,6 +312,7 @@ export default function NutritionPage() {
           targetProtein={targetProtein}
           targetCarbs={targetCarbs}
           targetFat={targetFat}
+          macroBreakdown={data?.macro_breakdown}
         />
 
         <HydrationCard

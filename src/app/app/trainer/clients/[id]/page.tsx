@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { MetricChart } from '@/components/MetricChart';
+import { parseDateKey } from '@/lib/date';
 
 import styles from './clientDetail.module.css';
 
@@ -47,7 +48,7 @@ export default function ClientDetailPage() {
   const chartData = [...weights]
     .reverse()
     .map((w) => ({
-      label: new Date(w.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }),
+      label: parseDateKey(w.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }),
       value: w.weight_kg,
     }));
 

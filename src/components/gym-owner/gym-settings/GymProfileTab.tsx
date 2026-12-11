@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, Check, Globe, Link2, Mail, MapPin, Phone, Upload } from 'lucide-react';
 import { useGymOwner } from '../gymOwnerContext';
 import { useGymOwnerToast } from '../Toast';
-import { BUSINESS_TYPES, COUNTRIES, STATES_BY_COUNTRY, isValidPhone, isValidPostalCode, isValidWebsiteUrl } from './mockSettingsData';
+import { BUSINESS_TYPES, COUNTRIES, STATES_BY_COUNTRY, isValidPhone, isValidPostalCode, isValidWebsiteUrl } from './settingsConstants';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import uiStyles from '@/components/ui/ui.module.css';
@@ -90,7 +90,8 @@ export const GymProfileTab: React.FC = () => {
   };
 
   useEffect(() => {
-    if (gymProfile) resetForm();
+    if (!gymProfile) return;
+    void Promise.resolve().then(() => resetForm());
   }, [gymProfile]);
 
   const handleChange = (field: keyof FormState, value: string) => {

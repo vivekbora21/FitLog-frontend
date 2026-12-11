@@ -45,10 +45,16 @@ export const EditDayModal: React.FC<EditDayModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setRows(initialExercises.map((ex) => ({ ...ex })));
       setError(null);
-    }
+    });
+    return () => {
+      active = false;
+    };
     // Only reseed from the day's current exercises when the modal is (re)opened,
     // so in-progress edits aren't wiped by unrelated parent re-renders.
   }, [isOpen]);

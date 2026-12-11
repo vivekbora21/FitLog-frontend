@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import uiStyles from '@/components/ui/ui.module.css';
 import styles from './gymSettingsTabs.module.css';
-import { COUNTRIES, STATES_BY_COUNTRY, isValidPostalCode } from './mockSettingsData';
+import { COUNTRIES, STATES_BY_COUNTRY, isValidPostalCode } from './settingsConstants';
 import { BranchFormDraft } from '../gymOwnerTypes';
 
 interface BranchFormModalProps {
@@ -25,10 +25,16 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setDraft(initialDraft);
       setErrors({});
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen]);
 
   const handleChange = (field: keyof BranchFormDraft, value: string) => {

@@ -32,7 +32,7 @@ export default function JourneyDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   if (loading) {

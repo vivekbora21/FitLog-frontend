@@ -4,11 +4,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  UserCircle, Building2, KeyRound, Bell, Globe, CalendarClock, LogOut, Trash2,
+  UserCircle, Building2, Bell, Globe, CalendarClock, LogOut, Trash2,
   CheckCircle2, AlertCircle, AlertTriangle, Pencil, ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { extractErrorMessage } from '@/lib/validation';
+import { ChangePasswordCard } from '@/components/account/ChangePasswordCard';
 import { useGymOwner } from '@/components/gym-owner/gymOwnerContext';
 import { useGymOwnerToast } from '@/components/gym-owner/Toast';
 import { GymOwnerPageHeader } from '@/components/gym-owner/GymOwnerPageHeader';
@@ -21,15 +23,6 @@ import uiStyles from '@/components/ui/ui.module.css';
 import styles from './profile-account.module.css';
 
 const PHONE_PATTERN = /^[0-9+\-() .]{6,20}$/;
-
-function extractErrorMessage(err: any): string {
-  const response = err?.response;
-  if (!response) return 'Something went wrong. Please try again.';
-  if (response.detail) return response.detail;
-  const firstField = Object.values(response)[0];
-  if (Array.isArray(firstField)) return String(firstField[0]);
-  return 'Something went wrong. Please try again.';
-}
 
 export default function ProfileAccountPage() {
   const { user, logout, refreshUser } = useAuth();
@@ -57,7 +50,7 @@ export default function ProfileAccountPage() {
   };
 
   useEffect(() => {
-    resetFieldsFromUser();
+    void Promise.resolve().then(() => resetFieldsFromUser());
   }, [user]);
 
   const startEditing = () => {
@@ -104,39 +97,6 @@ export default function ProfileAccountPage() {
       setProfileErrorMsg(extractErrorMessage(err));
     } finally {
       setSaving(false);
-    }
-  };
-
-  // --- Security: change password ---
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState('');
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
-
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordSuccessMsg('');
-    setPasswordErrorMsg('');
-
-    if (newPassword !== confirmNewPassword) {
-      setPasswordErrorMsg('New passwords do not match.');
-      return;
-    }
-
-    setChangingPassword(true);
-    try {
-      await api.changePassword(oldPassword, newPassword);
-      setPasswordSuccessMsg('Your password has been updated.');
-      showToast('Password updated successfully');
-      setOldPassword('');
-      setNewPassword('');
-      setConfirmNewPassword('');
-    } catch (err: any) {
-      setPasswordErrorMsg(extractErrorMessage(err));
-    } finally {
-      setChangingPassword(false);
     }
   };
 
@@ -419,81 +379,11 @@ export default function ProfileAccountPage() {
         </Card>
 
         {/* Security & Sign-in */}
-        <form onSubmit={handlePasswordSubmit}>
-          <Card className={styles.card}>
-            <div className={styles.cardHeader}>
-              <div className={styles.cardIcon}>
-                <KeyRound size={18} />
-              </div>
-              <div>
-                <h3 className={styles.cardTitle}>Security & Sign-in</h3>
-                <p className={styles.cardSubtitle}>Keep your account secure with a strong password.</p>
-              </div>
-            </div>
-
-            {passwordSuccessMsg && (
-              <div className={`${styles.banner} ${styles.bannerSuccess}`}>
-                <CheckCircle2 size={16} />
-                <span>{passwordSuccessMsg}</span>
-              </div>
-            )}
-            {passwordErrorMsg && (
-              <div className={`${styles.banner} ${styles.bannerError}`}>
-                <AlertCircle size={16} />
-                <span>{passwordErrorMsg}</span>
-              </div>
-            )}
-
-            <div className={styles.cardBody}>
-              <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                <label className={uiStyles.label} htmlFor="oldPassword">Current Password</label>
-                <input
-                  id="oldPassword"
-                  type="password"
-                  className={uiStyles.input}
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </div>
-              <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                <label className={uiStyles.label} htmlFor="newPassword">New Password</label>
-                <input
-                  id="newPassword"
-                  type="password"
-                  className={uiStyles.input}
-                  placeholder="At least 8 characters"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                />
-              </div>
-              <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                <label className={uiStyles.label} htmlFor="confirmNewPassword">Confirm New Password</label>
-                <input
-                  id="confirmNewPassword"
-                  type="password"
-                  className={uiStyles.input}
-                  placeholder="Re-enter your new password"
-                  value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                />
-              </div>
-            </div>
-
-            <div className={styles.cardFooter}>
-              <Button type="submit" variant="primary" disabled={changingPassword}>
-                {changingPassword ? 'Updating…' : 'Update Password'}
-              </Button>
-            </div>
-          </Card>
-        </form>
+        <ChangePasswordCard
+          title="Security & Sign-in"
+          subtitle="Keep your account secure with a strong password."
+          onSuccess={() => showToast('Password updated successfully')}
+        />
       </div>
 
       {/* Preferences */}

@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { Sidebar } from '@/components/Sidebar';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
+import { JourneyPacingData } from '@/lib/types';
 import { needsOnboarding, onboardingSkipKey } from '@/lib/onboarding';
 import { domainEvents } from '@/lib/events';
 import { isPlanGatedRoute } from '@/lib/planGating';
@@ -18,11 +19,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [journeyChecked, setJourneyChecked] = useState(false);
   const [hasProgram, setHasProgram] = useState<boolean | null>(null);
+  const [journey, setJourney] = useState<JourneyPacingData | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace('/login');
-    } else if (!loading && user) {
+    } else if (!loading && user && user.role === 'USER') {
       const skipped = typeof window !== 'undefined' && localStorage.getItem(onboardingSkipKey(user.id));
       if (!skipped && needsOnboarding(user.profile)) {
         router.replace('/onboarding');
@@ -36,11 +38,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       try {
         const pacing = await api.getJourneyPacingStatus();
         if (isMounted) {
+          setJourney(pacing ?? null);
           setHasProgram(Boolean(pacing?.has_program));
           setJourneyChecked(true);
         }
       } catch {
         if (isMounted) {
+          setJourney(null);
           setHasProgram(true); // Don't block on network error
           setJourneyChecked(true);
         }
@@ -91,7 +95,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       '/app/guidelines': 'Program Guidelines',
       '/app/expectations': 'Milestones',
       '/app/gyms': 'Find a Gym',
-      '/app/gym': 'Gym Admin',
       '/app/trainer': 'Trainer Hub',
       '/app/settings': 'Profile & Settings',
     };
@@ -142,6 +145,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         isCollapsed={isSidebarCollapsed}
         onClose={() => setMobileSidebarOpen(false)}
         onToggleCollapse={handleCollapse}
+        journey={journey}
       />
 
       <div className={`app-main-content-wrap ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>

@@ -45,7 +45,7 @@ export const AssignProgramModal: React.FC<AssignProgramModalProps> = ({ isOpen, 
         return api.getMembers(gymId);
       })
       .then((data) => {
-        if (!cancelled) setRoster(data?.results || data || []);
+        if (!cancelled) setRoster(data?.results || []);
       })
       .catch(() => {
         if (!cancelled) setRoster([]);

@@ -34,16 +34,23 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({ isOpen, onClose, o
   ];
 
   useEffect(() => {
-    if (isOpen) {
-      setLoading(true);
-      api
-        .getExercises()
-        .then((data) => {
-          setExercises(data.results || data);
-        })
-        .catch((err) => console.error(err))
-        .finally(() => setLoading(false));
-    }
+    if (!isOpen) return;
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) setLoading(true);
+        return api.getExercises();
+      })
+      .then((data) => {
+        if (!cancelled) setExercises(data.results || []);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   const filtered = exercises.filter((ex) => {

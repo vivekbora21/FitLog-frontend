@@ -52,12 +52,24 @@ export const CreateWorkoutPlanModal: React.FC<CreateWorkoutPlanModalProps> = ({ 
 
   useEffect(() => {
     if (!isOpen || !gymId) return;
-    setLoadingRoster(true);
-    api
-      .getMembers(gymId)
-      .then((data) => setRoster(data.results || data || []))
-      .catch(() => setRoster([]))
-      .finally(() => setLoadingRoster(false));
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) setLoadingRoster(true);
+        return api.getMembers(gymId);
+      })
+      .then((data) => {
+        if (!cancelled) setRoster(data.results || []);
+      })
+      .catch(() => {
+        if (!cancelled) setRoster([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRoster(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, gymId]);
 
   const memberOptions = useMemo(

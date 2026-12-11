@@ -44,6 +44,10 @@ export interface GymOwnerMember {
   joinMethod?: string;
   suspendedAt?: string | null;
   removalReason?: string;
+  shareWorkouts?: boolean;
+  shareProgress?: boolean;
+  shareNutrition?: boolean;
+  shareMeasurements?: boolean;
 }
 
 export interface GymOwnerTrainer {

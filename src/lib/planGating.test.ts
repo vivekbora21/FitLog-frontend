@@ -8,7 +8,7 @@ describe('planGating', () => {
     expect(isPlanGateExempt('/app/settings')).toBe(true);
     expect(isPlanGateExempt('/app/settings/notifications')).toBe(true);
     expect(isPlanGateExempt('/app/guidelines')).toBe(true);
-    expect(isPlanGateExempt('/app/gym')).toBe(true);
+    expect(isPlanGateExempt('/app/gyms')).toBe(true);
     expect(isPlanGateExempt('/app/trainer')).toBe(true);
   });
 

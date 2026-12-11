@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { UserCog, Dumbbell, KeyRound, Download, CheckCircle2, AlertCircle, Circle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { UserCog, Dumbbell, Download, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { localDateKey } from '@/lib/date';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { TargetsEditor } from '@/components/TargetsEditor';
-import { getPasswordStrength, validateSignupPassword, validateConfirmPassword } from '@/lib/validation';
+import { ChangePasswordCard } from '@/components/account/ChangePasswordCard';
+import { extractErrorMessage } from '@/lib/validation';
 import uiStyles from '@/components/ui/ui.module.css';
-import authStyles from '@/app/auth.module.css';
 import styles from './settings.module.css';
 
 const FITNESS_GOALS = [
@@ -40,15 +40,6 @@ const UNIT_PREFERENCES = [
   { value: 'IMPERIAL', label: 'Imperial (lbs / inches)' },
 ];
 
-function extractErrorMessage(err: any): string {
-  const response = err?.response;
-  if (!response) return 'Something went wrong. Please try again.';
-  if (response.detail) return response.detail;
-  const firstField = Object.values(response)[0];
-  if (Array.isArray(firstField)) return String(firstField[0]);
-  return 'Something went wrong. Please try again.';
-}
-
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
 
@@ -68,31 +59,29 @@ export default function SettingsPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState('');
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
-
   const [exporting, setExporting] = useState(false);
   const [exportErrorMsg, setExportErrorMsg] = useState('');
 
-  const newPasswordStrength = useMemo(() => getPasswordStrength(newPassword), [newPassword]);
-
   useEffect(() => {
     if (!user) return;
-    setFirstName(user.first_name || '');
-    setLastName(user.last_name || '');
-    setAvatarUrl(user.avatar_url || '');
-    setBio(user.profile?.bio || '');
-    setDateOfBirth(user.profile?.date_of_birth || '');
-    setHeightCm(user.profile?.height_cm != null ? String(user.profile.height_cm) : '');
-    setWeightKg(user.profile?.weight_kg != null ? String(user.profile.weight_kg) : '');
-    setSex(user.profile?.sex || '');
-    setActivityLevel(user.profile?.activity_level || 'MODERATE');
-    setFitnessGoal(user.profile?.fitness_goal || 'HYPERTROPHY');
-    setUnitPreference(user.profile?.unit_preference || 'METRIC');
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setFirstName(user.first_name || '');
+      setLastName(user.last_name || '');
+      setAvatarUrl(user.avatar_url || '');
+      setBio(user.profile?.bio || '');
+      setDateOfBirth(user.profile?.date_of_birth || '');
+      setHeightCm(user.profile?.height_cm != null ? String(user.profile.height_cm) : '');
+      setWeightKg(user.profile?.weight_kg != null ? String(user.profile.weight_kg) : '');
+      setSex(user.profile?.sex || '');
+      setActivityLevel(user.profile?.activity_level || 'MODERATE');
+      setFitnessGoal(user.profile?.fitness_goal || 'HYPERTROPHY');
+      setUnitPreference(user.profile?.unit_preference || 'METRIC');
+    });
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   const userInitials = (user?.full_name || user?.email || 'U')
@@ -129,37 +118,6 @@ export default function SettingsPage() {
       setErrorMsg(extractErrorMessage(err));
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordSuccessMsg('');
-    setPasswordErrorMsg('');
-
-    const strengthErr = validateSignupPassword(newPassword);
-    if (strengthErr) {
-      setPasswordErrorMsg(strengthErr);
-      return;
-    }
-
-    const matchErr = validateConfirmPassword(newPassword, confirmNewPassword);
-    if (matchErr) {
-      setPasswordErrorMsg(matchErr);
-      return;
-    }
-
-    setChangingPassword(true);
-    try {
-      await api.changePassword(oldPassword, newPassword);
-      setPasswordSuccessMsg('Your password has been updated.');
-      setOldPassword('');
-      setNewPassword('');
-      setConfirmNewPassword('');
-    } catch (err: any) {
-      setPasswordErrorMsg(extractErrorMessage(err));
-    } finally {
-      setChangingPassword(false);
     }
   };
 
@@ -460,120 +418,7 @@ export default function SettingsPage() {
 
         <div className={styles.twoColGrid}>
           {/* Card 3: Change Password */}
-          <form onSubmit={handlePasswordSubmit}>
-            <Card className={styles.card}>
-              <div className={styles.cardHeader}>
-                <div className={styles.cardIcon}>
-                  <KeyRound size={18} />
-                </div>
-                <div>
-                  <h3 className={styles.cardTitle}>Change Password</h3>
-                  <p className={styles.cardSubtitle}>Ensure your account is protected with a secure password.</p>
-                </div>
-              </div>
-
-              {passwordSuccessMsg && (
-                <div className={`${styles.banner} ${styles.bannerSuccess}`}>
-                  <CheckCircle2 size={16} />
-                  <span>{passwordSuccessMsg}</span>
-                </div>
-              )}
-              {passwordErrorMsg && (
-                <div className={`${styles.banner} ${styles.bannerError}`}>
-                  <AlertCircle size={16} />
-                  <span>{passwordErrorMsg}</span>
-                </div>
-              )}
-
-              <div className={styles.cardBody}>
-                <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                  <label className={uiStyles.label} htmlFor="oldPassword">Current Password</label>
-                  <input
-                    id="oldPassword"
-                    type="password"
-                    className={uiStyles.input}
-                    value={oldPassword}
-                    onChange={(e) => setOldPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                  />
-                </div>
-
-                <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                  <label className={uiStyles.label} htmlFor="newPassword">New Password</label>
-                  <input
-                    id="newPassword"
-                    type="password"
-                    className={uiStyles.input}
-                    placeholder="At least 8 characters"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                  />
-                  {newPassword.length > 0 && (
-                    <div className={authStyles.strengthSection}>
-                      <div className={authStyles.strengthHeader}>
-                        <span className={authStyles.strengthLabel}>Password Strength</span>
-                        <span className={authStyles.strengthValue} style={{ color: newPasswordStrength.color }}>
-                          {newPasswordStrength.label}
-                        </span>
-                      </div>
-                      <div className={authStyles.strengthBarBackground}>
-                        <div
-                          className={authStyles.strengthBarFill}
-                          style={{
-                            width: `${(newPasswordStrength.score / 4) * 100}%`,
-                            backgroundColor: newPasswordStrength.color,
-                          }}
-                        />
-                      </div>
-                      <ul className={authStyles.reqList}>
-                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.minLength ? authStyles.reqItemValid : ''}`}>
-                          {newPasswordStrength.checks.minLength ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                          <span>At least 8 characters</span>
-                        </li>
-                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.hasLetter ? authStyles.reqItemValid : ''}`}>
-                          {newPasswordStrength.checks.hasLetter ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                          <span>Contains letters</span>
-                        </li>
-                        <li className={`${authStyles.reqItem} ${newPasswordStrength.checks.hasNumber || newPasswordStrength.checks.hasSpecial ? authStyles.reqItemValid : ''}`}>
-                          {newPasswordStrength.checks.hasNumber || newPasswordStrength.checks.hasSpecial ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                          <span>Numbers or symbols</span>
-                        </li>
-                        <li className={`${authStyles.reqItem} ${newPassword && confirmNewPassword && newPassword === confirmNewPassword ? authStyles.reqItemValid : ''}`}>
-                          {newPassword && confirmNewPassword && newPassword === confirmNewPassword ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                          <span>Passwords match</span>
-                        </li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                <div className={`${uiStyles.inputGroup} ${styles.inputGroupReset}`}>
-                  <label className={uiStyles.label} htmlFor="confirmNewPassword">Confirm New Password</label>
-                  <input
-                    id="confirmNewPassword"
-                    type="password"
-                    className={uiStyles.input}
-                    placeholder="Re-enter your new password"
-                    value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                  />
-                </div>
-              </div>
-
-              <div className={styles.cardFooter}>
-                <Button type="submit" variant="primary" disabled={changingPassword}>
-                  {changingPassword ? 'Updating...' : 'Update Password'}
-                </Button>
-              </div>
-            </Card>
-          </form>
+          <ChangePasswordCard showStrengthMeter />
 
           {/* Card 4: Export Data */}
           <div>

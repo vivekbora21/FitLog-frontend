@@ -92,11 +92,6 @@ export default function ExerciseLibraryPage() {
     return a.name.localeCompare(b.name);
   });
 
-  // Reset to page 1 when search or filter changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, selectedMuscle]);
-
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
@@ -137,7 +132,10 @@ export default function ExerciseLibraryPage() {
             type="text"
             placeholder="Search exercises by name, muscle, or equipment..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             className={styles.searchInput}
           />
         </div>
@@ -149,7 +147,10 @@ export default function ExerciseLibraryPage() {
             return (
               <button
                 key={m.slug}
-                onClick={() => setSelectedMuscle(m.slug)}
+                onClick={() => {
+                  setSelectedMuscle(m.slug);
+                  setCurrentPage(1);
+                }}
                 className={`${styles.filterPill} ${active ? styles.filterPillActive : ''}`}
               >
                 {m.label}

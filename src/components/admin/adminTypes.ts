@@ -104,3 +104,106 @@ export interface PlatformSettingsData {
   enforceMFA: boolean;
   sessionTimeoutMinutes: number;
 }
+
+export interface AdminUserDetail {
+  id: string;
+  name: string;
+  firstName?: string;
+  lastName?: string;
+  email: string;
+  phone?: string;
+  status: 'Active' | 'Inactive' | 'Suspended';
+  platformRole: string;
+  dbRole?: string;
+  createdAt: string;
+  createdAtTime?: string;
+  lastActive: string;
+  avatarUrl?: string;
+  isAuthorizedPlatformAdmin: boolean;
+  profileMetrics?: {
+    hasProfile: boolean;
+    dateOfBirth: string | null;
+    heightCm: number | null;
+    weightKg: number | null;
+    sex: string | null;
+    activityLevel: string | null;
+    fitnessGoal: string | null;
+    dietPreference: string | null;
+    unitPreference: string;
+    timezone: string;
+    bio: string;
+    workoutCount: number;
+    routineCount: number;
+    prCount: number;
+    activeProgramName: string | null;
+  };
+  subscription: {
+    isPremium: boolean;
+    plan: string;
+    tier: string;
+    status: 'Active' | 'Inactive' | 'Cancelled';
+    nextRenewal: string;
+    billingCycle: string;
+    paymentMethod: string | null;
+    invoices: Array<{
+      id: string;
+      date: string;
+      amount: string;
+      plan: string;
+      status: string;
+      paymentMethod?: string;
+    }>;
+  };
+  memberships: Array<{
+    id: string;
+    gymId: string;
+    gymName: string;
+    gymCity: string;
+    gymAddress?: string;
+    gymPhone?: string;
+    gymEmail?: string;
+    role: string;
+    roleCode: string;
+    status: 'Active' | 'Inactive' | 'Suspended';
+    statusCode: string;
+    joinedDate: string;
+    privacy?: {
+      shareWorkouts: boolean;
+      shareProgress: boolean;
+      shareNutrition: boolean;
+      shareMeasurements: boolean;
+    };
+  }>;
+  recentActivity: Array<{
+    id: string;
+    title: string;
+    timestamp: string;
+    category: string;
+    type: string;
+  }>;
+  security: {
+    twoFactorEnabled: boolean;
+    passwordUpdated: string;
+    activeSessions: number;
+    signInLogs: Array<{
+      id: string;
+      timestamp: string;
+      event: string;
+      device: string;
+      ipAddress: string;
+      location: string;
+      status: string;
+      isValid?: boolean;
+    }>;
+    restrictedNotice: string | null;
+  };
+  auditHistory: Array<{
+    id: string;
+    timestamp: string;
+    adminName: string;
+    adminEmail: string;
+    action: string;
+    details: string;
+    ipAddress: string;
+  }>;
+}

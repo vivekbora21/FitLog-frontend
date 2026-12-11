@@ -1606,6 +1606,14 @@ export interface WorkoutPlanProgram {
   target_weekly_rate_kg?: number | null;
   target_cardio_minutes_early?: number;
   target_cardio_minutes_later?: number;
+  /** Which weekdays (1=Mon..7=Sun) are currently configured as training days
+   * going forward; everything else is a rest day. */
+  weekdays?: number[];
+}
+
+export interface UpdatePlanWeekdaysResponse {
+  updated_days: number;
+  weekdays: number[];
 }
 
 export interface WorkoutPlanResponse {

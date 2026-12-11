@@ -40,20 +40,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
 
   useEffect(() => {
-    let initial: ThemePreference = 'system';
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark' || saved === 'system') {
-        initial = saved;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      let initial: ThemePreference = 'system';
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark' || saved === 'system') {
+          initial = saved;
+        }
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore storage errors
-    }
-    setPreferenceState(initial);
-    setResolvedTheme(applyThemeToDocument(initial));
+      setPreferenceState(initial);
+      setResolvedTheme(applyThemeToDocument(initial));
+    });
 
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-    if (!mq) return;
+    if (!mq) {
+      return () => {
+        active = false;
+      };
+    }
     const onChange = () => {
       setPreferenceState((cur) => {
         if (cur === 'system') {
@@ -63,7 +71,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     };
     mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
+    return () => {
+      active = false;
+      mq.removeEventListener?.('change', onChange);
+    };
   }, []);
 
   const setPreference = useCallback((pref: ThemePreference) => {

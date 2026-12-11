@@ -1,17 +1,11 @@
-export function localDateKey(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+import { parseLocalDateKey, toLocalDateKey } from '@/shared';
+
+export const localDateKey = toLocalDateKey;
 
 /** Parses a `YYYY-MM-DD` date-only string as local midnight, not UTC midnight
  * (which `new Date(key)` would do, shifting the date by a day in local time
  * for anyone west of UTC). */
-export function parseDateKey(key: string): Date {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
-}
+export const parseDateKey = parseLocalDateKey;
 
 /**
  * Computes age in whole years from a `YYYY-MM-DD` date-of-birth string,

@@ -267,6 +267,10 @@ function toGymOwnerMember(m: GymMembership): GymOwnerMember {
     joinMethod: m.join_method,
     suspendedAt: m.suspended_at,
     removalReason: m.removal_reason,
+    shareWorkouts: m.share_workouts_with_trainers,
+    shareProgress: m.share_progress_with_trainers,
+    shareNutrition: m.share_nutrition_with_trainers,
+    shareMeasurements: m.share_body_measurements,
   };
 }
 
@@ -330,7 +334,10 @@ interface GymOwnerContextType {
 
 const GymOwnerContext = createContext<GymOwnerContextType | undefined>(undefined);
 
-export const GymOwnerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?: Gym | null }> = ({
+  children,
+  initialGym = null,
+}) => {
   const [rawMemberships, setRawMemberships] = useState<GymMembership[]>([]);
   const [rawTrainerClients, setRawTrainerClients] = useState<TrainerClientAssignment[]>([]);
   const [invitations, setInvitations] = useState<GymInvitation[]>([]);
@@ -339,8 +346,8 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [membershipPlanDefinitions, setMembershipPlanDefinitions] = useState<MembershipPlanDefinition[]>(
     INITIAL_MEMBERSHIP_PLAN_DEFINITIONS,
   );
-  const [gymProfile, setGymProfile] = useState<Gym | null>(null);
-  const [gymProfileLoading, setGymProfileLoading] = useState(true);
+  const [gymProfile, setGymProfile] = useState<Gym | null>(initialGym);
+  const [gymProfileLoading, setGymProfileLoading] = useState(!initialGym);
 
   const refreshGymProfile = async () => {
     const data = await api.getGyms();
@@ -369,7 +376,16 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     let isMounted = true;
-    refreshGymProfile()
+    Promise.resolve()
+      .then(() => {
+        if (!isMounted) return;
+        if (initialGym) {
+          setGymProfile(initialGym);
+          setGymProfileLoading(false);
+          return;
+        }
+        return refreshGymProfile();
+      })
       .catch(() => {})
       .finally(() => {
         if (isMounted) setGymProfileLoading(false);
@@ -377,13 +393,11 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialGym]);
 
   useEffect(() => {
-    // refreshMembers' own try/finally already resets membersLoading on
-    // failure, so this effect body itself calls no setState directly.
     if (gymProfile) {
-      refreshMembers();
+      void Promise.resolve().then(() => refreshMembers());
     }
   }, [gymProfile, refreshMembers]);
 

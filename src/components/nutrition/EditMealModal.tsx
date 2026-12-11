@@ -26,14 +26,20 @@ export const EditMealModal: React.FC<EditMealModalProps> = ({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (meal) {
+    if (!meal) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setName(meal.name);
       setQuantity(meal.quantity ?? meal.servings ?? 1);
       setCalories(meal.calories);
       setProtein(meal.protein_g);
       setCarbs(meal.carbs_g);
       setFat(meal.fat_g);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [meal]);
 
   if (!meal) return null;

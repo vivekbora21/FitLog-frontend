@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Dumbbell, Calendar, ChevronDown } from 'lucide-react';
+import { Dumbbell, ChevronDown } from 'lucide-react';
 import { JourneySummary } from '@/lib/types';
 import styles from './planHistory.module.css';
 
@@ -18,22 +18,19 @@ interface WeeklyFrequencyItem {
 }
 
 export const TrainingFrequencyCard: React.FC<TrainingFrequencyCardProps> = ({ summary }) => {
-  const consistencyPct = summary.consistency_pct ?? 97;
-  const totalVolume = summary.total_volume_kg ?? 7130;
-  const totalSets = summary.total_sets ?? 220;
-  const avgDuration = Math.round((summary.total_training_minutes || 472) / Math.max(1, summary.total_workouts || 8));
+  const consistencyPct = summary.consistency_pct ?? 0;
+  const totalVolume = summary.total_volume_kg ?? 0;
+  const totalSets = summary.total_sets ?? 0;
+  const avgDuration = summary.total_workouts
+    ? Math.round((summary.total_training_minutes || 0) / summary.total_workouts)
+    : 0;
 
-  // Weekly frequency data from backend or fallback to reference Wk 40 - Wk 43
-  const weeklyData: WeeklyFrequencyItem[] = summary.weekly_frequency && summary.weekly_frequency.length > 0
-    ? (summary.weekly_frequency as WeeklyFrequencyItem[])
-    : [
-        { label: 'Wk 40', workout_count: 5, volume_kg: 8450, sets_count: 58, duration_minutes: 290 },
-        { label: 'Wk 41', workout_count: 4, volume_kg: 7130, sets_count: 52, duration_minutes: 240 },
-        { label: 'Wk 42', workout_count: 5, volume_kg: 9200, sets_count: 62, duration_minutes: 310 },
-        { label: 'Wk 43', workout_count: 4, volume_kg: 6500, sets_count: 48, duration_minutes: 236 },
-      ];
+  const weeklyData: WeeklyFrequencyItem[] =
+    summary.weekly_frequency && summary.weekly_frequency.length > 0
+      ? (summary.weekly_frequency as WeeklyFrequencyItem[])
+      : [];
 
-  const maxVolume = Math.max(...weeklyData.map((w: WeeklyFrequencyItem) => w.volume_kg || 1), 10000);
+  const maxVolume = Math.max(...weeklyData.map((w: WeeklyFrequencyItem) => w.volume_kg || 0), 1);
 
   return (
     <div className={styles.panelCard}>
@@ -89,26 +86,32 @@ export const TrainingFrequencyCard: React.FC<TrainingFrequencyCardProps> = ({ su
 
       {/* Weekly Bar Chart */}
       <div className={styles.barsContainer}>
-        {weeklyData.map((week: WeeklyFrequencyItem, idx: number) => {
-          const heightPct = Math.max(15, Math.min(100, Math.round((week.volume_kg / maxVolume) * 100)));
-          return (
-            <div key={idx} className={styles.barCol}>
-              <span className={styles.barValueTag}>
-                {week.volume_kg ? `${Math.round(week.volume_kg / 1000)}k` : '0k'}
-              </span>
-              <div className={styles.barTrack}>
-                <div
-                  className={styles.barFill}
-                  style={{ height: `${heightPct}%` }}
-                  title={`${week.label}: ${week.workout_count} workouts, ${week.volume_kg.toLocaleString()} kg, ${week.sets_count} sets`}
-                />
+        {weeklyData.length === 0 ? (
+          <div className={styles.tableEmptyState} style={{ width: '100%' }}>
+            No weekly training volume recorded yet.
+          </div>
+        ) : (
+          weeklyData.map((week: WeeklyFrequencyItem, idx: number) => {
+            const heightPct = Math.max(15, Math.min(100, Math.round((week.volume_kg / maxVolume) * 100)));
+            return (
+              <div key={idx} className={styles.barCol}>
+                <span className={styles.barValueTag}>
+                  {week.volume_kg ? `${Math.round(week.volume_kg / 1000)}k` : '0k'}
+                </span>
+                <div className={styles.barTrack}>
+                  <div
+                    className={styles.barFill}
+                    style={{ height: `${heightPct}%` }}
+                    title={`${week.label}: ${week.workout_count} workouts, ${week.volume_kg.toLocaleString()} kg, ${week.sets_count} sets`}
+                  />
+                </div>
+                <span className={styles.barLabelTag}>
+                  {week.label}
+                </span>
               </div>
-              <span className={styles.barLabelTag}>
-                {week.label}
-              </span>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

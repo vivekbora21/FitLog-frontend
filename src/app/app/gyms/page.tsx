@@ -47,8 +47,10 @@ export default function FindGymPage() {
   };
 
   useEffect(() => {
-    loadDirectory();
-    loadJoinRequests();
+    void Promise.resolve().then(() => {
+      loadDirectory();
+      loadJoinRequests();
+    });
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {

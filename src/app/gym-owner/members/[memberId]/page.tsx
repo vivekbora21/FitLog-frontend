@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
   ArrowLeft, Mail, Phone, CalendarDays, Clock, UserCog,
-  Flame, TrendingDown, Target, Dumbbell, ChevronDown, Ban, CheckCircle2, UserX,
-  BarChart3, Building2, Scale, Percent, ShieldCheck, Settings, MapPin,
+  Dumbbell, ChevronDown, Ban, CheckCircle2, UserX,
+  Building2, ShieldCheck, Settings, MapPin,
 } from 'lucide-react';
 import { useGymOwner } from '@/components/gym-owner/gymOwnerContext';
 import { GymOwnerPageHeader } from '@/components/gym-owner/GymOwnerPageHeader';
@@ -17,10 +17,6 @@ import { EditMemberModal } from '@/components/gym-owner/EditMemberModal';
 import { AssignTrainerModal } from '@/components/gym-owner/AssignTrainerModal';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { useGymOwnerToast } from '@/components/gym-owner/Toast';
-import { WorkoutCompletionChart } from '@/components/gym-owner/charts/WorkoutCompletionChart';
-import { DonutChart } from '@/components/gym-owner/charts/DonutChart';
-import { WeightTrendChart } from '@/components/gym-owner/charts/WeightTrendChart';
-import { deriveMemberProfile, deriveOnTrackPct } from '@/components/gym-owner/gymOwnerData';
 import { api } from '@/lib/api';
 import { AuditLog } from '@/lib/types';
 import pageStyles from '../../gym-owner.module.css';
@@ -79,13 +75,21 @@ export default function MemberProfilePage() {
   useEffect(() => {
     if (!gymProfile || !member) return;
     let cancelled = false;
-    setAuditLoading(true);
-    api.getAuditLogs(gymProfile.id, member.id)
-      .then((data) => { if (!cancelled) setAuditLogs(data.results || data); })
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return undefined;
+        setAuditLoading(true);
+        return api.getAuditLogs(gymProfile.id, member.id);
+      })
+      .then((data) => {
+        if (!cancelled && data) setAuditLogs(data.results || []);
+      })
       .catch(() => {})
-      .finally(() => { if (!cancelled) setAuditLoading(false); });
+      .finally(() => {
+        if (!cancelled) setAuditLoading(false);
+      });
     return () => { cancelled = true; };
-  }, [gymProfile, member?.id]);
+  }, [gymProfile, member]);
 
   if (!member) {
     return (
@@ -108,8 +112,6 @@ export default function MemberProfilePage() {
     );
   }
 
-  const profile = deriveMemberProfile(member.id, member.name);
-  const nutritionOnTrackPct = deriveOnTrackPct(profile.nutritionAdherence);
   const trainerName = member.trainer?.name ?? 'Unassigned';
 
   return (
@@ -189,27 +191,27 @@ export default function MemberProfilePage() {
           </div>
         </div>
         <div className={styles.summaryBlock}>
-          <div className={`${styles.summaryIcon} ${styles.summaryIconGreen}`}><Flame size={16} /></div>
+          <div className={`${styles.summaryIcon} ${styles.summaryIconGreen}`}><UserCog size={16} /></div>
           <div>
-            <div className={styles.summaryLabel}>Workouts Completed</div>
-            <div className={styles.summaryValue}>{profile.progress.workoutsCompleted}</div>
-            <div className={styles.summarySub}>Last 30 days</div>
+            <div className={styles.summaryLabel}>Assigned Trainer</div>
+            <div className={styles.summaryValue}>{trainerName}</div>
+            <div className={styles.summarySub}>{member.trainer ? 'Active assignment' : 'Unassigned'}</div>
           </div>
         </div>
         <div className={styles.summaryBlock}>
-          <div className={`${styles.summaryIcon} ${styles.summaryIconBlue}`}><BarChart3 size={16} /></div>
+          <div className={`${styles.summaryIcon} ${styles.summaryIconBlue}`}><ShieldCheck size={16} /></div>
           <div>
-            <div className={styles.summaryLabel}>Plan Adherence</div>
-            <div className={styles.summaryValue}>{profile.progress.planAdherencePct}%</div>
-            <div className={styles.summarySub}>On track</div>
+            <div className={styles.summaryLabel}>Status</div>
+            <div className={styles.summaryValue}>{member.status}</div>
+            <div className={styles.summarySub}>{member.status === 'Active' ? 'App access enabled' : 'Access restricted'}</div>
           </div>
         </div>
         <div className={styles.summaryBlock}>
-          <div className={`${styles.summaryIcon} ${styles.summaryIconOrange}`}><Flame size={16} /></div>
+          <div className={`${styles.summaryIcon} ${styles.summaryIconOrange}`}><Clock size={16} /></div>
           <div>
-            <div className={styles.summaryLabel}>Current Streak</div>
-            <div className={styles.summaryValue}>{profile.progress.currentStreakDays} days</div>
-            <div className={styles.summarySub}>Best: {profile.progress.bestStreakDays} days</div>
+            <div className={styles.summaryLabel}>Audit Events</div>
+            <div className={styles.summaryValue}>{auditLoading ? '…' : auditLogs.length}</div>
+            <div className={styles.summarySub}>Recorded gym events</div>
           </div>
         </div>
       </div>
@@ -272,34 +274,25 @@ export default function MemberProfilePage() {
 
             <div className={pageStyles.card}>
               <div className={pageStyles.cardHeader}>
-                <h3 className={pageStyles.cardTitle}>Progress & Health Metrics</h3>
-                <select className={styles.cardHeaderSelect} defaultValue="3m">
-                  <option value="3m">Last 3 months</option>
-                </select>
+                <h3 className={pageStyles.cardTitle}>Privacy &amp; Sharing</h3>
               </div>
-              <div className={styles.miniStatRow}>
-                <div className={styles.miniStat}>
-                  <span className={styles.miniStatLabel}><TrendingDown size={12} /> Weight Change</span>
-                  <span className={`${styles.miniStatValue} ${profile.progress.weightChangeKg < 0 ? styles.miniStatValueNegative : styles.miniStatValuePositive}`}>
-                    {profile.progress.weightChangeKg > 0 ? '+' : ''}{profile.progress.weightChangeKg} kg
-                  </span>
-                  <span className={styles.miniStatSub}>Since {profile.weightTrend[0]?.label}, 2026</span>
+              <div className={styles.infoList}>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoRowLabel}>Workouts</span>
+                  <span className={styles.infoRowValue}>{member.shareWorkouts ? 'Shared with trainers' : 'Private'}</span>
                 </div>
-                <div className={styles.miniStat}>
-                  <span className={styles.miniStatLabel}><Scale size={12} /> Latest Weight</span>
-                  <span className={styles.miniStatValue}>{profile.progress.latestWeightKg} kg</span>
-                  <span className={styles.miniStatSub}>{profile.progress.latestWeightDate}</span>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoRowLabel}>Progress &amp; Weight</span>
+                  <span className={styles.infoRowValue}>{member.shareProgress ? 'Shared with trainers' : 'Private'}</span>
                 </div>
-                <div className={styles.miniStat}>
-                  <span className={styles.miniStatLabel}><Percent size={12} /> Body Fat</span>
-                  <span className={styles.miniStatValue}>
-                    {profile.progress.bodyFatPct !== null ? `${profile.progress.bodyFatPct}%` : 'Not recorded'}
-                  </span>
-                  <span className={styles.miniStatSub}>{profile.progress.bodyFatPct !== null ? 'Last measured' : 'No data yet'}</span>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoRowLabel}>Nutrition</span>
+                  <span className={styles.infoRowValue}>{member.shareNutrition ? 'Shared with trainers' : 'Private'}</span>
                 </div>
-              </div>
-              <div className={pageStyles.cardPad}>
-                <WeightTrendChart data={profile.weightTrend} />
+                <div className={styles.infoRow}>
+                  <span className={styles.infoRowLabel}>Body Measurements</span>
+                  <span className={styles.infoRowValue}>{member.shareMeasurements ? 'Shared with trainers' : 'Private'}</span>
+                </div>
               </div>
             </div>
 
@@ -341,40 +334,9 @@ export default function MemberProfilePage() {
             </div>
           </div>
 
-          <div className={styles.overviewGrid}>
-            <div className={pageStyles.card}>
-              <div className={pageStyles.cardHeader}>
-                <h3 className={pageStyles.cardTitle}>Workout Activity</h3>
-                <select className={styles.cardHeaderSelect} defaultValue="30">
-                  <option value="30">Last 30 days</option>
-                </select>
-              </div>
-              <div className={pageStyles.cardPad}>
-                <WorkoutCompletionChart data={profile.workoutCompletion} />
-              </div>
-            </div>
-
-            <div className={pageStyles.card}>
-              <div className={pageStyles.cardHeader}>
-                <h3 className={pageStyles.cardTitle}>Nutrition Adherence</h3>
-                <select className={styles.cardHeaderSelect} defaultValue="30">
-                  <option value="30">Last 30 days</option>
-                </select>
-              </div>
-              <div className={pageStyles.cardPad}>
-                <DonutChart
-                  slices={profile.nutritionAdherence.map((s) => ({ label: s.label, value: s.value, color: s.color }))}
-                  centerValue={`${nutritionOnTrackPct}%`}
-                  centerLabel="On Track"
-                  size={150}
-                />
-              </div>
-            </div>
-          </div>
-
           <div className={pageStyles.card}>
             <div className={pageStyles.cardHeader}>
-              <h3 className={pageStyles.cardTitle}>Recent Activity & Audit Trail</h3>
+              <h3 className={pageStyles.cardTitle}>Recent Activity &amp; Audit Trail</h3>
               <button className={pageStyles.viewAllLink} style={{ background: 'none', border: 'none', cursor: 'pointer' }} onClick={() => setActiveTab('Activity Log')}>
                 View all
               </button>
@@ -456,12 +418,12 @@ export default function MemberProfilePage() {
       {activeTab === 'Workouts' && (
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Assigned Workouts</h3></div>
-          <div className={pageStyles.cardPad} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {['Upper Body Strength — Push Day', 'Lower Body Power', 'Full Body Conditioning'].map((w) => (
-              <div key={w} style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                <Flame size={15} color="#0F766E" /> {w}
-              </div>
-            ))}
+          <div className={pageStyles.cardPad}>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              {member.shareWorkouts
+                ? 'Assigned trainer workouts are managed from the Trainer Hub.'
+                : 'This member has not enabled workout sharing with gym staff.'}
+            </p>
           </div>
         </div>
       )}
@@ -470,43 +432,24 @@ export default function MemberProfilePage() {
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Nutrition Summary</h3></div>
           <div className={pageStyles.cardPad}>
-            <DonutChart
-              slices={profile.nutritionAdherence.map((s) => ({ label: s.label, value: s.value, color: s.color }))}
-              centerValue={`${nutritionOnTrackPct}%`}
-              centerLabel="On Track"
-            />
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              {member.shareNutrition
+                ? 'Nutrition tracking data is viewable by assigned trainers.'
+                : 'This member has not enabled nutrition sharing with gym staff.'}
+            </p>
           </div>
         </div>
       )}
 
       {activeTab === 'Progress & Measurements' && (
-        <div className={styles.overviewGrid}>
-          <div className={pageStyles.card}>
-            <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Progress Metrics</h3></div>
-            <div className={styles.metricGrid}>
-              <div className={styles.metricTile}>
-                <span className={styles.metricLabel}><TrendingDown size={12} style={{ marginRight: 4 }} />Weight Change</span>
-                <span className={styles.metricValue}>{profile.progress.weightChangeKg} kg</span>
-              </div>
-              <div className={styles.metricTile}>
-                <span className={styles.metricLabel}><Target size={12} style={{ marginRight: 4 }} />Plan Adherence</span>
-                <span className={styles.metricValue}>{profile.progress.planAdherencePct}%</span>
-              </div>
-              <div className={styles.metricTile}>
-                <span className={styles.metricLabel}><Scale size={12} style={{ marginRight: 4 }} />Latest Weight</span>
-                <span className={styles.metricValue}>{profile.progress.latestWeightKg} kg</span>
-              </div>
-              <div className={styles.metricTile}>
-                <span className={styles.metricLabel}><Percent size={12} style={{ marginRight: 4 }} />Body Fat</span>
-                <span className={styles.metricValue}>{profile.progress.bodyFatPct !== null ? `${profile.progress.bodyFatPct}%` : '—'}</span>
-              </div>
-            </div>
-          </div>
-          <div className={pageStyles.card}>
-            <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Weight Trend</h3></div>
-            <div className={pageStyles.cardPad}>
-              <WeightTrendChart data={profile.weightTrend} />
-            </div>
+        <div className={pageStyles.card}>
+          <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Progress Metrics</h3></div>
+          <div className={pageStyles.cardPad}>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              {member.shareProgress || member.shareMeasurements
+                ? 'Detailed weight and body measurements are viewable in the Trainer Hub.'
+                : 'This member has not enabled progress sharing with gym staff.'}
+            </p>
           </div>
         </div>
       )}
@@ -515,7 +458,9 @@ export default function MemberProfilePage() {
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Check-in History</h3></div>
           <div className={pageStyles.cardPad}>
-            <WorkoutCompletionChart data={profile.workoutCompletion} />
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              Gym attendance check-in tracking is not enabled for this gym yet.
+            </p>
           </div>
         </div>
       )}

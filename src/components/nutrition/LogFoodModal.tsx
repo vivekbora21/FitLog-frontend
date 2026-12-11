@@ -15,7 +15,8 @@ export interface LogFoodModalProps {
   setMealType: (type: 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK') => void;
   recentFoods: RecentFood[];
   yesterdayMeals?: MealEntry[];
-  onMealAdded: () => Promise<void>;
+  targetDate?: string;
+  onMealAdded: () => Promise<void> | void;
 }
 
 function scaleFood(food: Food | RecentFood, quantity: number) {
@@ -35,6 +36,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
   setMealType,
   recentFoods,
   yesterdayMeals = [],
+  targetDate,
   onMealAdded,
 }) => {
   const [modalMode, setModalMode] = useState<'recent' | 'manual'>('recent');
@@ -98,7 +100,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
   const handleRepeatYesterday = async () => {
     setRepeating(true);
     try {
-      await api.repeatYesterdayMeal(mealType);
+      await api.repeatYesterdayMeal(mealType, targetDate);
       await onMealAdded();
       handleClose();
     } catch (err: any) {
@@ -144,6 +146,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             food: food.id,
             quantity: qty,
             servings: qty,
+            ...(targetDate ? { date: targetDate } : {}),
             idempotency_key: idempotencyKey,
           });
         } else {
@@ -156,6 +159,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             protein_g: totalProtein,
             carbs_g: totalCarbs,
             fat_g: totalFat,
+            ...(targetDate ? { date: targetDate } : {}),
             idempotency_key: idempotencyKey,
           });
         }
@@ -174,6 +178,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             food: foodId,
             quantity: qty,
             servings: qty,
+            ...(targetDate ? { date: targetDate } : {}),
             idempotency_key: idempotencyKey,
           });
         } else {
@@ -184,6 +189,7 @@ export const LogFoodModal: React.FC<LogFoodModalProps> = ({
             quantity: qty,
             servings: qty,
             ...scaled,
+            ...(targetDate ? { date: targetDate } : {}),
             idempotency_key: idempotencyKey,
           });
         }

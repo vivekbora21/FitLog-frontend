@@ -42,7 +42,6 @@ const METRIC_TABS: MetricTabOption[] = [
 
 export const WorkoutTrendsChart: React.FC<WorkoutTrendsChartProps> = ({
   weightLog = [],
-  volumeTrend = [],
   measurementsLog = [],
   cardioLog = [],
   days = [],

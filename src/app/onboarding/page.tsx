@@ -18,6 +18,7 @@ import {
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { localDateKey, calculateAge } from '@/lib/date';
+import { DEFAULT_WEEKDAYS_BY_FREQUENCY } from '@/lib/planSchedules';
 import { onboardingSkipKey } from '@/lib/onboarding';
 import { JourneyMode } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
@@ -129,16 +130,6 @@ const BLUEPRINT_SLUG_BY_ID: Record<string, string> = {
   HABIT_21: 'habit-21',
 };
 
-// Keep the condensed onboarding schedule aligned with the mobile wizard's
-// canonical defaults so identical inputs produce identical roadmap dates.
-const DEFAULT_WEEKDAYS_BY_FREQUENCY: Record<number, number[]> = {
-  2: [1, 4],
-  3: [1, 3, 5],
-  4: [1, 2, 4, 6],
-  5: [1, 2, 4, 5, 6],
-  6: [1, 2, 3, 4, 5, 6],
-};
-
 export default function WebOnboardingPage() {
   const router = useRouter();
   const { user, loading, refreshUser } = useAuth();
@@ -173,7 +164,10 @@ export default function WebOnboardingPage() {
 
   // Pre-fill existing user info if available
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       setFirstName(user.first_name || '');
       setLastName(user.last_name || '');
       if (user.profile?.sex) setSex(user.profile.sex);
@@ -182,7 +176,10 @@ export default function WebOnboardingPage() {
       if (user.profile?.weight_kg) setWeight(String(user.profile.weight_kg));
       if (user.profile?.fitness_goal) setGoal(user.profile.fitness_goal);
       if (user.profile?.activity_level) setActivity(user.profile.activity_level);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   const recommendedPlanId = useMemo(() => {

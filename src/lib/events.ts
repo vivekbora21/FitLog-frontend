@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * FitLog Pro Web Domain Event Synchronization Bus
@@ -93,7 +93,14 @@ export function useDomainEvent<T extends DomainEventType>(
   event: T,
   callback: EventCallback<T>
 ) {
+  const callbackRef = useRef(callback);
   useEffect(() => {
-    return domainEvents.subscribe(event, callback);
-  }, [event, callback]);
+    callbackRef.current = callback;
+  }, [callback]);
+
+  useEffect(() => {
+    return domainEvents.subscribe(event, (payload) => {
+      callbackRef.current(payload);
+    });
+  }, [event]);
 }

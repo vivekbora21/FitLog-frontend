@@ -12,7 +12,7 @@ export default function ProgressRedirectPage() {
     api.getJourneyHistory()
       .then((res) => {
         if (!mounted) return;
-        const active = (res.journeys || []).find((j: any) => j.active);
+        const active = (res.journeys || []).find((j) => j.active);
         if (active?.id) {
           router.replace(`/app/workouts/plan/history/${active.id}`);
         } else if (res.journeys && res.journeys.length > 0) {

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { BarChart2 } from 'lucide-react';
+import type { MacroBreakdown } from '@/lib/types';
 import styles from './nutritionComponents.module.css';
 
 export interface MacroBreakdownCardProps {
@@ -12,6 +13,7 @@ export interface MacroBreakdownCardProps {
   targetProtein: number;
   targetCarbs: number;
   targetFat: number;
+  macroBreakdown?: MacroBreakdown | null;
 }
 
 export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
@@ -22,19 +24,23 @@ export const MacroBreakdownCard: React.FC<MacroBreakdownCardProps> = ({
   targetProtein,
   targetCarbs,
   targetFat,
+  macroBreakdown,
 }) => {
   const [breakdownUnit, setBreakdownUnit] = useState<'grams' | 'calories' | 'percent'>('grams');
 
-  // Donut chart distribution calculations
-  const proteinCals = Math.round(proteinG * 4);
-  const carbsCals = Math.round(carbsG * 4);
-  const fatCals = Math.round(fatG * 9);
+  // Prefer server-computed macro breakdown when available; fall back cleanly for unit tests / partial views.
+  const proteinCals = macroBreakdown?.protein_kcal ?? Math.round(proteinG * 4);
+  const carbsCals = macroBreakdown?.carbs_kcal ?? Math.round(carbsG * 4);
+  const fatCals = macroBreakdown?.fat_kcal ?? Math.round(fatG * 9);
   const macroCalsSum = proteinCals + carbsCals + fatCals;
   const hasMacros = macroCalsSum > 0;
 
-  const proteinDistPct = hasMacros ? Math.round((proteinCals / macroCalsSum) * 100) : 0;
-  const carbsDistPct = hasMacros ? Math.round((carbsCals / macroCalsSum) * 100) : 0;
-  const fatDistPct = hasMacros ? Math.max(0, 100 - proteinDistPct - carbsDistPct) : 0;
+  const proteinDistPct =
+    macroBreakdown?.protein_pct ?? (hasMacros ? Math.round((proteinCals / macroCalsSum) * 100) : 0);
+  const carbsDistPct =
+    macroBreakdown?.carbs_pct ?? (hasMacros ? Math.round((carbsCals / macroCalsSum) * 100) : 0);
+  const fatDistPct =
+    macroBreakdown?.fat_pct ?? (hasMacros ? Math.max(0, 100 - proteinDistPct - carbsDistPct) : 0);
 
   // Donut SVG circumference math (r = 48)
   const donutRadius = 48;

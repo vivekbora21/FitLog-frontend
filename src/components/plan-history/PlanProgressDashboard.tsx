@@ -56,17 +56,24 @@ export const PlanProgressDashboard: React.FC<PlanProgressDashboardProps> = ({ da
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object') {
-          setVisibleCards((prev) => ({ ...prev, ...parsed }));
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            setVisibleCards((prev) => ({ ...prev, ...parsed }));
+          }
         }
+      } catch {
+        // Ignore storage read failures
       }
-    } catch {
-      // Ignore storage read failures
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persistVisible = (next: Record<CardId, boolean>) => {

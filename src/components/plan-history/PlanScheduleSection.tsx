@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, Flag, Play, Circle, ChevronDown, ChevronLeft, ChevronRight, Clock, Dumbbell, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, CheckCircle2, Flag, Play, Circle, ChevronDown, ChevronLeft, ChevronRight, Clock, Dumbbell } from 'lucide-react';
 import { JourneyDay } from '@/lib/types';
 import styles from './planHistory.module.css';
 
@@ -28,19 +28,9 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredDays.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
 
-  // Switching filters always starts back at page 1 of the new result set.
-  useEffect(() => {
-    setPage(1);
-  }, [filter]);
-
-  // The underlying day list can also shrink (e.g. plan refetch) and leave
-  // `page` pointing past the end — snap back instead of rendering an empty grid.
-  useEffect(() => {
-    setPage((p) => Math.min(p, totalPages));
-  }, [totalPages]);
-
-  const pagedDays = filteredDays.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedDays = filteredDays.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const getStatusBadge = (day: JourneyDay) => {
     if (day.status === 'COMPLETED') {
@@ -100,7 +90,10 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
               key={f}
               type="button"
               className={`${styles.filterBtn} ${filter === f ? styles.filterBtnActive : ''}`}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
             >
               {f.charAt(0) + f.slice(1).toLowerCase()}
             </button>
@@ -191,7 +184,7 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
       {filteredDays.length > 0 && (
         <div className={styles.scheduleFooterRow}>
           <span className={styles.paginationInfo}>
-            Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filteredDays.length)} of {filteredDays.length} days
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredDays.length)} of {filteredDays.length} days
           </span>
 
           {totalPages > 1 && (
@@ -199,14 +192,14 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
               <button
                 type="button"
                 className={styles.pageBtn}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                disabled={safePage === 1}
                 aria-label="Previous page"
               >
                 <ChevronLeft size={14} />
               </button>
 
-              {getPageWindow(page, totalPages).map((p, idx) =>
+              {getPageWindow(safePage, totalPages).map((p, idx) =>
                 p === '…' ? (
                   <span key={`ellipsis-${idx}`} className={styles.paginationInfo}>
                     &hellip;
@@ -215,9 +208,9 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
                   <button
                     key={p}
                     type="button"
-                    className={`${styles.pageBtn} ${p === page ? styles.pageBtnActive : ''}`}
+                    className={`${styles.pageBtn} ${p === safePage ? styles.pageBtnActive : ''}`}
                     onClick={() => setPage(p)}
-                    aria-current={p === page ? 'page' : undefined}
+                    aria-current={p === safePage ? 'page' : undefined}
                   >
                     {p}
                   </button>
@@ -228,7 +221,7 @@ export const PlanScheduleSection: React.FC<PlanScheduleSectionProps> = ({ days, 
                 type="button"
                 className={styles.pageBtn}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
+                disabled={safePage === totalPages}
                 aria-label="Next page"
               >
                 <ChevronRight size={14} />

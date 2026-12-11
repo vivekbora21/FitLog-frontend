@@ -177,3 +177,8 @@ export function parseBackendError(err: any): ParsedApiErrors {
 
   return { generalMessage, fieldErrors };
 }
+
+export function extractErrorMessage(err: unknown, fallback = 'Request failed. Please try again.'): string {
+  const parsed = parseBackendError(err);
+  return parsed.generalMessage || fallback;
+}
