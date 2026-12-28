@@ -12,15 +12,19 @@ import type {
   CreatePlanResponse,
   DailyLog,
   DashboardStats,
+  EquipmentType,
   Exercise,
   Food,
   Gym,
+  GymAnalyticsResponse,
   GymBranchData,
+  GymCheckIn,
   GymDirectoryEntry,
   GymHolidayEntry,
   GymInvitation,
   GymJoinRequest,
   GymMembership,
+  GymMembershipPlan,
   GymOpeningHoursEntry,
   JourneyDetail,
   JourneyHistoryEntry,
@@ -30,6 +34,8 @@ import type {
   MealEntry,
   MeasurementCompareResponse,
   MeasurementSummaryData,
+  MuscleGroup,
+  Notification,
   NutritionDay,
   NutritionDayResponse,
   NutritionHistoryResponse,
@@ -61,7 +67,17 @@ export interface TodayWorkoutResponse {
   today: ProgramDay | null;
   upcoming_start_day?: ProgramDay | null;
 }
-import type { AdminUser, AdminUserDetail } from '@/components/admin/adminTypes';
+import type {
+  AdminAuditLog,
+  AdminExerciseItem,
+  AdminFoodItem,
+  AdminGym,
+  AdminOverviewData,
+  AdminPlanTier,
+  AdminUser,
+  AdminUserDetail,
+  PlatformSettingsData,
+} from '@/components/admin/adminTypes';
 import { localDateKey } from './date';
 import { domainEvents } from './events';
 import { HttpClient, HttpError } from './httpClient';
@@ -248,6 +264,7 @@ class ApiClient {
       country: string;
       state: string;
       postal_code: string;
+      allow_open_join: boolean;
       facilities: {
         groups: {
           category: string;
@@ -326,6 +343,105 @@ class ApiClient {
   async deleteGymHoliday(holidayId: string): Promise<Record<string, never>> {
     return this.http.request<Record<string, never>>(`/gym-holidays/${holidayId}/`, {
       method: 'DELETE',
+    });
+  }
+
+  async getGymAnalytics(gymId: string, days: 7 | 30 | 90 = 30): Promise<GymAnalyticsResponse> {
+    return this.http.request<GymAnalyticsResponse>(`/gyms/${gymId}/analytics/?days=${days}`);
+  }
+
+  async getGymPlans(gymId: string): Promise<PaginatedResponse<GymMembershipPlan>> {
+    return parsePaginatedResponse<GymMembershipPlan>(
+      await this.http.request<unknown>(`/gym-plans/?gym_id=${gymId}`),
+    );
+  }
+
+  async createGymPlan(payload: {
+    gym: string;
+    name: string;
+    description?: string;
+    price_inr: number;
+    duration_days?: number;
+    duration_label?: string;
+    features?: string[];
+    is_active?: boolean;
+  }): Promise<GymMembershipPlan> {
+    return this.http.request<GymMembershipPlan>('/gym-plans/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateGymPlan(
+    planId: string,
+    payload: Partial<{
+      name: string;
+      description: string;
+      price_inr: number;
+      duration_days: number;
+      duration_label: string;
+      features: string[];
+      is_active: boolean;
+    }>,
+  ): Promise<GymMembershipPlan> {
+    return this.http.request<GymMembershipPlan>(`/gym-plans/${planId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteGymPlan(planId: string): Promise<Record<string, never>> {
+    return this.http.request<Record<string, never>>(`/gym-plans/${planId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getGymCheckIns(
+    gymId: string,
+    params?: { date?: string; membershipId?: string },
+  ): Promise<PaginatedResponse<GymCheckIn>> {
+    const search = new URLSearchParams({ gym_id: gymId });
+    if (params?.date) search.set('date', params.date);
+    if (params?.membershipId) search.set('membership_id', params.membershipId);
+    return parsePaginatedResponse<GymCheckIn>(
+      await this.http.request<unknown>(`/gym-checkins/?${search.toString()}`),
+    );
+  }
+
+  async createGymCheckIn(payload: {
+    gym: string;
+    membership: string;
+    branch?: string | null;
+    notes?: string;
+  }): Promise<GymCheckIn> {
+    return this.http.request<GymCheckIn>('/gym-checkins/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async checkoutGymCheckIn(checkinId: string): Promise<GymCheckIn> {
+    return this.http.request<GymCheckIn>(`/gym-checkins/${checkinId}/checkout/`, {
+      method: 'POST',
+    });
+  }
+
+  async deleteGymCheckIn(checkinId: string): Promise<Record<string, never>> {
+    return this.http.request<Record<string, never>>(`/gym-checkins/${checkinId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async updateMembership(
+    membershipId: string,
+    payload: Partial<{
+      branch: string | null;
+      membership_plan: string | null;
+    }>,
+  ): Promise<GymMembership> {
+    return this.http.request<GymMembership>(`/memberships/${membershipId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     });
   }
 
@@ -602,6 +718,7 @@ class ApiClient {
   async createRoutine(routineData: {
     name: string;
     description?: string;
+    gym?: string;
     exercises: Array<{
       exercise: string;
       order: number;
@@ -614,6 +731,12 @@ class ApiClient {
     return this.http.request<Routine>('/workouts/routines/', {
       method: 'POST',
       body: JSON.stringify(routineData),
+    });
+  }
+
+  async deleteRoutine(routineId: string): Promise<Record<string, never>> {
+    return this.http.request<Record<string, never>>(`/workouts/routines/${routineId}/`, {
+      method: 'DELETE',
     });
   }
 
@@ -911,6 +1034,25 @@ class ApiClient {
     return res;
   }
 
+  // Notifications
+  async getNotifications(): Promise<PaginatedResponse<Notification>> {
+    return parsePaginatedResponse<Notification>(
+      await this.http.request<unknown>('/notifications/'),
+    );
+  }
+
+  async markNotificationRead(notificationId: string): Promise<Notification> {
+    return this.http.request<Notification>(`/notifications/${notificationId}/read/`, {
+      method: 'PATCH',
+    });
+  }
+
+  async markAllNotificationsRead(): Promise<{ status: string }> {
+    return this.http.request<{ status: string }>('/notifications/mark-all-read/', {
+      method: 'POST',
+    });
+  }
+
   // Audit Logs
   async getAuditLogs(gymId: string, resourceId?: string): Promise<PaginatedResponse<AuditLog>> {
     const query = resourceId ? `&resource_id=${resourceId}` : '';
@@ -926,6 +1068,25 @@ class ApiClient {
 
   async getJourneyPacingStatus(): Promise<JourneyPacingData> {
     return this.http.request<JourneyPacingData>('/analytics/journey-status/');
+  }
+
+  async updateCalendarDayStatus(payload: {
+    date: string;
+    status: 'COMPLETED' | 'REST' | 'SKIPPED' | 'CLEAR';
+    notes?: string;
+  }) {
+    const res = await this.http.request<{
+      success: boolean;
+      date: string;
+      status: string;
+      notes: string;
+    }>('/analytics/calendar-day-status/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    domainEvents.emit('plan-updated');
+    domainEvents.emit('daily-log-updated', { date: payload.date });
+    return res;
   }
 
   async getJourneyHistory(): Promise<{ journeys: JourneyHistoryEntry[] }> {
@@ -979,6 +1140,34 @@ class ApiClient {
   }
 
   // Super Admin Endpoints
+  async getAdminOverview(range = '30d'): Promise<AdminOverviewData> {
+    return this.http.request<AdminOverviewData>(`/admin/overview/?range=${encodeURIComponent(range)}`);
+  }
+
+  async getAdminGyms(): Promise<AdminGym[]> {
+    return this.http.request<AdminGym[]>('/admin/gyms/');
+  }
+
+  async createAdminGym(payload: Record<string, unknown>): Promise<AdminGym> {
+    return this.http.request<AdminGym>('/admin/gyms/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateAdminGym(gymId: string, payload: Record<string, unknown>): Promise<AdminGym> {
+    return this.http.request<AdminGym>(`/admin/gyms/${gymId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteAdminGym(gymId: string): Promise<void> {
+    await this.http.request(`/admin/gyms/${gymId}/`, {
+      method: 'DELETE',
+    });
+  }
+
   async getAdminUsers(): Promise<AdminUser[]> {
     return this.http.request<AdminUser[]>('/admin/users/');
   }
@@ -993,8 +1182,8 @@ class ApiClient {
     return this.http.request<AdminUserDetail>(`/admin/users/${userId}/`);
   }
 
-  async updateAdminUserStatus(userId: string | number, status: string, reason?: string) {
-    return this.http.request<{ success: boolean; id: string; status: string }>(
+  async updateAdminUserStatus(userId: string | number, status: string, reason?: string): Promise<AdminUserDetail> {
+    return this.http.request<AdminUserDetail>(
       `/admin/users/${userId}/`,
       {
         method: 'PATCH',
@@ -1008,6 +1197,126 @@ class ApiClient {
     payload: Record<string, unknown>,
   ): Promise<AdminUserDetail> {
     return this.http.request<AdminUserDetail>(`/admin/users/${userId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async assignAdminUserGym(
+    userId: string | number,
+    payload: { gymId: string; role: string },
+  ): Promise<AdminUserDetail> {
+    return this.http.request<AdminUserDetail>(`/admin/users/${userId}/memberships/`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async revokeAdminUserSessions(
+    userId: string | number,
+  ): Promise<{ revokedCount: number; message: string; user: AdminUserDetail }> {
+    return this.http.request<{ revokedCount: number; message: string; user: AdminUserDetail }>(
+      `/admin/users/${userId}/revoke-sessions/`,
+      { method: 'POST' },
+    );
+  }
+
+  async sendAdminUserPasswordReset(
+    userId: string | number,
+  ): Promise<{ message: string; user: AdminUserDetail }> {
+    return this.http.request<{ message: string; user: AdminUserDetail }>(
+      `/admin/users/${userId}/send-password-reset/`,
+      { method: 'POST' },
+    );
+  }
+
+  async getAdminPlans(): Promise<AdminPlanTier[]> {
+    return this.http.request<AdminPlanTier[]>('/admin/plans/');
+  }
+
+  async createAdminPlan(payload: Record<string, unknown>): Promise<AdminPlanTier> {
+    return this.http.request<AdminPlanTier>('/admin/plans/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateAdminPlan(planId: string, payload: Record<string, unknown>): Promise<AdminPlanTier> {
+    return this.http.request<AdminPlanTier>(`/admin/plans/${planId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getMuscleGroups(): Promise<MuscleGroup[]> {
+    return this.http.request<MuscleGroup[]>('/muscle-groups/');
+  }
+
+  async getEquipmentTypes(): Promise<EquipmentType[]> {
+    return this.http.request<EquipmentType[]>('/equipment-types/');
+  }
+
+  async getAdminExercises(): Promise<AdminExerciseItem[]> {
+    return this.http.request<AdminExerciseItem[]>('/admin/exercises/');
+  }
+
+  async createAdminExercise(payload: Record<string, unknown>): Promise<AdminExerciseItem> {
+    return this.http.request<AdminExerciseItem>('/admin/exercises/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateAdminExercise(
+    exerciseId: string,
+    payload: Record<string, unknown>,
+  ): Promise<AdminExerciseItem> {
+    return this.http.request<AdminExerciseItem>(`/admin/exercises/${exerciseId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteAdminExercise(exerciseId: string): Promise<void> {
+    await this.http.request(`/admin/exercises/${exerciseId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getAdminFoods(): Promise<AdminFoodItem[]> {
+    return this.http.request<AdminFoodItem[]>('/admin/foods/');
+  }
+
+  async createAdminFood(payload: Record<string, unknown>): Promise<AdminFoodItem> {
+    return this.http.request<AdminFoodItem>('/admin/foods/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateAdminFood(foodId: string, payload: Record<string, unknown>): Promise<AdminFoodItem> {
+    return this.http.request<AdminFoodItem>(`/admin/foods/${foodId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteAdminFood(foodId: string): Promise<void> {
+    await this.http.request(`/admin/foods/${foodId}/`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getAdminAuditLogs(): Promise<AdminAuditLog[]> {
+    return this.http.request<AdminAuditLog[]>('/admin/audit-logs/');
+  }
+
+  async getAdminSettings(): Promise<PlatformSettingsData> {
+    return this.http.request<PlatformSettingsData>('/admin/settings/');
+  }
+
+  async updateAdminSettings(payload: Partial<PlatformSettingsData>): Promise<PlatformSettingsData> {
+    return this.http.request<PlatformSettingsData>('/admin/settings/', {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });

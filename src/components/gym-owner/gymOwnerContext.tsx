@@ -1,55 +1,34 @@
 'use client';
 
-// GYM OWNER DATA SEAM
-// This context is the single place presentation components (pages, tables,
-// modals) read gym-owner data from — they should only ever call
-// useGymOwner(), never gymOwnerData.ts or lib/api.ts directly.
-//
-// `gymProfile`, `members`, `trainers`, `invitations` and `joinRequests` are
-// wired to the real Django API (gyms/memberships apps) — these are the
-// actual gym-membership-lifecycle entities (identity, role, status, branch,
-// invitations, join requests). The Dashboard overview (`kpi`, `memberGrowth`,
-// `membershipStatusBreakdown`, `recentActivity`, `pendingJoinRequests`) is
-// now also computed live from these same real records (see the compute*
-// helpers below) — no gym check-in/attendance or membership-expiry model
-// exists in the backend, so those two mock concepts were replaced with real
-// equivalents (a new-signups count, pending join requests) instead of being
-// faked. The Analytics page's revenue/plan-mix/trainer-utilization figures
-// (gymOwnerData.ts) remain mock: there is no backend billing/subscription
-// model, and fabricating revenue/plan data for real members would
-// misrepresent them — see the memory note on the skip-billing decision for
-// this module.
-
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
-import { Gym, GymMembership, GymInvitation, GymJoinRequest, TrainerClientAssignment } from '@/lib/types';
+import {
+  Gym,
+  GymAnalyticsResponse,
+  GymCheckIn,
+  GymInvitation,
+  GymJoinRequest,
+  GymMembership,
+  GymMembershipPlan,
+  TrainerClientAssignment,
+} from '@/lib/types';
 import { formatRelativeTime } from '@/lib/date';
 import {
+  ActivityItem,
+  AnalyticsKpiSnapshot,
   GymOwnerMember,
   GymOwnerTrainer,
-  MembershipPlanDefinition,
   KpiSnapshot,
   MemberGrowthPoint,
+  MembershipPlanMixSlice,
   MembershipStatusSlice,
-  ActivityItem,
+  TrainerUtilizationPoint,
+  WorkoutCompletionPoint,
 } from './gymOwnerTypes';
-import {
-  ANALYTICS_KPI,
-  REVENUE_TREND,
-  GYM_WEEKLY_ACTIVITY,
-  INITIAL_MEMBERSHIP_PLAN_DEFINITIONS,
-  // Mock-only: the Analytics page's revenue/plan-mix/trainer-utilization
-  // figures are out of scope for the gym-membership module (no backend
-  // billing/plan-mix/revenue model — see the skip-billing decision). They
-  // keep reading this fabricated sample data, entirely separate from the
-  // real `members`/`trainers` below, which come from the Django API.
-  INITIAL_MEMBERS as MOCK_MEMBERS,
-  INITIAL_TRAINERS as MOCK_TRAINERS,
-  deriveMembershipPlanMix,
-  deriveTrainerUtilization,
-} from './gymOwnerData';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const PLAN_COLORS = ['#0F766E', '#0E7490', '#7C3AED', '#D97706', '#2563EB', '#94A3B8'];
+const AVATAR_COLORS = ['#0F766E', '#0E7490', '#7C3AED', '#B45309', '#BE123C', '#4D7C0F', '#1D4ED8', '#C026D3'];
 
 function timeOf(value?: string | null): number | null {
   if (!value) return null;
@@ -73,77 +52,108 @@ function formatDelta(current: number, previous: number): string {
   return current > 0 ? '+100%' : '—';
 }
 
-function computeKpiSnapshot(rawMemberships: GymMembership[], invitations: GymInvitation[]): KpiSnapshot {
+function formatInrCompact(amount: number): string {
+  if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
+  if (amount >= 1000) return `₹${(amount / 1000).toFixed(1)}k`;
+  return `₹${amount.toLocaleString('en-IN')}`;
+}
+
+function colorForId(id: string): string {
+  const seed = id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return AVATAR_COLORS[seed % AVATAR_COLORS.length];
+}
+
+function formatDate(value?: string | null): string {
+  if (!value) return '—';
+  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function nameOf(m: GymMembership): string {
+  return m.user?.full_name || [m.user?.first_name, m.user?.last_name].filter(Boolean).join(' ') || m.user?.email || 'Unknown';
+}
+
+function computeKpiSnapshot(
+  rawMemberships: GymMembership[],
+  invitations: GymInvitation[],
+  checkInsCountToday: number,
+  days: number,
+): KpiSnapshot {
   const now = Date.now();
   const memberRows = rawMemberships.filter((m) => m.role === 'MEMBER' && m.status !== 'REMOVED');
   const trainerRows = rawMemberships.filter((m) => m.role === 'TRAINER' && m.status !== 'REMOVED');
   const activeMemberRows = memberRows.filter((m) => m.status === 'ACTIVE');
 
   const totalMembers = memberRows.length;
-  const newMembersLast30 = countCreatedSince(memberRows, 30, now);
-
-  const newTrainersLast30 = countCreatedSince(trainerRows, 30, now);
+  const newMembersInWindow = countCreatedSince(memberRows, days, now);
+  const newTrainersInWindow = countCreatedSince(trainerRows, days, now);
   const pendingInvitations = invitations.filter((i) => i.status === 'PENDING').length;
 
-  const newActiveLast30 = countCreatedSince(activeMemberRows, 30, now);
+  const newActiveInWindow = countCreatedSince(activeMemberRows, days, now);
   const pctActive = totalMembers > 0 ? Math.round((activeMemberRows.length / totalMembers) * 100) : 0;
 
   const signupRows = [...memberRows, ...trainerRows];
-  const newThisWeek = countCreatedSince(signupRows, 7, now);
-  const newPriorWeek = signupRows.filter((m) => {
+  const newInWindow = countCreatedSince(signupRows, days, now);
+  const newPriorWindow = signupRows.filter((m) => {
     const t = timeOf(m.created_at);
-    return t !== null && t >= now - 14 * DAY_MS && t < now - 7 * DAY_MS;
+    return t !== null && t >= now - 2 * days * DAY_MS && t < now - days * DAY_MS;
   }).length;
 
   return {
     totalMembers: {
       value: totalMembers,
-      change: `+${newMembersLast30}`,
-      supporting: `${newMembersLast30} in the last 30 days`,
+      change: `+${newMembersInWindow}`,
+      supporting: `${newMembersInWindow} in the last ${days} days`,
     },
     activeMemberships: {
       value: activeMemberRows.length,
-      change: `+${newActiveLast30}`,
-      supporting: `${pctActive}% of total`,
+      change: `+${newActiveInWindow}`,
+      supporting: `${pctActive}% of total (${checkInsCountToday} checked in today)`,
     },
     trainers: {
-      value: trainerRows.length,
-      change: `+${newTrainersLast30}`,
+      value: trainerRows.filter((t) => t.status === 'ACTIVE').length,
+      change: `+${newTrainersInWindow}`,
       supporting: `${pendingInvitations} pending invitation${pendingInvitations === 1 ? '' : 's'}`,
     },
     newSignups: {
-      value: newThisWeek,
-      change: formatDelta(newThisWeek, newPriorWeek),
-      supporting: 'vs. last week',
+      value: newInWindow,
+      change: formatDelta(newInWindow, newPriorWindow),
+      supporting: `vs. prior ${days}d`,
     },
   };
 }
 
-function computeMemberGrowth(rawMemberships: GymMembership[], months = 7): MemberGrowthPoint[] {
+function computeMemberGrowth(rawMemberships: GymMembership[], days: 7 | 30 | 90): MemberGrowthPoint[] {
   const memberRows = rawMemberships.filter((m) => m.role === 'MEMBER');
   const now = new Date();
+  const buckets = days === 7 ? 7 : days === 30 ? 5 : 6;
+  const stepDays = Math.max(1, Math.floor(days / buckets));
   const points: MemberGrowthPoint[] = [];
 
-  for (let i = months - 1; i >= 0; i -= 1) {
-    const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1).getTime();
-    const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1).getTime();
+  for (let i = buckets - 1; i >= 0; i -= 1) {
+    const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i * stepDays + 1).getTime();
+    const startDate = endDate - stepDays * DAY_MS;
 
     let newMembers = 0;
     let activeMembers = 0;
     memberRows.forEach((m) => {
       const createdAt = timeOf(m.created_at);
-      if (createdAt === null || createdAt >= monthEnd) return;
-      if (createdAt >= monthStart) newMembers += 1;
+      if (createdAt === null || createdAt >= endDate) return;
+      if (createdAt >= startDate) newMembers += 1;
 
       if (m.status === 'REMOVED') {
         const endedAt = timeOf(m.ended_at);
-        if (endedAt !== null && endedAt < monthEnd) return;
+        if (endedAt !== null && endedAt < endDate) return;
+      }
+      if (m.status === 'SUSPENDED') {
+        const suspendedAt = timeOf(m.suspended_at);
+        if (suspendedAt !== null && suspendedAt < endDate) return;
       }
       activeMembers += 1;
     });
 
+    const labelDate = new Date(endDate - DAY_MS);
     points.push({
-      month: new Date(monthStart).toLocaleDateString('en-US', { month: 'short' }),
+      month: labelDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       newMembers,
       activeMembers,
     });
@@ -171,10 +181,6 @@ function computeMembershipStatusBreakdown(rawMemberships: GymMembership[]): Memb
     count: counts[status],
     color: MEMBERSHIP_STATUS_COLORS[status],
   }));
-}
-
-function nameOf(m: GymMembership): string {
-  return m.user?.full_name || [m.user?.first_name, m.user?.last_name].filter(Boolean).join(' ') || m.user?.email || 'Unknown';
 }
 
 function computeRecentActivity(
@@ -240,30 +246,22 @@ function computeRecentActivity(
     }));
 }
 
-const AVATAR_COLORS = ['#0F766E', '#0E7490', '#7C3AED', '#B45309', '#BE123C', '#4D7C0F', '#1D4ED8', '#C026D3'];
-function colorForId(id: string): string {
-  const seed = id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return AVATAR_COLORS[seed % AVATAR_COLORS.length];
-}
-
-function formatDate(value?: string | null): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
 function toGymOwnerMember(m: GymMembership): GymOwnerMember {
-  const name = m.user?.full_name || [m.user?.first_name, m.user?.last_name].filter(Boolean).join(' ') || m.user?.email || 'Unknown';
   return {
     id: m.id,
-    name,
+    name: nameOf(m),
     email: m.user?.email || '',
     phone: m.user?.phone || '',
     avatarColor: colorForId(m.id),
     status: (m.status.charAt(0) + m.status.slice(1).toLowerCase()) as GymOwnerMember['status'],
-    trainer: null, // trainer assignment is resolved separately from TrainerClientAssignment
+    trainer: null,
     joinDate: formatDate(m.created_at),
     isReal: true,
+    branchId: m.branch ?? null,
     branchName: m.branch_name ?? null,
+    membershipPlanId: m.membership_plan ?? null,
+    membershipPlanName: m.membership_plan_name ?? null,
+    membershipPlanPriceInr: m.membership_plan_price_inr ?? null,
     joinMethod: m.join_method,
     suspendedAt: m.suspended_at,
     removalReason: m.removal_reason,
@@ -274,20 +272,20 @@ function toGymOwnerMember(m: GymMembership): GymOwnerMember {
   };
 }
 
-interface GymOwnerTrainerLite { id: string; name: string; notes?: string; }
-
 function toGymOwnerTrainer(m: GymMembership, clientCount: number): GymOwnerTrainer {
-  const name = m.user?.full_name || [m.user?.first_name, m.user?.last_name].filter(Boolean).join(' ') || m.user?.email || 'Unknown';
   return {
     id: m.id,
-    name,
+    userId: m.user?.id,
+    name: nameOf(m),
     email: m.user?.email || '',
     avatarColor: colorForId(m.id),
     clients: clientCount,
-    specialization: '—',
-    secondaryFocus: '',
+    specialization: m.branch_name || 'All Branches',
+    secondaryFocus: m.join_method ? m.join_method.replace('_', ' ').toLowerCase() : '',
     status: (m.status.charAt(0) + m.status.slice(1).toLowerCase()) as GymOwnerTrainer['status'],
     joinDate: formatDate(m.created_at),
+    branchId: m.branch ?? null,
+    branchName: m.branch_name ?? null,
     isReal: true,
   };
 }
@@ -295,7 +293,7 @@ function toGymOwnerTrainer(m: GymMembership, clientCount: number): GymOwnerTrain
 export type GymProfileUpdate = Partial<Pick<
   Gym,
   'name' | 'description' | 'address' | 'city' | 'phone' | 'email' | 'logo_url' |
-  'business_type' | 'website' | 'country' | 'state' | 'postal_code' | 'facilities'
+  'business_type' | 'website' | 'country' | 'state' | 'postal_code' | 'facilities' | 'allow_open_join'
 >>;
 
 interface GymOwnerContextType {
@@ -303,24 +301,38 @@ interface GymOwnerContextType {
   gymProfileLoading: boolean;
   refreshGymProfile: () => Promise<void>;
   updateGymProfile: (updates: GymProfileUpdate) => Promise<Gym>;
+  rawMemberships: GymMembership[];
+  rawTrainerClients: TrainerClientAssignment[];
   members: GymOwnerMember[];
   trainers: GymOwnerTrainer[];
   membersLoading: boolean;
   invitations: GymInvitation[];
   joinRequests: GymJoinRequest[];
+  membershipPlans: GymMembershipPlan[];
+  checkIns: GymCheckIn[];
   refreshMembers: () => Promise<void>;
+  refreshCheckIns: (dateStr?: string) => Promise<void>;
+  analyticsDays: 7 | 30 | 90;
+  setAnalyticsDays: (days: 7 | 30 | 90) => void;
+  analytics: GymAnalyticsResponse | null;
+  analyticsLoading: boolean;
   kpi: KpiSnapshot;
   memberGrowth: MemberGrowthPoint[];
   recentActivity: ActivityItem[];
   membershipStatusBreakdown: MembershipStatusSlice[];
   pendingJoinRequests: GymJoinRequest[];
-  analyticsKpi: typeof ANALYTICS_KPI;
-  revenueTrend: typeof REVENUE_TREND;
-  weeklyActivity: typeof GYM_WEEKLY_ACTIVITY;
-  membershipPlanMix: ReturnType<typeof deriveMembershipPlanMix>;
-  trainerUtilization: ReturnType<typeof deriveTrainerUtilization>;
-  membershipPlanDefinitions: MembershipPlanDefinition[];
-  updateMembershipPlanDefinition: (plan: MembershipPlanDefinition['plan'], updates: Partial<MembershipPlanDefinition>) => void;
+  analyticsKpi: AnalyticsKpiSnapshot;
+  analyticsSummary: {
+    revenueFormatted: string;
+    retentionPct: number;
+    completionPct: number;
+    checkInsInPeriod: number;
+    workoutsCompletedInPeriod: number;
+    plansAssignedCount: number;
+  };
+  weeklyActivity: WorkoutCompletionPoint[];
+  membershipPlanMix: MembershipPlanMixSlice[];
+  trainerUtilization: TrainerUtilizationPoint[];
   inviteMember: (email: string, branchId: string | null) => Promise<void>;
   inviteTrainer: (email: string, branchId: string | null) => Promise<void>;
   revokeInvitation: (invitationId: string) => Promise<void>;
@@ -330,6 +342,28 @@ interface GymOwnerContextType {
   reactivateMember: (membershipId: string) => Promise<void>;
   removeMember: (membershipId: string, reason?: string) => Promise<void>;
   assignTrainer: (memberMembershipId: string, trainerMembershipId: string | null) => Promise<void>;
+  unassignTrainer: (assignmentId: string) => Promise<void>;
+  updateMemberDetails: (membershipId: string, payload: { branch?: string | null; membership_plan?: string | null }) => Promise<void>;
+  createMembershipPlan: (payload: {
+    name: string;
+    description?: string;
+    price_inr: number;
+    duration_days?: number;
+    duration_label?: string;
+    features?: string[];
+  }) => Promise<GymMembershipPlan>;
+  updateMembershipPlan: (planId: string, payload: Partial<{
+    name: string;
+    description: string;
+    price_inr: number;
+    duration_days: number;
+    duration_label: string;
+    features: string[];
+    is_active: boolean;
+  }>) => Promise<GymMembershipPlan>;
+  deleteMembershipPlan: (planId: string) => Promise<void>;
+  checkInMember: (membershipId: string, branchId?: string | null, notes?: string) => Promise<GymCheckIn>;
+  checkoutMember: (checkinId: string) => Promise<GymCheckIn>;
 }
 
 const GymOwnerContext = createContext<GymOwnerContextType | undefined>(undefined);
@@ -342,10 +376,12 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
   const [rawTrainerClients, setRawTrainerClients] = useState<TrainerClientAssignment[]>([]);
   const [invitations, setInvitations] = useState<GymInvitation[]>([]);
   const [joinRequests, setJoinRequests] = useState<GymJoinRequest[]>([]);
+  const [membershipPlans, setMembershipPlans] = useState<GymMembershipPlan[]>([]);
+  const [checkIns, setCheckIns] = useState<GymCheckIn[]>([]);
   const [membersLoading, setMembersLoading] = useState(true);
-  const [membershipPlanDefinitions, setMembershipPlanDefinitions] = useState<MembershipPlanDefinition[]>(
-    INITIAL_MEMBERSHIP_PLAN_DEFINITIONS,
-  );
+  const [analyticsDays, setAnalyticsDays] = useState<7 | 30 | 90>(30);
+  const [analytics, setAnalytics] = useState<GymAnalyticsResponse | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [gymProfile, setGymProfile] = useState<Gym | null>(initialGym);
   const [gymProfileLoading, setGymProfileLoading] = useState(!initialGym);
 
@@ -355,24 +391,48 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
     setGymProfile(gyms[0] ?? null);
   };
 
+  const refreshCheckIns = useCallback(async (dateStr?: string) => {
+    if (!gymProfile) return;
+    const res = await api.getGymCheckIns(gymProfile.id, dateStr ? { date: dateStr } : undefined);
+    setCheckIns(res?.results || []);
+  }, [gymProfile]);
+
+  const refreshAnalytics = useCallback(async (daysOverride?: 7 | 30 | 90) => {
+    if (!gymProfile) return;
+    setAnalyticsLoading(true);
+    try {
+      const data = await api.getGymAnalytics(gymProfile.id, daysOverride ?? analyticsDays);
+      setAnalytics(data);
+    } catch {
+      // Keep prior snapshot if transient failure
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, [gymProfile, analyticsDays]);
+
   const refreshMembers = useCallback(async () => {
     if (!gymProfile) return;
     setMembersLoading(true);
     try {
-      const [membershipsRes, trainerClientsRes, invitationsRes, joinRequestsRes] = await Promise.all([
+      const [membershipsRes, trainerClientsRes, invitationsRes, joinRequestsRes, plansRes, checkInsRes] = await Promise.all([
         api.getMembers(gymProfile.id),
         api.getTrainerClients(gymProfile.id),
         api.getInvitations(gymProfile.id),
         api.getJoinRequests(gymProfile.id),
+        api.getGymPlans(gymProfile.id),
+        api.getGymCheckIns(gymProfile.id),
       ]);
-      setRawMemberships(membershipsRes?.results || membershipsRes || []);
-      setRawTrainerClients(trainerClientsRes?.results || trainerClientsRes || []);
-      setInvitations(invitationsRes?.results || invitationsRes || []);
-      setJoinRequests(joinRequestsRes?.results || joinRequestsRes || []);
+      setRawMemberships(membershipsRes?.results || []);
+      setRawTrainerClients(trainerClientsRes?.results || []);
+      setInvitations(invitationsRes?.results || []);
+      setJoinRequests(joinRequestsRes?.results || []);
+      setMembershipPlans(plansRes?.results || []);
+      setCheckIns(checkInsRes?.results || []);
+      await refreshAnalytics();
     } finally {
       setMembersLoading(false);
     }
-  }, [gymProfile]);
+  }, [gymProfile, refreshAnalytics]);
 
   useEffect(() => {
     let isMounted = true;
@@ -418,7 +478,7 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
   }, [rawTrainerClients]);
 
   const trainerRefByClientMembership = useMemo(() => {
-    const refs = new Map<string, GymOwnerTrainerLite>();
+    const refs = new Map<string, { id: string; name: string; notes?: string }>();
     rawTrainerClients.forEach((a) => {
       if (!a.is_active) return;
       refs.set(a.client_membership, { id: a.trainer_membership, name: a.trainer_name, notes: a.notes });
@@ -438,9 +498,17 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
       .map((m) => toGymOwnerTrainer(m, clientCountByTrainerMembership.get(m.id) || 0));
   }, [rawMemberships, clientCountByTrainerMembership]);
 
-  // Real-data-derived dashboard overview (see compute* helpers above).
-  const kpi = useMemo(() => computeKpiSnapshot(rawMemberships, invitations), [rawMemberships, invitations]);
-  const memberGrowth = useMemo(() => computeMemberGrowth(rawMemberships), [rawMemberships]);
+  const todaysCheckinsCount = useMemo(() => {
+    if (analytics?.kpi?.todays_checkins !== undefined) return analytics.kpi.todays_checkins;
+    const todayPrefix = new Date().toISOString().slice(0, 10);
+    return checkIns.filter((c) => c.checked_in_at.slice(0, 10) === todayPrefix).length;
+  }, [analytics, checkIns]);
+
+  const kpi = useMemo(
+    () => computeKpiSnapshot(rawMemberships, invitations, todaysCheckinsCount, analyticsDays),
+    [rawMemberships, invitations, todaysCheckinsCount, analyticsDays],
+  );
+  const memberGrowth = useMemo(() => computeMemberGrowth(rawMemberships, analyticsDays), [rawMemberships, analyticsDays]);
   const membershipStatusBreakdown = useMemo(() => computeMembershipStatusBreakdown(rawMemberships), [rawMemberships]);
   const recentActivity = useMemo(
     () => computeRecentActivity(rawMemberships, invitations, joinRequests),
@@ -451,10 +519,92 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
     [joinRequests],
   );
 
-  // Mock-derived (see MOCK_MEMBERS/MOCK_TRAINERS import note above) — still
-  // feeds the Analytics page, which remains out of scope.
-  const membershipPlanMix = useMemo(() => deriveMembershipPlanMix(MOCK_MEMBERS), []);
-  const trainerUtilization = useMemo(() => deriveTrainerUtilization(MOCK_TRAINERS), []);
+  const weeklyActivity = useMemo<WorkoutCompletionPoint[]>(() => {
+    if (analytics?.weekly_activity?.length) {
+      return analytics.weekly_activity.map((d) => ({
+        label: d.day,
+        count: d.completed + d.checkins,
+      }));
+    }
+    return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label) => ({ label, count: 0 }));
+  }, [analytics]);
+
+  const membershipPlanMix = useMemo<MembershipPlanMixSlice[]>(() => {
+    if (analytics?.plan_mix?.length) {
+      return analytics.plan_mix.map((slice, idx) => ({
+        plan: slice.plan,
+        count: slice.count,
+        color: slice.plan_id ? PLAN_COLORS[idx % (PLAN_COLORS.length - 1)] : '#94A3B8',
+        monthlyRevenueInr: slice.monthly_revenue_inr,
+      }));
+    }
+    return membershipPlans.map((plan, idx) => ({
+      plan: plan.name,
+      count: plan.members_count,
+      color: PLAN_COLORS[idx % (PLAN_COLORS.length - 1)],
+      monthlyRevenueInr: plan.members_count * plan.price_inr,
+    }));
+  }, [analytics, membershipPlans]);
+
+  const trainerUtilization = useMemo<TrainerUtilizationPoint[]>(() => {
+    if (analytics?.trainer_utilization?.length) {
+      return analytics.trainer_utilization.map((t) => ({
+        trainerId: t.id,
+        trainerName: t.name,
+        clients: t.active_clients,
+        capacity: Math.max(15, t.active_clients),
+        assignedWorkouts: t.assigned_workouts,
+        completedWorkouts: t.completed_workouts,
+      }));
+    }
+    return trainers.map((t) => ({
+      trainerId: t.id,
+      trainerName: t.name,
+      clients: t.clients,
+      capacity: Math.max(15, t.clients),
+    }));
+  }, [analytics, trainers]);
+
+  const analyticsSummary = useMemo(() => {
+    const rev = analytics?.kpi.estimated_monthly_revenue_inr ?? 0;
+    return {
+      revenueFormatted: formatInrCompact(rev),
+      retentionPct: analytics?.kpi.member_retention_rate ?? 100,
+      completionPct: analytics?.kpi.assigned_completion_rate ?? 0,
+      checkInsInPeriod: analytics?.kpi.checkins_in_period ?? 0,
+      workoutsCompletedInPeriod: analytics?.kpi.workouts_completed_in_period ?? 0,
+      plansAssignedCount: analytics?.kpi.plans_assigned_count ?? 0,
+    };
+  }, [analytics]);
+
+  const analyticsKpi = useMemo<AnalyticsKpiSnapshot>(() => {
+    const retention = analyticsSummary.retentionPct;
+    const churn = Math.max(0, 100 - retention);
+    const activeTrainersCount = trainers.filter((t) => t.status === 'Active').length;
+    const assignedClientsCount = trainerUtilization.reduce((sum, t) => sum + t.clients, 0);
+    return {
+      revenue: {
+        value: analytics?.kpi.estimated_monthly_revenue_inr ?? 0,
+        change: `${analyticsSummary.plansAssignedCount} assigned`,
+        supporting: 'Monthly recurring plan total',
+      },
+      retentionRate: {
+        value: retention,
+        change: `${members.filter((m) => m.status === 'Active').length} active`,
+        supporting: 'Active vs total historical members',
+      },
+      trainerUtilization: {
+        value: analyticsSummary.completionPct,
+        change: `${assignedClientsCount} clients / ${activeTrainersCount} trainers`,
+        supporting: 'Assigned workout completion rate',
+      },
+      churnRate: {
+        value: churn,
+        change: `${members.filter((m) => m.status === 'Removed').length} removed`,
+        supporting: 'Suspended + removed share',
+      },
+    };
+  }, [analytics, analyticsSummary, members, trainerUtilization, trainers]);
 
   const inviteMember = async (email: string, branchId: string | null) => {
     if (!gymProfile) throw new Error('No gym yet');
@@ -509,8 +659,71 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
     await refreshMembers();
   };
 
-  const updateMembershipPlanDefinition = (plan: MembershipPlanDefinition['plan'], updates: Partial<MembershipPlanDefinition>) => {
-    setMembershipPlanDefinitions((prev) => prev.map((p) => (p.plan === plan ? { ...p, ...updates } : p)));
+  const unassignTrainer = async (assignmentId: string) => {
+    await api.unassignTrainerFromClient(assignmentId);
+    await refreshMembers();
+  };
+
+  const updateMemberDetails = async (
+    membershipId: string,
+    payload: { branch?: string | null; membership_plan?: string | null },
+  ) => {
+    await api.updateMembership(membershipId, payload);
+    await refreshMembers();
+  };
+
+  const createMembershipPlan = async (payload: {
+    name: string;
+    description?: string;
+    price_inr: number;
+    duration_days?: number;
+    duration_label?: string;
+    features?: string[];
+  }) => {
+    if (!gymProfile) throw new Error('No gym yet');
+    const created = await api.createGymPlan({ gym: gymProfile.id, ...payload });
+    await refreshMembers();
+    return created;
+  };
+
+  const updateMembershipPlan = async (
+    planId: string,
+    payload: Partial<{
+      name: string;
+      description: string;
+      price_inr: number;
+      duration_days: number;
+      duration_label: string;
+      features: string[];
+      is_active: boolean;
+    }>,
+  ) => {
+    const updated = await api.updateGymPlan(planId, payload);
+    await refreshMembers();
+    return updated;
+  };
+
+  const deleteMembershipPlan = async (planId: string) => {
+    await api.deleteGymPlan(planId);
+    await refreshMembers();
+  };
+
+  const checkInMember = async (membershipId: string, branchId?: string | null, notes?: string) => {
+    if (!gymProfile) throw new Error('No gym yet');
+    const created = await api.createGymCheckIn({
+      gym: gymProfile.id,
+      membership: membershipId,
+      branch: branchId || null,
+      notes: notes || '',
+    });
+    await Promise.all([refreshCheckIns(), refreshAnalytics()]);
+    return created;
+  };
+
+  const checkoutMember = async (checkinId: string) => {
+    const updated = await api.checkoutGymCheckIn(checkinId);
+    await Promise.all([refreshCheckIns(), refreshAnalytics()]);
+    return updated;
   };
 
   return (
@@ -520,24 +733,31 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
         gymProfileLoading,
         refreshGymProfile,
         updateGymProfile,
+        rawMemberships,
+        rawTrainerClients,
         members,
         trainers,
         membersLoading,
         invitations,
         joinRequests,
+        membershipPlans,
+        checkIns,
         refreshMembers,
+        refreshCheckIns,
+        analyticsDays,
+        setAnalyticsDays,
+        analytics,
+        analyticsLoading,
         kpi,
         memberGrowth,
         recentActivity,
         membershipStatusBreakdown,
         pendingJoinRequests,
-        analyticsKpi: ANALYTICS_KPI,
-        revenueTrend: REVENUE_TREND,
-        weeklyActivity: GYM_WEEKLY_ACTIVITY,
+        analyticsKpi,
+        analyticsSummary,
+        weeklyActivity,
         membershipPlanMix,
         trainerUtilization,
-        membershipPlanDefinitions,
-        updateMembershipPlanDefinition,
         inviteMember,
         inviteTrainer,
         revokeInvitation,
@@ -547,6 +767,13 @@ export const GymOwnerProvider: React.FC<{ children: React.ReactNode; initialGym?
         reactivateMember,
         removeMember,
         assignTrainer,
+        unassignTrainer,
+        updateMemberDetails,
+        createMembershipPlan,
+        updateMembershipPlan,
+        deleteMembershipPlan,
+        checkInMember,
+        checkoutMember,
       }}
     >
       {children}

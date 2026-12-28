@@ -29,21 +29,12 @@ import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import styles from './profile.module.css';
 
-function formatAuditTimestamp(): string {
-  const now = new Date();
-  return (
-    now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
-    ', ' +
-    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-  );
-}
-
 export default function UserProfilePage() {
   const params = useParams();
   const router = useRouter();
   const userId = String(params?.id || '');
 
-  const { gyms, updateUserStatus, addAuditLog } = useAdmin();
+  const { gyms, refreshUsers, refreshAuditLogs, refreshOverview } = useAdmin();
   const { user: currentAuthUser } = useAuth();
 
   const isPlatformAdmin = Boolean(
@@ -51,12 +42,17 @@ export default function UserProfilePage() {
       (currentAuthUser.role === 'SUPER_ADMIN' ||
         Boolean((currentAuthUser as unknown as Record<string, unknown>).is_superuser)),
   );
+  const isSelf = Boolean(currentAuthUser && String(currentAuthUser.id) === userId);
 
   const [activeTab, setActiveTab] = useState<UserDetailTab>('overview');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [profileData, setProfileData] = useState<AdminUserDetail | null>(null);
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [bannerMessage, setBannerMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -86,17 +82,15 @@ export default function UserProfilePage() {
   const [assignGymForm, setAssignGymForm] = useState({ gymId: '', role: 'MEMBER' });
   const [auditFilter, setAuditFilter] = useState('ALL');
 
-  const createLocalAuditEntry = (action: string, details: string) => ({
-    id: `audit-${Date.now()}`,
-    timestamp: formatAuditTimestamp(),
-    adminName: currentAuthUser?.first_name
-      ? `${currentAuthUser.first_name} ${currentAuthUser.last_name}`
-      : 'Super Admin',
-    adminEmail: currentAuthUser?.email || '—',
-    action,
-    details,
-    ipAddress: '—',
-  });
+  const syncFormFromProfile = (data: AdminUserDetail) => {
+    setProfileData(data);
+    setEditForm({
+      name: data.name || '',
+      email: data.email || '',
+      phone: data.phone === '— Not provided' ? '' : data.phone || '',
+      platformRole: data.platformRole || 'Member',
+    });
+  };
 
   const loadUserDetail = React.useCallback(async () => {
     if (!userId) return;
@@ -104,15 +98,8 @@ export default function UserProfilePage() {
     setLoadError(null);
     try {
       const data = await api.getAdminUserDetail(userId);
-      setProfileData(data);
-      setEditForm({
-        name: data.name || '',
-        email: data.email || '',
-        phone: data.phone === '— Not provided' ? '' : data.phone || '',
-        platformRole: data.platformRole || 'Member',
-      });
+      syncFormFromProfile(data);
     } catch (err) {
-      console.error('Failed to load user detail:', err);
       setProfileData(null);
       setLoadError(err instanceof Error ? err.message : 'Could not load user details.');
     } finally {
@@ -121,235 +108,218 @@ export default function UserProfilePage() {
   }, [userId]);
 
   useEffect(() => {
-    void Promise.resolve().then(() => loadUserDetail());
-  }, [loadUserDetail]);
+    let active = true;
+    if (!userId) return;
+    api
+      .getAdminUserDetail(userId)
+      .then((data) => {
+        if (!active) return;
+        syncFormFromProfile(data);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setProfileData(null);
+        setLoadError(err instanceof Error ? err.message : 'Could not load user details.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   const userInitial = useMemo(() => {
     if (!profileData?.name) return 'U';
     return profileData.name.trim().charAt(0).toUpperCase();
   }, [profileData]);
 
+  const syncGlobalAdminLists = () => {
+    void Promise.all([refreshUsers(), refreshAuditLogs(), refreshOverview()]);
+  };
+
   const handleToggleAccountStatus = async () => {
     if (!profileData) return;
     const targetStatus = profileData.status === 'Active' ? 'Inactive' : 'Active';
     const reasonText =
-      deactivateReason ||
+      deactivateReason.trim() ||
       (targetStatus === 'Inactive' ? 'Deactivated by Super Admin' : 'Reactivated by Super Admin');
 
+    setSubmitting(true);
+    setBannerMessage(null);
     try {
-      await api.updateAdminUser(profileData.id, { status: targetStatus, reason: reasonText });
-    } catch (e) {
-      console.warn('API updateAdminUser error, updating locally:', e);
+      const updated = await api.updateAdminUser(profileData.id, {
+        status: targetStatus,
+        reason: reasonText,
+      });
+      syncFormFromProfile(updated);
+      syncGlobalAdminLists();
+      setDeactivateModalOpen(false);
+      setDeactivateReason('');
+      setBannerMessage({
+        type: 'success',
+        text: `Account ${targetStatus === 'Active' ? 'reactivated' : 'deactivated'} successfully.`,
+      });
+    } catch (err) {
+      setBannerMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not update account status.',
+      });
+      setDeactivateModalOpen(false);
+    } finally {
+      setSubmitting(false);
     }
-
-    updateUserStatus(profileData.id, targetStatus, reasonText);
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            status: targetStatus,
-            auditHistory: [
-              createLocalAuditEntry(
-                targetStatus === 'Active' ? 'Reactivate User Account' : 'Deactivate User Account',
-                `${prev.email}: ${reasonText}`,
-              ),
-              ...prev.auditHistory,
-            ],
-          }
-        : prev,
-    );
-    setDeactivateModalOpen(false);
-    setDeactivateReason('');
   };
 
   const handleSaveEditProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileData) return;
 
+    const parts = editForm.name.trim().split(/\s+/);
+    const firstName = parts[0] || '';
+    const lastName = parts.slice(1).join(' ');
+
+    setSubmitting(true);
+    setModalError(null);
+    setBannerMessage(null);
     try {
-      await api.updateAdminUser(profileData.id, {
-        firstName: editForm.name.split(' ')[0] || '',
-        lastName: editForm.name.split(' ').slice(1).join(' ') || '',
-        email: editForm.email,
-        phone: editForm.phone,
+      const updated = await api.updateAdminUser(profileData.id, {
+        firstName,
+        lastName,
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim(),
         role: editForm.platformRole,
       });
+      syncFormFromProfile(updated);
+      syncGlobalAdminLists();
+      setEditModalOpen(false);
+      setBannerMessage({ type: 'success', text: 'Account details updated.' });
     } catch (err) {
-      console.warn('API update failed, saving locally:', err);
+      setModalError(err instanceof Error ? err.message : 'Failed to save account changes.');
+    } finally {
+      setSubmitting(false);
     }
-
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            name: editForm.name,
-            email: editForm.email,
-            phone: editForm.phone || '— Not provided',
-            platformRole: editForm.platformRole,
-            auditHistory: [
-              createLocalAuditEntry(
-                'Edit Account Details',
-                `Updated name and contact information for ${editForm.email}`,
-              ),
-              ...prev.auditHistory,
-            ],
-          }
-        : prev,
-    );
-
-    addAuditLog('Edit user profile', `Updated profile for ${editForm.email}`, 'User', profileData.id);
-    setEditModalOpen(false);
   };
 
   const handleToggleGymMembership = async () => {
     if (!profileData || !suspendMemModal.membershipId) return;
-    const newMemStatus = suspendMemModal.currentStatus === 'Active' ? 'Suspended' : 'Active';
-    const newMemStatusCode = newMemStatus === 'Active' ? 'ACTIVE' : 'SUSPENDED';
+    const newMemStatusCode = suspendMemModal.currentStatus === 'Active' ? 'SUSPENDED' : 'ACTIVE';
 
+    setSubmitting(true);
+    setBannerMessage(null);
     try {
-      await api.updateAdminUser(profileData.id, {
+      const updated = await api.updateAdminUser(profileData.id, {
         membershipId: suspendMemModal.membershipId,
         membershipStatus: newMemStatusCode,
       });
+      syncFormFromProfile(updated);
+      syncGlobalAdminLists();
+      setSuspendMemModal({ isOpen: false, membershipId: '', gymName: '', currentStatus: 'Active' });
+      setBannerMessage({
+        type: 'success',
+        text: `Membership at ${suspendMemModal.gymName} ${newMemStatusCode === 'SUSPENDED' ? 'suspended' : 'reactivated'}.`,
+      });
     } catch (err) {
-      console.warn('API membership status update error:', err);
+      setBannerMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update gym membership.',
+      });
+      setSuspendMemModal((s) => ({ ...s, isOpen: false }));
+    } finally {
+      setSubmitting(false);
     }
-
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            memberships: prev.memberships.map((m) =>
-              m.id === suspendMemModal.membershipId
-                ? { ...m, status: newMemStatus as 'Active' | 'Suspended', statusCode: newMemStatusCode }
-                : m,
-            ),
-            auditHistory: [
-              createLocalAuditEntry(
-                newMemStatus === 'Suspended' ? 'Gym Membership Suspended' : 'Gym Membership Reactivated',
-                `Membership for ${suspendMemModal.gymName} updated to ${newMemStatus}. User account remains active.`,
-              ),
-              ...prev.auditHistory,
-            ],
-          }
-        : prev,
-    );
-
-    addAuditLog(
-      newMemStatus === 'Suspended' ? 'Suspend gym membership' : 'Reactivate gym membership',
-      `${profileData.email} at ${suspendMemModal.gymName}`,
-      'GymMembership',
-      suspendMemModal.membershipId,
-    );
-    setSuspendMemModal({ isOpen: false, membershipId: '', gymName: '', currentStatus: 'Active' });
   };
 
   const handleToggleSubscription = async () => {
     if (!profileData) return;
     const newPremium = !profileData.subscription.isPremium;
 
+    setSubmitting(true);
+    setBannerMessage(null);
     try {
-      await api.updateAdminUser(profileData.id, {
+      const updated = await api.updateAdminUser(profileData.id, {
         isPremium: newPremium,
         subscriptionStatus: newPremium ? 'Active' : 'Cancelled',
       });
+      syncFormFromProfile(updated);
+      syncGlobalAdminLists();
+      setCancelSubModalOpen(false);
+      setBannerMessage({
+        type: 'success',
+        text: newPremium ? 'Personal Pro granted.' : 'Personal subscription cancelled.',
+      });
     } catch (err) {
-      console.warn('API subscription update error:', err);
+      setBannerMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update subscription.',
+      });
+      setCancelSubModalOpen(false);
+    } finally {
+      setSubmitting(false);
     }
-
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            subscription: {
-              ...prev.subscription,
-              isPremium: newPremium,
-              plan: newPremium ? 'Personal Pro' : 'Not subscribed',
-              tier: newPremium ? 'Pro' : 'Free',
-              status: newPremium ? 'Active' : 'Inactive',
-              nextRenewal: '—',
-              billingCycle: newPremium ? 'Monthly' : '—',
-              paymentMethod: null,
-            },
-            auditHistory: [
-              createLocalAuditEntry(
-                newPremium ? 'Personal Subscription Granted' : 'Personal Subscription Cancelled',
-                newPremium
-                  ? `Personal Pro granted to ${prev.email}`
-                  : `Personal Pro cancelled for ${prev.email}. User account and gym memberships remain active.`,
-              ),
-              ...prev.auditHistory,
-            ],
-          }
-        : prev,
-    );
-
-    addAuditLog(
-      newPremium ? 'Grant personal premium' : 'Cancel personal subscription',
-      `Personal Pro for ${profileData.email}`,
-      'Subscription',
-      profileData.id,
-    );
-    setCancelSubModalOpen(false);
   };
 
-  const handleAssignGym = (e: React.FormEvent) => {
+  const handleAssignGym = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileData || !assignGymForm.gymId) return;
-    const targetGym = gyms.find((g) => g.id === assignGymForm.gymId);
-    if (!targetGym) return;
 
-    const roleNameMap: Record<string, string> = {
-      OWNER: 'Gym Owner',
-      TRAINER: 'Trainer / Coach',
-      MEMBER: 'Gym Member',
-    };
+    setSubmitting(true);
+    setModalError(null);
+    setBannerMessage(null);
+    try {
+      const updated = await api.assignAdminUserGym(profileData.id, {
+        gymId: assignGymForm.gymId,
+        role: assignGymForm.role,
+      });
+      syncFormFromProfile(updated);
+      syncGlobalAdminLists();
+      setAssignGymModalOpen(false);
+      setAssignGymForm({ gymId: '', role: 'MEMBER' });
+      setBannerMessage({ type: 'success', text: 'User linked to gym successfully.' });
+    } catch (err) {
+      setModalError(err instanceof Error ? err.message : 'Could not link user to gym.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    const newMembership = {
-      id: `mem-${Date.now()}`,
-      gymId: targetGym.id,
-      gymName: targetGym.name,
-      gymCity: targetGym.city || 'Main Branch',
-      role: roleNameMap[assignGymForm.role] || 'Gym Member',
-      roleCode: assignGymForm.role,
-      status: 'Active' as const,
-      statusCode: 'ACTIVE',
-      joinedDate: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      privacy: {
-        shareWorkouts: true,
-        shareProgress: true,
-        shareNutrition: true,
-        shareMeasurements: true,
-      },
-    };
+  const handleSendPasswordReset = async () => {
+    if (!profileData) return;
+    setSubmitting(true);
+    setBannerMessage(null);
+    try {
+      const res = await api.sendAdminUserPasswordReset(profileData.id);
+      syncFormFromProfile(res.user);
+      syncGlobalAdminLists();
+      setBannerMessage({ type: 'success', text: res.message });
+    } catch (err) {
+      setBannerMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to send password reset.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    setProfileData((prev) =>
-      prev
-        ? {
-            ...prev,
-            memberships: [newMembership, ...prev.memberships],
-            auditHistory: [
-              createLocalAuditEntry(
-                'Add Gym Membership',
-                `Linked to ${targetGym.name} as ${newMembership.role}`,
-              ),
-              ...prev.auditHistory,
-            ],
-          }
-        : prev,
-    );
-
-    addAuditLog(
-      'Add gym membership',
-      `${profileData.email} joined ${targetGym.name}`,
-      'GymMembership',
-      newMembership.id,
-    );
-    setAssignGymModalOpen(false);
+  const handleRevokeSessions = async () => {
+    if (!profileData) return;
+    setSubmitting(true);
+    setBannerMessage(null);
+    try {
+      const res = await api.revokeAdminUserSessions(profileData.id);
+      syncFormFromProfile(res.user);
+      syncGlobalAdminLists();
+      setBannerMessage({ type: 'success', text: res.message });
+    } catch (err) {
+      setBannerMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to revoke sessions.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const filteredAuditLogs = useMemo(() => {
@@ -358,8 +328,8 @@ export default function UserProfilePage() {
     return profileData.auditHistory.filter((log) => {
       const act = log.action.toLowerCase();
       if (auditFilter === 'STATUS') return act.includes('status') || act.includes('deactivate') || act.includes('reactivate');
-      if (auditFilter === 'ROLE') return act.includes('role') || act.includes('detail');
-      if (auditFilter === 'MEMBERSHIP') return act.includes('membership') || act.includes('gym');
+      if (auditFilter === 'ROLE') return act.includes('role') || act.includes('detail') || act.includes('edit');
+      if (auditFilter === 'MEMBERSHIP') return act.includes('membership') || act.includes('gym') || act.includes('member');
       if (auditFilter === 'SUBSCRIPTION') return act.includes('subscription') || act.includes('premium');
       return true;
     });
@@ -410,6 +380,23 @@ export default function UserProfilePage() {
         <span className={styles.breadcrumbCurrent}>{profileData.name}</span>
       </nav>
 
+      {bannerMessage && (
+        <div
+          style={{
+            marginBottom: '1rem',
+            padding: '0.75rem 1rem',
+            borderRadius: '8px',
+            background: bannerMessage.type === 'success' ? '#ECFDF5' : '#FEF2F2',
+            border: `1px solid ${bannerMessage.type === 'success' ? '#A7F3D0' : '#FECACA'}`,
+            color: bannerMessage.type === 'success' ? '#047857' : '#B91C1C',
+            fontSize: '0.875rem',
+            fontWeight: 500,
+          }}
+        >
+          {bannerMessage.text}
+        </div>
+      )}
+
       <div className={styles.pageHeader}>
         <div className={styles.titleArea}>
           <h1 className={styles.pageTitle}>User Profile</h1>
@@ -419,7 +406,10 @@ export default function UserProfilePage() {
         <div className={styles.headerActions}>
           <button
             className={styles.outlineBtn}
-            onClick={() => setEditModalOpen(true)}
+            onClick={() => {
+              setModalError(null);
+              setEditModalOpen(true);
+            }}
             id="btn-edit-user-top"
           >
             <Edit size={16} />
@@ -452,30 +442,32 @@ export default function UserProfilePage() {
                   padding: '0.35rem',
                 }}
               >
-                <button
-                  style={{
-                    width: '100%',
-                    padding: '0.6rem 0.85rem',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '0.8125rem',
-                    fontWeight: 500,
-                    color: profileData.status === 'Active' ? '#DC2626' : '#059669',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => {
-                    setActionMenuOpen(false);
-                    setDeactivateModalOpen(true);
-                  }}
-                >
-                  <CircleSlash size={15} />
-                  <span>{profileData.status === 'Active' ? 'Deactivate account' : 'Reactivate account'}</span>
-                </button>
+                {!(isSelf && profileData.status === 'Active') && (
+                  <button
+                    style={{
+                      width: '100%',
+                      padding: '0.6rem 0.85rem',
+                      textAlign: 'left',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: '6px',
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
+                      color: profileData.status === 'Active' ? '#DC2626' : '#059669',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      setActionMenuOpen(false);
+                      setDeactivateModalOpen(true);
+                    }}
+                  >
+                    <CircleSlash size={15} />
+                    <span>{profileData.status === 'Active' ? 'Deactivate account' : 'Reactivate account'}</span>
+                  </button>
+                )}
                 <button
                   style={{
                     width: '100%',
@@ -590,7 +582,7 @@ export default function UserProfilePage() {
             </div>
             <span className={styles.statSubtext}>
               {profileData.subscription.isPremium
-                ? `${profileData.subscription.billingCycle} billing`
+                ? `${profileData.subscription.billingCycle}`
                 : 'Free platform access'}
             </span>
           </div>
@@ -640,7 +632,9 @@ export default function UserProfilePage() {
                 ? 'Full platform privileges'
                 : profileData.platformRole === 'Gym Owner'
                   ? 'Gym administrator'
-                  : 'Regular user account'}
+                  : profileData.platformRole === 'Trainer'
+                    ? 'Coach / trainer'
+                    : 'Regular user account'}
             </span>
           </div>
         </div>
@@ -687,9 +681,24 @@ export default function UserProfilePage() {
       {activeTab === 'overview' && (
         <UserOverviewTab
           profileData={profileData}
-          onEdit={() => setEditModalOpen(true)}
-          onDeactivateToggle={() => setDeactivateModalOpen(true)}
-          onAssignGym={() => setAssignGymModalOpen(true)}
+          onEdit={() => {
+            setModalError(null);
+            setEditModalOpen(true);
+          }}
+          onDeactivateToggle={() => {
+            if (isSelf && profileData.status === 'Active') {
+              setBannerMessage({
+                type: 'error',
+                text: 'You cannot deactivate your own Super Admin account.',
+              });
+              return;
+            }
+            setDeactivateModalOpen(true);
+          }}
+          onAssignGym={() => {
+            setModalError(null);
+            setAssignGymModalOpen(true);
+          }}
           onSelectTab={setActiveTab}
         />
       )}
@@ -697,7 +706,10 @@ export default function UserProfilePage() {
       {activeTab === 'memberships' && (
         <UserMembershipsTab
           memberships={profileData.memberships}
-          onOpenAssignGym={() => setAssignGymModalOpen(true)}
+          onOpenAssignGym={() => {
+            setModalError(null);
+            setAssignGymModalOpen(true);
+          }}
           onSelectMembershipAction={(payload) =>
             setSuspendMemModal({ isOpen: true, ...payload })
           }
@@ -714,9 +726,12 @@ export default function UserProfilePage() {
 
       {activeTab === 'security' && (
         <UserSecurityTab
-          email={profileData.email}
           lastActive={profileData.lastActive}
           security={profileData.security}
+          isActiveAccount={profileData.status === 'Active'}
+          busy={submitting}
+          onSendPasswordReset={handleSendPasswordReset}
+          onRevokeSessions={handleRevokeSessions}
         />
       )}
 
@@ -732,6 +747,9 @@ export default function UserProfilePage() {
       <UserDetailModals
         profileData={profileData}
         gyms={gyms}
+        isSelf={isSelf}
+        submitting={submitting}
+        modalError={modalError}
         editModalOpen={editModalOpen}
         onCloseEdit={() => setEditModalOpen(false)}
         editForm={editForm}

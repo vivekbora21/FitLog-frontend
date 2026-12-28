@@ -1,13 +1,24 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ListChecks, Play, MoreVertical, Moon, Check, CheckCircle2, Dumbbell, Clock, Plus, ChevronRight } from 'lucide-react';
-import styles from '@/app/app/page.module.css';
+import {
+  ListChecks,
+  Play,
+  MoreVertical,
+  Moon,
+  Check,
+  CheckCircle2,
+  Dumbbell,
+  Clock,
+  Plus,
+} from 'lucide-react';
+import styles from '@/app/(app)/page.module.css';
 
 export interface TodayExerciseRow {
   num: number;
   name: string;
+  muscle?: string;
   sets: string;
   weight: string;
   status: string;
@@ -36,10 +47,12 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
   completedWorkout = null,
   routineName,
 }) => {
+  const [openMenuRow, setOpenMenuRow] = useState<number | null>(null);
+
   return (
     <div className={styles.card}>
       <div className={styles.cardHeader}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem' }}>
           <span className={styles.cardTitle}>
             {isWorkoutDone ? (
               <CheckCircle2 size={18} className={styles.cardIcon} style={{ color: 'var(--color-primary)' }} />
@@ -63,7 +76,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
 
         <div className={styles.cardHeaderActions}>
           {!isWorkoutDone && todayWorkoutExercises.length > 0 && (
-            <Link href="/app/workouts/active" className={styles.startWorkoutBtnHeader}>
+            <Link href="/workouts/active" className={styles.startWorkoutBtnHeader}>
               <Play size={11} fill="#FFFFFF" />
               <span>Start Workout</span>
             </Link>
@@ -90,7 +103,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
                 {completedWorkout?.title || routineName || "Today's Session"}
               </h4>
               <p className={styles.completedHeroSub}>
-                Completed today — great work staying consistent! 🎉
+                Completed today — great work staying consistent!
               </p>
             </div>
           </div>
@@ -98,7 +111,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
           <div className={styles.completedMetricsGrid}>
             <div className={styles.completedMetricTile}>
               <Dumbbell size={15} color="var(--color-primary)" />
-              <div className={styles.completedMetricVal}>
+              <div className={`${styles.completedMetricVal} tabular-nums`}>
                 {(completedWorkout?.volumeKg ?? 0) > 0
                   ? `${Math.round(completedWorkout!.volumeKg!).toLocaleString()} kg`
                   : '—'}
@@ -108,7 +121,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
 
             <div className={styles.completedMetricTile}>
               <Clock size={15} color="var(--color-cyan)" />
-              <div className={styles.completedMetricVal}>
+              <div className={`${styles.completedMetricVal} tabular-nums`}>
                 {(completedWorkout?.durationMin ?? 0) > 0
                   ? `${completedWorkout!.durationMin} min`
                   : '—'}
@@ -118,7 +131,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
 
             <div className={styles.completedMetricTile}>
               <CheckCircle2 size={15} color="var(--color-primary)" />
-              <div className={styles.completedMetricVal}>
+              <div className={`${styles.completedMetricVal} tabular-nums`}>
                 {(completedWorkout?.exercisesCount ?? 0) > 0
                   ? `${completedWorkout!.exercisesCount} exercises`
                   : 'Completed'}
@@ -128,12 +141,15 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
           </div>
 
           <div className={styles.completedActionsRow}>
-            <Link href="/app/workouts/plan/history" className={styles.completedPrimaryBtn}>
+            <Link
+              href={completedWorkout?.sessionId ? `/workouts/${completedWorkout.sessionId}` : '/workouts/plan/history'}
+              className={styles.completedPrimaryBtn}
+            >
               <CheckCircle2 size={14} />
-              <span>View in Plan History</span>
+              <span>{completedWorkout?.sessionId ? 'View Session Details' : 'View in Plan History'}</span>
             </Link>
 
-            <Link href="/app/workouts/active" className={styles.completedSecondaryBtn}>
+            <Link href="/workouts/active" className={styles.completedSecondaryBtn}>
               <Plus size={14} />
               <span>Log Another Workout</span>
             </Link>
@@ -156,10 +172,15 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
             <tbody>
               {todayWorkoutExercises.map((row) => (
                 <tr key={row.num}>
-                  <td style={{ textAlign: 'center', color: '#64748B', fontWeight: 600 }}>{row.num}</td>
-                  <td className={styles.exerciseName}>{row.name}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{row.sets}</td>
-                  <td style={{ whiteSpace: 'nowrap', fontWeight: 500 }}>{row.weight}</td>
+                  <td style={{ textAlign: 'center', color: 'var(--text-muted)', fontWeight: 600 }} className="tabular-nums">
+                    {row.num}
+                  </td>
+                  <td>
+                    <div className={styles.exerciseName}>{row.name}</div>
+                    {row.muscle && <div className={styles.activitySub}>{row.muscle}</div>}
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }} className="tabular-nums">{row.sets}</td>
+                  <td style={{ whiteSpace: 'nowrap', fontWeight: 500 }} className="tabular-nums">{row.weight}</td>
                   <td>
                     <span className={styles.statusPillGray}>
                       <span className={styles.grayDot} />
@@ -167,15 +188,51 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
                     </span>
                   </td>
                   <td style={{ textAlign: 'center' }}>
-                    <Link href="/app/workouts/active" className={styles.startBtnOutline}>
+                    <Link href="/workouts/active" className={styles.startBtnOutline}>
                       <Play size={10} fill="currentColor" />
                       <span>Start</span>
                     </Link>
                   </td>
-                  <td style={{ textAlign: 'center' }}>
-                    <button type="button" className={styles.moreDotsBtn} aria-label="More options">
+                  <td style={{ textAlign: 'center', position: 'relative' }}>
+                    <button
+                      type="button"
+                      className={styles.moreDotsBtn}
+                      aria-label={`More options for ${row.name}`}
+                      aria-expanded={openMenuRow === row.num}
+                      onClick={() => setOpenMenuRow((prev) => (prev === row.num ? null : row.num))}
+                    >
                       <MoreVertical size={14} />
                     </button>
+                    {openMenuRow === row.num && (
+                      <div className={styles.dropdownMenu}>
+                        <Link
+                          href="/workouts/active"
+                          className={styles.dropdownItem}
+                          style={{ display: 'block' }}
+                          onClick={() => setOpenMenuRow(null)}
+                        >
+                          Start Workout
+                        </Link>
+                        <Link
+                          href={`/exercises?search=${encodeURIComponent(row.name)}`}
+                          className={styles.dropdownItem}
+                          style={{ display: 'block' }}
+                          onClick={() => setOpenMenuRow(null)}
+                        >
+                          Exercise Guide
+                        </Link>
+                        <button
+                          type="button"
+                          className={styles.dropdownItem}
+                          onClick={() => {
+                            setOpenMenuRow(null);
+                            onOpenPlanModal();
+                          }}
+                        >
+                          View Plan
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -190,7 +247,7 @@ export const TodayWorkoutCard: React.FC<TodayWorkoutCardProps> = ({
             No lifting scheduled for today. Focus on hydration, hitting your daily step target, and muscle recovery.
           </p>
           <Link
-            href="/app/workouts/active"
+            href="/workouts/active"
             className={styles.completedSecondaryBtn}
             style={{ marginTop: '0.75rem' }}
           >

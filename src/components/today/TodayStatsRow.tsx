@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Droplets, Dumbbell, Flame, Wheat } from 'lucide-react';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 interface TodayStatsRowProps {
   currentDay: number;

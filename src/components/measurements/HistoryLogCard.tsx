@@ -3,7 +3,7 @@
 import React from 'react';
 import { Calendar, Plus, Edit2, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BodyMeasurement } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 interface HistoryLogCardProps {
   measurements: BodyMeasurement[];

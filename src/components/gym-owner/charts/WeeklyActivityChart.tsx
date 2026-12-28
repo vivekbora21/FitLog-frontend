@@ -12,7 +12,11 @@ const PAD_BOTTOM = 24;
 const PAD_TOP = 12;
 
 export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }) => {
-  const maxValue = Math.max(...data.map((d) => d.count)) * 1.15;
+  if (data.length === 0) {
+    return <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No workout activity logged yet.</p>;
+  }
+  const rawMax = Math.max(0, ...data.map((d) => d.count));
+  const maxValue = rawMax > 0 ? rawMax * 1.15 : 1;
   const plotHeight = HEIGHT - PAD_TOP - PAD_BOTTOM;
   const plotWidth = WIDTH - PAD_LEFT - 10;
   const slot = plotWidth / data.length;
@@ -23,8 +27,8 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
 
   return (
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" height={HEIGHT}>
-      {gridValues.map((gv) => (
-        <g key={gv}>
+      {gridValues.map((gv, i) => (
+        <g key={i}>
           <line x1={PAD_LEFT} y1={yFor(gv)} x2={WIDTH - 6} y2={yFor(gv)} stroke="#E2E8F0" strokeDasharray="3 3" />
           <text x={2} y={yFor(gv) + 3} fontSize="9" fill="#94A3B8">{gv}</text>
         </g>

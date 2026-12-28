@@ -4,7 +4,7 @@ import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import type { TodayExerciseItem } from './TodayWorkoutCard';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 interface TodayModalsProps {
   workoutTitle: string;

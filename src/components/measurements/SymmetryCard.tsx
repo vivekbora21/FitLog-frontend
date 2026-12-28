@@ -3,7 +3,7 @@
 import React from 'react';
 import { ArrowLeftRight, Dumbbell, Ruler, Info } from 'lucide-react';
 import { MeasurementSymmetryItem } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 export type SymmetryItem = MeasurementSymmetryItem;
 

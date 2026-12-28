@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   AdminGym,
   AdminUser,
@@ -8,19 +8,14 @@ import {
   AdminPlanTier,
   AdminAuditLog,
   AdminExerciseItem,
+  AdminFoodItem,
+  AdminOverviewData,
   PlatformSettingsData,
   GymStatus,
   UserStatus,
+  PlanTierName,
 } from './adminTypes';
-import {
-  INITIAL_GYMS,
-  INITIAL_USERS,
-  INITIAL_SUBSCRIPTIONS,
-  INITIAL_PLANS,
-  INITIAL_AUDIT_LOGS,
-  INITIAL_EXERCISES,
-  INITIAL_SETTINGS,
-} from './adminData';
+import type { EquipmentType, MuscleGroup } from '@/lib/types';
 import { api } from '@/lib/api';
 
 interface AdminContextType {
@@ -30,285 +25,344 @@ interface AdminContextType {
   plans: AdminPlanTier[];
   auditLogs: AdminAuditLog[];
   exercises: AdminExerciseItem[];
+  foods: AdminFoodItem[];
+  muscleGroups: MuscleGroup[];
+  equipmentTypes: EquipmentType[];
   settings: PlatformSettingsData;
+  overview: AdminOverviewData | null;
+  loading: boolean;
+  error: string | null;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  addGym: (gym: Omit<AdminGym, 'id' | 'membersCount'>) => void;
-  updateGymStatus: (id: string, status: GymStatus, reason?: string) => void;
-  deleteGym: (id: string) => void;
-  updateUserStatus: (id: string, status: UserStatus, reason?: string) => void;
-  updateSubscriptionStatus: (id: string, status: GymStatus, reason?: string) => void;
-  updatePlanTier: (id: string, updates: Partial<AdminPlanTier>) => void;
-  addExercise: (exercise: Omit<AdminExerciseItem, 'id'>) => void;
-  updateExercise: (id: string, updates: Partial<AdminExerciseItem>) => void;
-  deleteExercise: (id: string) => void;
-  updateSettings: (newSettings: Partial<PlatformSettingsData>) => void;
-  addAuditLog: (action: string, details: string, resourceType?: string, resourceId?: string) => void;
+  refreshAll: () => Promise<void>;
+  refreshUsers: () => Promise<void>;
+  refreshGyms: () => Promise<void>;
+  refreshAuditLogs: () => Promise<void>;
+  refreshOverview: (range?: string) => Promise<void>;
+  addGym: (gym: {
+    name: string;
+    city: string;
+    ownerEmail?: string;
+    plan: PlanTierName;
+    address?: string;
+    phone?: string;
+    email?: string;
+  }) => Promise<AdminGym>;
+  updateGymStatus: (id: string, status: GymStatus, reason?: string) => Promise<void>;
+  updateGymPlan: (id: string, plan: PlanTierName, reason?: string) => Promise<void>;
+  deleteGym: (id: string) => Promise<void>;
+  updateUserStatus: (id: string, status: UserStatus, reason?: string) => Promise<void>;
+  updateSubscriptionStatus: (id: string, status: GymStatus, reason?: string) => Promise<void>;
+  createPlanTier: (payload: Omit<AdminPlanTier, 'id'>) => Promise<AdminPlanTier>;
+  updatePlanTier: (id: string, updates: Partial<AdminPlanTier>) => Promise<void>;
+  addExercise: (exercise: {
+    name: string;
+    primaryMuscleId: string;
+    equipmentId: string;
+    instructions?: string;
+    metValue?: number | null;
+  }) => Promise<AdminExerciseItem>;
+  updateExercise: (
+    id: string,
+    updates: {
+      name?: string;
+      primaryMuscleId?: string;
+      equipmentId?: string;
+      instructions?: string;
+      metValue?: number | null;
+    },
+  ) => Promise<void>;
+  deleteExercise: (id: string) => Promise<void>;
+  addFood: (food: {
+    name: string;
+    servingLabel: string;
+    servingGrams?: number | null;
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  }) => Promise<AdminFoodItem>;
+  updateFood: (id: string, updates: Partial<AdminFoodItem>) => Promise<void>;
+  deleteFood: (id: string) => Promise<void>;
+  updateSettings: (newSettings: Partial<PlatformSettingsData>) => Promise<PlatformSettingsData>;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
-const STORAGE_KEY_PREFIX = 'fitlog_admin_';
+const DEFAULT_SETTINGS: PlatformSettingsData = {
+  platformName: 'FitLog',
+  supportEmail: 'support@fitlog.app',
+  defaultCurrency: 'INR (₹)',
+  timezone: 'Asia/Kolkata (GMT+5:30)',
+  maintenanceMode: false,
+  allowRegistrations: true,
+  enforceMFA: true,
+  sessionTimeoutMinutes: 60,
+  brandPrimaryColor: '#10B981',
+  emailFromName: 'FitLog',
+  razorpayWebhookUrl: '',
+};
+
+const LEGACY_STORAGE_KEYS = [
+  'fitlog_admin_gyms',
+  'fitlog_admin_users',
+  'fitlog_admin_subs',
+  'fitlog_admin_plans',
+  'fitlog_admin_logs',
+  'fitlog_admin_exercises',
+  'fitlog_admin_settings',
+];
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [gyms, setGyms] = useState<AdminGym[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}gyms`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_GYMS;
-  });
-
-  const [users, setUsers] = useState<AdminUser[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}users`);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          // If stored users array still contains dummy mock users like Arjun Mehta, discard and use real users
-          const hasOldDummy = Array.isArray(parsed) && parsed.some((u: any) => u.name === 'Arjun Mehta' || u.email === 'arjun@example.com');
-          if (!hasOldDummy && Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
-        } catch {}
-      }
-    }
-    return INITIAL_USERS;
-  });
-
-  const [subscriptions, setSubscriptions] = useState<AdminSubscription[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}subs`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_SUBSCRIPTIONS;
-  });
-
-  const [plans, setPlans] = useState<AdminPlanTier[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}plans`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_PLANS;
-  });
-
-  const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}logs`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_AUDIT_LOGS;
-  });
-
-  const [exercises, setExercises] = useState<AdminExerciseItem[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}exercises`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_EXERCISES;
-  });
-
-  const [settings, setSettings] = useState<PlatformSettingsData>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(`${STORAGE_KEY_PREFIX}settings`);
-      if (saved) {
-        try { return JSON.parse(saved); } catch {}
-      }
-    }
-    return INITIAL_SETTINGS;
-  });
-
+  const [gyms, setGyms] = useState<AdminGym[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [plans, setPlans] = useState<AdminPlanTier[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
+  const [exercises, setExercises] = useState<AdminExerciseItem[]>([]);
+  const [foods, setFoods] = useState<AdminFoodItem[]>([]);
+  const [muscleGroups, setMuscleGroups] = useState<MuscleGroup[]>([]);
+  const [equipmentTypes, setEquipmentTypes] = useState<EquipmentType[]>([]);
+  const [settings, setSettings] = useState<PlatformSettingsData>(DEFAULT_SETTINGS);
+  const [overview, setOverview] = useState<AdminOverviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Persist updates to localStorage
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}gyms`, JSON.stringify(gyms));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}users`, JSON.stringify(users));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}subs`, JSON.stringify(subscriptions));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}plans`, JSON.stringify(plans));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}logs`, JSON.stringify(auditLogs));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}exercises`, JSON.stringify(exercises));
-      localStorage.setItem(`${STORAGE_KEY_PREFIX}settings`, JSON.stringify(settings));
-    }
-  }, [gyms, users, subscriptions, plans, auditLogs, exercises, settings]);
+  const subscriptions: AdminSubscription[] = useMemo(
+    () =>
+      gyms.map((g) => ({
+        id: g.id,
+        gymId: g.id,
+        gymName: g.name,
+        plan: g.plan,
+        amount: g.amountMonthly,
+        status: g.status,
+        billingCycle: (g.billingCycle as 'Monthly' | 'Annual') || 'Monthly',
+        nextRenewal: g.nextRenewal,
+        lastPaymentDate: g.createdAt || '—',
+      })),
+    [gyms],
+  );
 
-  // Fetch actual live users from database on load
+  const refreshUsers = useCallback(async () => {
+    const dbUsers = await api.getAdminUsers();
+    setUsers(dbUsers);
+  }, []);
+
+  const refreshGyms = useCallback(async () => {
+    const dbGyms = await api.getAdminGyms();
+    setGyms(dbGyms);
+  }, []);
+
+  const refreshAuditLogs = useCallback(async () => {
+    const dbLogs = await api.getAdminAuditLogs();
+    setAuditLogs(dbLogs);
+  }, []);
+
+  const refreshOverview = useCallback(async (range = '30d') => {
+    const ov = await api.getAdminOverview(range);
+    setOverview(ov);
+  }, []);
+
+  const fetchAdminPayload = useCallback(async () => {
+    const [
+      ov,
+      dbGyms,
+      dbUsers,
+      dbPlans,
+      dbLogs,
+      dbExercises,
+      dbFoods,
+      dbMuscles,
+      dbEquipments,
+      dbSettings,
+    ] = await Promise.all([
+      api.getAdminOverview('30d'),
+      api.getAdminGyms(),
+      api.getAdminUsers(),
+      api.getAdminPlans(),
+      api.getAdminAuditLogs(),
+      api.getAdminExercises(),
+      api.getAdminFoods(),
+      api.getMuscleGroups(),
+      api.getEquipmentTypes(),
+      api.getAdminSettings(),
+    ]);
+    setOverview(ov);
+    setGyms(dbGyms);
+    setUsers(dbUsers);
+    setPlans(dbPlans);
+    setAuditLogs(dbLogs);
+    setExercises(dbExercises);
+    setFoods(dbFoods);
+    setMuscleGroups(Array.isArray(dbMuscles) ? dbMuscles : []);
+    setEquipmentTypes(Array.isArray(dbEquipments) ? dbEquipments : []);
+    setSettings(dbSettings);
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await fetchAdminPayload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load admin platform data.');
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchAdminPayload]);
+
   useEffect(() => {
-    let isMounted = true;
-    api.getAdminUsers()
-      .then((dbUsers) => {
-        if (isMounted && Array.isArray(dbUsers) && dbUsers.length > 0) {
+    let active = true;
+    if (typeof window !== 'undefined') {
+      for (const k of LEGACY_STORAGE_KEYS) {
+        localStorage.removeItem(k);
+      }
+    }
+    Promise.all([
+      api.getAdminOverview('30d'),
+      api.getAdminGyms(),
+      api.getAdminUsers(),
+      api.getAdminPlans(),
+      api.getAdminAuditLogs(),
+      api.getAdminExercises(),
+      api.getAdminFoods(),
+      api.getMuscleGroups(),
+      api.getEquipmentTypes(),
+      api.getAdminSettings(),
+    ])
+      .then(
+        ([
+          ov,
+          dbGyms,
+          dbUsers,
+          dbPlans,
+          dbLogs,
+          dbExercises,
+          dbFoods,
+          dbMuscles,
+          dbEquipments,
+          dbSettings,
+        ]) => {
+          if (!active) return;
+          setOverview(ov);
+          setGyms(dbGyms);
           setUsers(dbUsers);
+          setPlans(dbPlans);
+          setAuditLogs(dbLogs);
+          setExercises(dbExercises);
+          setFoods(dbFoods);
+          setMuscleGroups(Array.isArray(dbMuscles) ? dbMuscles : []);
+          setEquipmentTypes(Array.isArray(dbEquipments) ? dbEquipments : []);
+          setSettings(dbSettings);
+        },
+      )
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Failed to load admin platform data.');
         }
       })
-      .catch((err) => {
-        // Fall back to INITIAL_USERS which are seeded with actual database records
-        console.warn('Could not query /api/admin/users/, using active database seeds:', err);
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, []);
 
-  const addAuditLog = (action: string, details: string, resourceType?: string, resourceId?: string) => {
-    const now = new Date();
-    const formatted = now.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-
-    const newLog: AdminAuditLog = {
-      id: `log-${Date.now()}`,
-      timestamp: formatted,
-      adminName: 'Admin User',
-      adminEmail: 'admin@fitlog.app',
-      action,
-      details,
-      ipAddress: '192.168.1.1',
-      resourceType,
-      resourceId,
-    };
-
-    setAuditLogs((prev) => [newLog, ...prev]);
+  const addGym: AdminContextType['addGym'] = async (payload) => {
+    const created = await api.createAdminGym(payload);
+    setGyms((prev) => [created, ...prev]);
+    await Promise.all([refreshAuditLogs(), refreshOverview(), refreshUsers()]);
+    return created;
   };
 
-  const addGym = (newGymData: Omit<AdminGym, 'id' | 'membersCount'>) => {
-    const id = `gym-${Date.now()}`;
-    const gym: AdminGym = {
-      ...newGymData,
-      id,
-      membersCount: 1,
-    };
-
-    setGyms((prev) => [gym, ...prev]);
-
-    // Also add to subscriptions
-    const sub: AdminSubscription = {
-      id: `sub-${Date.now()}`,
-      gymId: id,
-      gymName: gym.name,
-      plan: gym.plan,
-      amount: gym.amountMonthly,
-      status: gym.status,
-      billingCycle: 'Monthly',
-      nextRenewal: gym.nextRenewal,
-      lastPaymentDate: 'Just now',
-    };
-    setSubscriptions((prev) => [sub, ...prev]);
-
-    addAuditLog('Add gym', gym.name, 'Gym', id);
+  const updateGymStatus = async (id: string, status: GymStatus, reason?: string) => {
+    const updated = await api.updateAdminGym(id, { status, reason });
+    setGyms((prev) => prev.map((g) => (g.id === id ? updated : g)));
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
   };
 
-  const updateGymStatus = (id: string, status: GymStatus, reason?: string) => {
-    const target = gyms.find((g) => g.id === id);
-    if (!target) return;
-
-    setGyms((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, status } : g))
-    );
-
-    setSubscriptions((prev) =>
-      prev.map((s) => (s.gymId === id ? { ...s, status } : s))
-    );
-
-    const logAction = status === 'Suspended' ? 'Suspend gym' : `Update gym status (${status})`;
-    const detailMsg = reason ? `${target.name}: ${reason}` : target.name;
-    addAuditLog(logAction, detailMsg, 'Gym', id);
+  const updateGymPlan = async (id: string, plan: PlanTierName, reason?: string) => {
+    const updated = await api.updateAdminGym(id, { plan, reason });
+    setGyms((prev) => prev.map((g) => (g.id === id ? updated : g)));
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
   };
 
-  const deleteGym = (id: string) => {
-    const target = gyms.find((g) => g.id === id);
-    if (!target) return;
-
+  const deleteGym = async (id: string) => {
+    await api.deleteAdminGym(id);
     setGyms((prev) => prev.filter((g) => g.id !== id));
-    setSubscriptions((prev) => prev.filter((s) => s.gymId !== id));
-    addAuditLog('Delete gym', target.name, 'Gym', id);
+    await Promise.all([refreshAuditLogs(), refreshOverview(), refreshUsers()]);
   };
 
-  const updateUserStatus = (id: string, status: UserStatus, reason?: string) => {
-    const target = users.find((u) => u.id === id);
-    if (!target) return;
-
+  const updateUserStatus = async (id: string, status: UserStatus, reason?: string) => {
+    const updated = await api.updateAdminUserStatus(id, status, reason);
     setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, status } : u))
+      prev.map((u) => (u.id === id ? { ...u, status: updated.status as UserStatus } : u)),
     );
-
-    // Call backend endpoint to persist is_active change in DB
-    api.updateAdminUserStatus(id, status).catch(() => {});
-
-    const logAction = status === 'Active' ? 'Reactivate user' : `Update user (${status})`;
-    const detailMsg = reason ? `${target.email}: ${reason}` : target.email;
-    addAuditLog(logAction, detailMsg, 'User', id);
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
   };
 
-  const updateSubscriptionStatus = (id: string, status: GymStatus, reason?: string) => {
-    const target = subscriptions.find((s) => s.id === id);
-    if (!target) return;
-
-    setSubscriptions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status } : s))
-    );
-
-    if (target.gymId) {
-      setGyms((prev) => prev.map((g) => (g.id === target.gymId ? { ...g, status } : g)));
-    }
-
-    const logAction = status === 'Suspended' ? 'Cancel subscription' : `Update subscription (${status})`;
-    const detailMsg = reason ? `${target.gymName}: ${reason}` : target.gymName;
-    addAuditLog(logAction, detailMsg, 'Subscription', id);
+  const updateSubscriptionStatus = async (id: string, status: GymStatus, reason?: string) => {
+    await updateGymStatus(id, status, reason);
   };
 
-  const updatePlanTier = (id: string, updates: Partial<AdminPlanTier>) => {
-    const target = plans.find((p) => p.id === id);
-    if (!target) return;
-
-    setPlans((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
-    );
-
-    addAuditLog('Update feature', `${target.name} plan updated`, 'PlanTier', id);
+  const createPlanTier: AdminContextType['createPlanTier'] = async (payload) => {
+    const created = await api.createAdminPlan(payload as unknown as Record<string, unknown>);
+    setPlans((prev) => [...prev, created]);
+    await refreshAuditLogs();
+    return created;
   };
 
-  const addExercise = (exerciseData: Omit<AdminExerciseItem, 'id'>) => {
-    const id = `ex-${Date.now()}`;
-    const newEx: AdminExerciseItem = {
-      ...exerciseData,
-      id,
-    };
-    setExercises((prev) => [newEx, ...prev]);
-    addAuditLog('Add exercise', newEx.name, 'Exercise', id);
+  const updatePlanTier = async (id: string, updates: Partial<AdminPlanTier>) => {
+    const updated = await api.updateAdminPlan(id, updates as Record<string, unknown>);
+    setPlans((prev) => prev.map((p) => (p.id === id ? updated : p)));
+    await Promise.all([refreshAuditLogs(), refreshGyms(), refreshOverview()]);
   };
 
-  const updateExercise = (id: string, updates: Partial<AdminExerciseItem>) => {
-    const target = exercises.find((e) => e.id === id);
-    if (!target) return;
-
-    setExercises((prev) => prev.map((e) => (e.id === id ? { ...e, ...updates } : e)));
-    addAuditLog('Update exercise', target.name, 'Exercise', id);
+  const addExercise: AdminContextType['addExercise'] = async (exerciseData) => {
+    const created = await api.createAdminExercise(exerciseData);
+    setExercises((prev) => [created, ...prev].sort((a, b) => a.name.localeCompare(b.name)));
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
+    return created;
   };
 
-  const deleteExercise = (id: string) => {
-    const target = exercises.find((e) => e.id === id);
-    if (!target) return;
+  const updateExercise: AdminContextType['updateExercise'] = async (id, updates) => {
+    const updated = await api.updateAdminExercise(id, updates);
+    setExercises((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    await refreshAuditLogs();
+  };
+
+  const deleteExercise = async (id: string) => {
+    await api.deleteAdminExercise(id);
     setExercises((prev) => prev.filter((e) => e.id !== id));
-    addAuditLog('Delete content', `Exercise: ${target.name}`, 'Exercise', id);
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
   };
 
-  const updateSettings = (newSettings: Partial<PlatformSettingsData>) => {
-    setSettings((prev) => ({ ...prev, ...newSettings }));
-    addAuditLog('Update platform settings', 'General settings updated', 'Settings', 'global');
+  const addFood: AdminContextType['addFood'] = async (foodData) => {
+    const created = await api.createAdminFood(foodData);
+    setFoods((prev) => [created, ...prev].sort((a, b) => a.name.localeCompare(b.name)));
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
+    return created;
+  };
+
+  const updateFood: AdminContextType['updateFood'] = async (id, updates) => {
+    const updated = await api.updateAdminFood(id, updates as Record<string, unknown>);
+    setFoods((prev) => prev.map((f) => (f.id === id ? updated : f)));
+    await refreshAuditLogs();
+  };
+
+  const deleteFood = async (id: string) => {
+    await api.deleteAdminFood(id);
+    setFoods((prev) => prev.filter((f) => f.id !== id));
+    await Promise.all([refreshAuditLogs(), refreshOverview()]);
+  };
+
+  const updateSettings = async (newSettings: Partial<PlatformSettingsData>) => {
+    const updated = await api.updateAdminSettings(newSettings);
+    setSettings(updated);
+    await refreshAuditLogs();
+    return updated;
   };
 
   return (
@@ -320,20 +374,35 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         plans,
         auditLogs,
         exercises,
+        foods,
+        muscleGroups,
+        equipmentTypes,
         settings,
+        overview,
+        loading,
+        error,
         searchQuery,
         setSearchQuery,
+        refreshAll,
+        refreshUsers,
+        refreshGyms,
+        refreshAuditLogs,
+        refreshOverview,
         addGym,
         updateGymStatus,
+        updateGymPlan,
         deleteGym,
         updateUserStatus,
         updateSubscriptionStatus,
+        createPlanTier,
         updatePlanTier,
         addExercise,
         updateExercise,
         deleteExercise,
+        addFood,
+        updateFood,
+        deleteFood,
         updateSettings,
-        addAuditLog,
       }}
     >
       {children}

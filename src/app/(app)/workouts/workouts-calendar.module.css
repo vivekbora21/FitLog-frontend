@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   FitLog Pro — Workouts Calendar Atlas
+   Vibrant Nike × Strava aesthetic · Full Light & Dark mode support
+   ========================================================================== */
+
+.page {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 3rem;
+  box-sizing: border-box;
+}
+
+/* ---------- 1. Compact Kinetic Hero Banner ---------- */
+.heroBanner {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 1.75rem 2rem;
+  background: #04201C;
+  color: #FFFFFF;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  box-shadow: 0 22px 48px -20px rgba(4, 32, 28, 0.55);
+}
+
+.heroBg {
+  object-fit: cover;
+  object-position: center right;
+  opacity: 0.78;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, rgba(4, 29, 25, 0.95) 0%, rgba(5, 46, 38, 0.78) 52%, rgba(16, 185, 129, 0.16) 100%),
+    radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.28) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 680px;
+}
+
+.heroPills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.heroTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(163, 230, 53, 0.16);
+  border: 1px solid rgba(163, 230, 53, 0.35);
+  color: #D9F99D;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.heroStreakPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 9999px;
+  background: rgba(249, 115, 22, 0.24);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  color: #FED7AA;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.heroTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin: 0;
+  color: #FFFFFF;
+}
+
+.heroSub {
+  font-size: 0.88rem;
+  color: rgba(226, 232, 240, 0.88);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.heroNavLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.15rem;
+}
+
+.quickNavChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F8FAFC;
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.quickNavChip:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #A3E635;
+}
+
+.heroRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.heroPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.88rem 1.55rem;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #A3E635 0%, #34D399 100%);
+  color: #03221A;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -6px rgba(163, 230, 53, 0.5);
+  transition: all var(--transition-fast);
+}
+
+.heroPrimaryBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -6px rgba(163, 230, 53, 0.68);
+}
+
+.heroSecondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.52rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.heroSecondaryBtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- 2. Soft-Tinted Monthly KPI Strip ----------
+   Tile styling moved to the shared KpiTile component
+   (src/components/ui/KpiTile.module.css); only the grid wrapper stays here. */
+.kpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* ---------- 3. Main Split: Interactive Calendar + Animated Day Drawer ---------- */
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.surfaceCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.08), var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.calHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.calMonthTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.calMonthTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.calMonthSub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.calNavBtn {
+  height: 36px;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.calNavBtn:hover {
+  border-color: #10B981;
+  color: #059669;
+}
+
+.calFilterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.segGroup {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  border-radius: 10px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  gap: 0.15rem;
+}
+
+.segBtn {
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.segBtnActive {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legendSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.weekdayRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+  text-align: center;
+}
+
+.weekdayLbl {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding-bottom: 0.1rem;
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.dayTile {
+  position: relative;
+  height: 78px;
+  border-radius: 14px;
+  padding: 0.5rem 0.45rem;
+  border: 1.5px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+}
+
+.dayTile:hover {
+  transform: translateY(-2px);
+  border-color: #10B981;
+  box-shadow: 0 8px 18px -8px rgba(16, 185, 129, 0.35);
+}
+
+.dayOutside {
+  opacity: 0.28;
+  background: transparent;
+}
+
+.dayInactive {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-subtle);
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.dayFuture {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+/* Active heat intensity tiers */
+.dayActive1 {
+  background: linear-gradient(155deg, #ECFDF5 0%, #D1FAE5 100%);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #064E3B;
+}
+
+.dayActive2 {
+  background: linear-gradient(155deg, #A7F3D0 0%, #6EE7B7 100%);
+  border-color: rgba(5, 150, 105, 0.5);
+  color: #022C22;
+}
+
+.dayActive3 {
+  background: linear-gradient(155deg, #10B981 0%, #059669 100%);
+  border-color: #047857;
+  color: #FFFFFF;
+}
+
+:global(:root[data-theme='dark']) .dayActive1 {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.1));
+  color: #A7F3D0;
+}
+:global(:root[data-theme='dark']) .dayActive2 {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.42), rgba(5, 150, 105, 0.25));
+  color: #ECFDF5;
+}
+:global(:root[data-theme='dark']) .dayActive3 {
+  background: linear-gradient(155deg, #10B981, #047857);
+  color: #FFFFFF;
+}
+
+.dayDimmed {
+  opacity: 0.22;
+  filter: grayscale(0.6);
+}
+
+.dayToday {
+  box-shadow: 0 0 0 2.5px #A3E635, 0 6px 18px -6px rgba(163, 230, 53, 0.55);
+}
+
+.daySelected {
+  border-color: #059669 !important;
+  border-style: solid !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32), 0 12px 24px -8px rgba(16, 185, 129, 0.45) !important;
+  transform: translateY(-2px) scale(1.03);
+  z-index: 2;
+}
+
+.dayTopRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dayNum {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.prStar {
+  color: #F59E0B;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.dayVolBadge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.92;
+}
+
+.dayDots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dayDotActive {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dayDotInactive {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-bright);
+  opacity: 0.5;
+}
+
+.ratioBarWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.85rem;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ratioLabels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ratioTrack {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--track-subtle);
+  overflow: hidden;
+}
+
+.ratioFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #059669, #10B981, #A3E635);
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- 4. Selected-Day Animated History Panel ---------- */
+.detailPanel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.08), var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  max-height: 670px;
+  overflow-y: auto;
+}
+
+.detailHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.detailDateKicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #059669;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+:global(:root[data-theme='dark']) .detailDateKicker {
+  color: #34D399;
+}
+
+.detailDateTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin: 0.15rem 0 0;
+  letter-spacing: -0.025em;
+}
+
+.daySummaryStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.summaryPill {
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.summaryPillLbl {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.summaryPillVal {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.sessionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  background: linear-gradient(165deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+  border: 1px solid var(--border-subtle);
+}
+
+.sessionBlockHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.sessionBlockTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.sessionMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.notesQuote {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border-left: 3px solid #10B981;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.exerciseCard {
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.exHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.exNameGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.exOrderBadge {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exName {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.setTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.setTable th {
+  text-align: left;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 0.25rem 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.setTable td {
+  padding: 0.36rem 0.35rem;
+  color: var(--text-primary);
+  font-weight: 700;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.setTable tr:last-child td {
+  border-bottom: none;
+}
+
+.setTypePill {
+  display: inline-flex;
+  padding: 0.08rem 0.42rem;
+  border-radius: 9999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+}
+
+.setTypeWarmup {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+.setTypeDrop {
+  background: rgba(139, 92, 246, 0.16);
+  color: #6D28D9;
+}
+
+/* Inactive / Rest Day Empty Panel */
+.restState {
+  display: flex;
+  flex: 1;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.65rem;
+  padding: 2rem 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(165deg, var(--bg-surface-elevated), var(--bg-surface));
+  border: 1px dashed var(--border-bright);
+}
+
+.restIconCircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+}
+
+.restTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.restSub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  max-width: 30ch;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.restActions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.35rem;
+}
+
+/* ---------- 5. Bottom Analytics Split (Weekly Volume + Muscle Focus) ---------- */
+.analyticsSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.analyticsCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.1), var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.analyticsHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.analyticsTitle {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.analyticsSub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin: 0.1rem 0 0;
+}
+
+.chartWrap {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  display: flex;
+  align-items: center;
+}
+
+.chartTooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-bright);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+  z-index: 20;
+  transform: translate(-50%, -115%);
+  white-space: nowrap;
+}
+
+.muscleList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.muscleRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.muscleTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.muscleName {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.muscleMeta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.muscleTrack {
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--track-subtle);
+  overflow: hidden;
+}
+
+.muscleFill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prMiniBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prMiniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 11px;
+  background: var(--bg-surface-elevated);
+  font-size: 0.76rem;
+}
+
+.prMiniName {
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prMiniVal {
+  font-weight: 800;
+  color: #D97706;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .analyticsSplit {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 6. Archive Toggle & Search ---------- */
+.archiveToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+
+.archiveToggle:hover {
+  border-color: #10B981;
+}
+
+.archiveBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.searchInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.archiveRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all var(--transition-fast);
+}
+
+.archiveRow:hover {
+  border-color: #10B981;
+  transform: translateX(3px);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1120px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .detailPanel {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .kpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .heroBanner {
+    padding: 1.35rem;
+  }
+
+  .heroRight {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .dayTile {
+    min-height: 58px;
+    padding: 0.35rem 0.2rem;
+    border-radius: 12px;
+  }
+
+  .dayVolBadge {
+    display: none;
+  }
+
+  .kpiStrip {
+    grid-template-columns: 1fr;
+  }
+}

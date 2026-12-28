@@ -216,7 +216,7 @@ export default function WebOnboardingPage() {
     if (user?.id) {
       localStorage.setItem(onboardingSkipKey(user.id), 'true');
     }
-    router.push('/app');
+    router.push('/dashboard');
   };
 
   const handleNext = () => {
@@ -303,7 +303,7 @@ export default function WebOnboardingPage() {
       }
 
       await refreshUser();
-      router.push('/app');
+      router.push('/dashboard');
     } catch (err: any) {
       console.error('Failed to complete onboarding:', err);
       alert('Unable to complete setup. Please check your network and try again.');

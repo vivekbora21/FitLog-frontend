@@ -3,7 +3,7 @@
 import React from 'react';
 import { Calendar, ArrowLeftRight, ArrowUpDown } from 'lucide-react';
 import { CheckpointRow } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 export type { CheckpointRow };
 

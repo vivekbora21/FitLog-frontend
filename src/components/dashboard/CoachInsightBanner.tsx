@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Sparkles, X } from 'lucide-react';
-import styles from '@/app/app/page.module.css';
+import styles from '@/app/(app)/page.module.css';
 
 interface CoachInsightBannerProps {
   insightText: string | null;

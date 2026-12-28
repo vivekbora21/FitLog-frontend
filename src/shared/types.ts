@@ -23,6 +23,9 @@ export interface GymMembership {
   gym_slug?: string;
   branch?: string | null;
   branch_name?: string | null;
+  membership_plan?: string | null;
+  membership_plan_name?: string | null;
+  membership_plan_price_inr?: number | null;
   role: 'OWNER' | 'TRAINER' | 'MEMBER';
   status: GymMembershipStatus;
   join_method?: GymMembershipJoinMethod;
@@ -620,7 +623,67 @@ export interface Gym {
   members_count: number;
   // Instant self-join (true, default) vs. owner-approved join requests (false).
   allow_open_join: boolean;
+  status?: 'ACTIVE' | 'TRIAL' | 'PAST_DUE' | 'SUSPENDED';
+  plan?: 'STARTER' | 'GROWTH' | 'PRO';
   created_at: string;
+}
+
+export interface GymMembershipPlan {
+  id: string;
+  gym: string;
+  name: string;
+  description: string;
+  price_inr: number;
+  duration_days: number;
+  duration_label: string;
+  features: string[];
+  is_active: boolean;
+  members_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GymCheckIn {
+  id: string;
+  gym: string;
+  branch?: string | null;
+  branch_name?: string | null;
+  membership: string;
+  member_name: string;
+  member_email: string;
+  checked_in_at: string;
+  checked_out_at?: string | null;
+  recorded_by?: string | null;
+  recorded_by_name?: string | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface GymAnalyticsResponse {
+  days: number;
+  kpi: {
+    active_members: number;
+    suspended_members: number;
+    removed_members: number;
+    total_trainers: number;
+    active_trainers: number;
+    pending_invitations: number;
+    pending_join_requests: number;
+    todays_checkins: number;
+    currently_checked_in: number;
+    checkins_in_period: number;
+    new_members_in_period: number;
+    workouts_completed_in_period: number;
+    assigned_completion_rate: number;
+    estimated_monthly_revenue_inr: number;
+    plans_assigned_count: number;
+    member_retention_rate: number;
+  };
+  member_growth: { month: string; members: number }[];
+  membership_status: { label: string; count: number }[];
+  weekly_activity: { day: string; date: string; completed: number; scheduled: number; checkins: number }[];
+  plan_mix: { plan_id: string | null; plan: string; count: number; price_inr: number; monthly_revenue_inr: number }[];
+  trainer_utilization: { id: string; name: string; status: string; active_clients: number; assigned_workouts: number; completed_workouts: number }[];
 }
 
 export type OpeningHoursDay = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
@@ -856,14 +919,71 @@ export interface DashboardStats {
   };
   weekly_review?: WeeklyReviewRow[];
   weekly_health?: WeeklyHealth;
+  weekly_snapshots?: WeeklySnapshot[];
+  strength_progression?: Record<'4w' | '8w' | '12w', StrengthProgressionItem[]>;
+  muscle_breakdown_30d?: MuscleBreakdown30dEntry[];
   journey_pacing?: JourneyPacingData;
   adherence?: DashboardAdherence;
   trends?: {
-    weight: { date: string; label: string; weight_kg: number; waist_cm: number | null }[];
+    weight: { date: string; label: string; weight_kg: number; rolling_avg_7d?: number; waist_cm: number | null }[];
     volume: JourneyVolumeTrendPoint[];
-    nutrition: { date: string; label: string; calories: number; calories_target: number; protein: number; protein_target: number }[];
+    nutrition: {
+      date: string;
+      label: string;
+      calories: number;
+      calories_target: number;
+      protein: number;
+      protein_target: number;
+      carbs?: number;
+      carbs_target?: number;
+      fat?: number;
+      fat_target?: number;
+    }[];
     calories_burned: { date: string; label: string; calories_burned: number }[];
   };
+}
+
+export interface StrengthProgressionItem {
+  exercise: string;
+  muscle: string;
+  curr_max_weight: number;
+  prev_max_weight: number | null;
+  curr_e1rm: number;
+  prev_e1rm: number | null;
+  curr_volume: number;
+  prev_volume: number | null;
+  curr_sets: number;
+  is_pr: boolean;
+}
+
+export interface MuscleBreakdown30dEntry {
+  muscle: string;
+  sets: number;
+  volume_kg: number;
+  percent: number;
+}
+
+export interface WeeklySnapshotMetric {
+  actual: number | null;
+  target: number;
+  percent: number;
+  is_daily_avg?: boolean;
+}
+
+export interface WeeklySnapshot {
+  week_offset: number;
+  label: string;
+  start: string;
+  end: string;
+  is_current: boolean;
+  workouts: WeeklySnapshotMetric;
+  cardio: WeeklySnapshotMetric;
+  calories_burned: WeeklySnapshotMetric;
+  calories: WeeklySnapshotMetric;
+  protein: WeeklySnapshotMetric;
+  water: WeeklySnapshotMetric;
+  steps: WeeklySnapshotMetric;
+  sleep: WeeklySnapshotMetric;
 }
 
 export interface PlanState {
@@ -1424,6 +1544,7 @@ export interface JourneyVolumeTrendPoint {
   title: string;
   volume_kg: number;
   duration_min: number;
+  calories_burned?: number;
 }
 
 export interface JourneyMuscleBreakdownEntry {

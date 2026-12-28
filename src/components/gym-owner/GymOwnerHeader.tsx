@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Bell, ChevronDown, Menu, X, Settings, UserCircle, LogOut } from 'lucide-react';
+import { api } from '@/lib/api';
+import { Notification } from '@/lib/types';
+import { formatRelativeTime } from '@/lib/date';
 import { useAuth } from '@/lib/authContext';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './GymOwnerHeader.module.css';
@@ -12,19 +15,47 @@ interface GymOwnerHeaderProps {
   onToggleSidebar: () => void;
 }
 
-const NOTIFICATIONS = [
-  { id: 1, title: 'Membership expiring', body: 'Neha Kapoor’s Premium plan expires in 3 days' },
-  { id: 2, title: 'New member signup', body: 'A new member joined via the front desk' },
-];
-
 export const GymOwnerHeader: React.FC<GymOwnerHeaderProps> = ({ onToggleSidebar }) => {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const notifRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    api.getNotifications()
+      .then((res) => {
+        if (active) setNotifications(res.results || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  const handleMarkRead = async (id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+    try {
+      await api.markNotificationRead(id);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    try {
+      await api.markAllNotificationsRead();
+    } catch {
+      // Ignore
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -75,21 +106,62 @@ export const GymOwnerHeader: React.FC<GymOwnerHeaderProps> = ({ onToggleSidebar 
         <div ref={notifRef} style={{ position: 'relative' }}>
           <button className={styles.iconButton} onClick={() => setNotificationsOpen((p) => !p)} aria-label="Notifications">
             <Bell size={18} />
-            <span className={styles.notificationDot} />
+            {unreadCount > 0 && <span className={styles.notificationDot} />}
           </button>
 
           {notificationsOpen && (
-            <div className={styles.dropdownMenu} style={{ width: 300 }}>
-              <div className={styles.menuHeader}>
-                <div className={styles.menuHeaderTitle}>Notifications</div>
-                <div className={styles.menuHeaderEmail}>{NOTIFICATIONS.length} unread</div>
-              </div>
-              {NOTIFICATIONS.map((n) => (
-                <div key={n.id} style={{ padding: '0.5rem 0.75rem' }}>
-                  <p style={{ fontWeight: 600, fontSize: '0.8125rem', color: 'var(--text-primary)' }}>{n.title}</p>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{n.body}</p>
+            <div className={styles.dropdownMenu} style={{ width: 320, maxHeight: 360, overflowY: 'auto' }}>
+              <div className={styles.menuHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <div className={styles.menuHeaderTitle}>Notifications</div>
+                  <div className={styles.menuHeaderEmail}>{unreadCount} unread</div>
                 </div>
-              ))}
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--color-primary)',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Mark all read
+                  </button>
+                )}
+              </div>
+              {notifications.length === 0 ? (
+                <div style={{ padding: '1rem 0.75rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  No notifications yet.
+                </div>
+              ) : (
+                notifications.slice(0, 10).map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => handleMarkRead(n.id)}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      background: n.is_read ? 'transparent' : 'rgba(15, 118, 110, 0.06)',
+                      border: 'none',
+                      borderBottom: '1px solid var(--border-subtle)',
+                      padding: '0.6rem 0.75rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <p style={{ fontWeight: n.is_read ? 500 : 600, fontSize: '0.8125rem', color: 'var(--text-primary)' }}>
+                      {n.message}
+                    </p>
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                      {formatRelativeTime(n.created_at)}
+                    </p>
+                  </button>
+                ))
+              )}
             </div>
           )}
         </div>

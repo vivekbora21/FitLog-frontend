@@ -5,11 +5,37 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/authContext';
 import { api } from '@/lib/api';
 import { Gym } from '@/lib/types';
-import { GymOwnerProvider } from '@/components/gym-owner/gymOwnerContext';
+import { GymOwnerProvider, useGymOwner } from '@/components/gym-owner/gymOwnerContext';
 import { GymOwnerToastProvider } from '@/components/gym-owner/Toast';
 import { GymOwnerSidebar } from '@/components/gym-owner/GymOwnerSidebar';
 import { GymOwnerHeader } from '@/components/gym-owner/GymOwnerHeader';
 import styles from './gym-owner.module.css';
+
+const GymStatusBanner: React.FC = () => {
+  const { gymProfile } = useGymOwner();
+  if (!gymProfile || gymProfile.status === 'ACTIVE' || gymProfile.status === 'TRIAL' || !gymProfile.status) {
+    return null;
+  }
+  const isSuspended = gymProfile.status === 'SUSPENDED';
+  return (
+    <div
+      style={{
+        marginBottom: '1rem',
+        padding: '0.75rem 1rem',
+        borderRadius: 'var(--radius-md)',
+        background: isSuspended ? 'rgba(225, 29, 72, 0.1)' : 'rgba(217, 119, 6, 0.1)',
+        border: `1px solid ${isSuspended ? 'rgba(225, 29, 72, 0.35)' : 'rgba(217, 119, 6, 0.35)'}`,
+        color: isSuspended ? '#BE123C' : '#B45309',
+        fontSize: '0.85rem',
+        fontWeight: 500,
+      }}
+    >
+      {isSuspended
+        ? 'Your gym is currently suspended by a platform administrator. Contact support for assistance.'
+        : 'Your gym subscription is marked past due. Contact support to restore good standing.'}
+    </div>
+  );
+};
 
 export default function GymOwnerLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -27,7 +53,7 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
       return;
     }
     if (user.role !== 'GYM_OWNER') {
-      router.replace('/app');
+      router.replace('/dashboard');
       return;
     }
 
@@ -96,7 +122,10 @@ export default function GymOwnerLayout({ children }: { children: React.ReactNode
           />
           <div className={`${styles.mainContentWrap} ${isCollapsed ? styles.mainContentWrapCollapsed : ''}`}>
             <GymOwnerHeader onToggleSidebar={handleToggleSidebar} />
-            <main className={styles.mainContent}>{children}</main>
+            <main className={styles.mainContent}>
+              <GymStatusBanner />
+              {children}
+            </main>
           </div>
         </div>
       </GymOwnerToastProvider>

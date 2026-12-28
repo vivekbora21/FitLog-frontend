@@ -23,11 +23,13 @@ interface FormState {
   country: string;
   state: string;
   postal_code: string;
+  allow_open_join: boolean;
 }
 
 const emptyForm = (): FormState => ({
   name: '', description: '', address: '', city: '', phone: '', email: '', logo_url: '',
   business_type: BUSINESS_TYPES[0], website: '', country: 'India', state: '', postal_code: '',
+  allow_open_join: true,
 });
 
 const CompletionRing: React.FC<{ percent: number }> = ({ percent }) => {
@@ -83,6 +85,7 @@ export const GymProfileTab: React.FC = () => {
       country: gymProfile.country || 'India',
       state: gymProfile.state ?? '',
       postal_code: gymProfile.postal_code ?? '',
+      allow_open_join: gymProfile.allow_open_join ?? true,
     });
     setErrors({});
     setGeneralError(null);
@@ -94,7 +97,7 @@ export const GymProfileTab: React.FC = () => {
     void Promise.resolve().then(() => resetForm());
   }, [gymProfile]);
 
-  const handleChange = (field: keyof FormState, value: string) => {
+  const handleChange = (field: keyof FormState, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (field === 'logo_url') setLogoBroken(false);
   };
@@ -132,6 +135,7 @@ export const GymProfileTab: React.FC = () => {
         country: form.country,
         state: form.state,
         postal_code: form.postal_code.trim(),
+        allow_open_join: form.allow_open_join,
       });
       showToast('Gym profile updated');
     } catch (err: any) {
@@ -169,8 +173,17 @@ export const GymProfileTab: React.FC = () => {
               <p className={styles.cardSubtitle}>Basic information about your gym and brand.</p>
             </div>
             <div className={styles.statusPillRow}>
-              <Badge variant="emerald" size="sm">
-                <span className={styles.statusDot} /> Active
+              <Badge
+                variant={
+                  gymProfile?.status === 'SUSPENDED'
+                    ? 'rose'
+                    : gymProfile?.status === 'PAST_DUE' || gymProfile?.status === 'TRIAL'
+                      ? 'amber'
+                      : 'emerald'
+                }
+                size="sm"
+              >
+                <span className={styles.statusDot} /> {gymProfile?.status || 'ACTIVE'}
               </Badge>
               <span>Business status</span>
             </div>
@@ -321,6 +334,19 @@ export const GymProfileTab: React.FC = () => {
                 </div>
                 {errors.address && <span className={styles.fieldError}>{errors.address}</span>}
               </div>
+            </div>
+
+            <div className={uiStyles.inputGroup} style={{ marginTop: '0.5rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+                <input
+                  type="checkbox"
+                  checked={form.allow_open_join}
+                  onChange={(e) => handleChange('allow_open_join', e.target.checked)}
+                />
+                <span>
+                  <strong>Allow open self-join</strong> — when unchecked, new members must be approved via Join Requests before joining.
+                </span>
+              </label>
             </div>
 
             <div className={styles.formActions}>

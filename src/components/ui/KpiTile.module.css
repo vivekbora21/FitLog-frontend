@@ -1,0 +1,166 @@
+/* Shared soft-tinted metric tile used by the Dashboard and Workouts pages.
+   One implementation keeps both pages' KPI strips visually identical. */
+
+.tile {
+  border-radius: 22px;
+  padding: 1.2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.22);
+}
+
+/* Applied when the tile has no onClick — purely informational, so it
+   shouldn't invite a hover/press interaction it can't fulfil. */
+.static {
+  cursor: default;
+}
+
+.static:hover {
+  transform: none;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+}
+
+.tintEmerald {
+  background: linear-gradient(155deg, #ECFDF5 0%, #D1FAE5 100%);
+  border-color: rgba(16, 185, 129, 0.26);
+}
+
+.tintCoral {
+  background: linear-gradient(155deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-color: rgba(249, 115, 22, 0.26);
+}
+
+.tintSky {
+  background: linear-gradient(155deg, #F0F9FF 0%, #E0F2FE 100%);
+  border-color: rgba(14, 165, 233, 0.26);
+}
+
+.tintViolet {
+  background: linear-gradient(155deg, #F5F3FF 0%, #EDE9FE 100%);
+  border-color: rgba(139, 92, 246, 0.26);
+}
+
+:global(:root[data-theme='dark']) .tintEmerald {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.06) 100%);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+:global(:root[data-theme='dark']) .tintCoral {
+  background: linear-gradient(155deg, rgba(249, 115, 22, 0.16) 0%, rgba(249, 115, 22, 0.06) 100%);
+  border-color: rgba(249, 115, 22, 0.3);
+}
+:global(:root[data-theme='dark']) .tintSky {
+  background: linear-gradient(155deg, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0.06) 100%);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+:global(:root[data-theme='dark']) .tintViolet {
+  background: linear-gradient(155deg, rgba(139, 92, 246, 0.16) 0%, rgba(139, 92, 246, 0.06) 100%);
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.iconBox {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+:global(:root[data-theme='dark']) .iconBox {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.valueRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.value {
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
+  font-size: 1.95rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+.unit {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 0.22rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.deltaGood {
+  color: #047857;
+  font-weight: 800;
+}
+
+:global(:root[data-theme='dark']) .deltaGood {
+  color: #6EE7B7;
+}
+
+.deltaNeutral {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.barTrack {
+  width: 100%;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+:global(:root[data-theme='dark']) .barTrack {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}

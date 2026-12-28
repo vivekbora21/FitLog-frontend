@@ -4,29 +4,50 @@ export type UserRole = 'Member' | 'Trainer' | 'Gym Owner' | 'Super Admin';
 export type PlanTierName = 'Starter' | 'Growth' | 'Pro';
 export type BillingCycle = 'Monthly' | 'Annual';
 
+export interface AdminGymBranch {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  isMain: boolean;
+  isActive: boolean;
+}
+
 export interface AdminGym {
   id: string;
   name: string;
+  slug?: string;
   city: string;
   ownerName: string;
   ownerEmail?: string;
   plan: PlanTierName;
+  planCode?: string;
   membersCount: number;
+  trainersCount?: number;
+  branchesCount?: number;
   status: GymStatus;
+  statusCode?: string;
   nextRenewal: string;
+  nextRenewalIso?: string;
   amountMonthly: number;
+  billingCycle?: string;
   address?: string;
   phone?: string;
+  email?: string;
+  allowOpenJoin?: boolean;
+  createdAt?: string;
+  branches?: AdminGymBranch[];
 }
 
 export interface AdminUser {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   role: UserRole;
   dbRole?: string;
   gymName: string;
-  gymId?: string;
+  gymId?: string | null;
   isPremium: boolean;
   status: UserStatus;
   joinedDate?: string;
@@ -58,7 +79,8 @@ export interface PlanFeatureEntitlement {
 
 export interface AdminPlanTier {
   id: string;
-  name: PlanTierName;
+  code?: string;
+  name: PlanTierName | string;
   priceMonthly: number;
   subtitle: string;
   popular?: boolean;
@@ -74,24 +96,46 @@ export interface AdminPlanTier {
 export interface AdminAuditLog {
   id: string;
   timestamp: string;
+  createdAtIso?: string;
   adminName: string;
   adminEmail: string;
   action: string;
+  actionCode?: string;
   details: string;
   ipAddress: string;
   resourceType?: string;
   resourceId?: string;
+  gymName?: string | null;
   rawPayload?: Record<string, unknown>;
 }
 
 export interface AdminExerciseItem {
   id: string;
   name: string;
+  slug?: string;
   category: string;
   muscleGroup: string;
+  primaryMuscleId?: string;
+  primaryMuscleSlug?: string;
   equipment: string;
+  equipmentId?: string;
+  instructions?: string;
+  videoUrl?: string;
+  metValue?: number | null;
   status: 'Active' | 'Inactive';
   difficulty?: string;
+}
+
+export interface AdminFoodItem {
+  id: string;
+  name: string;
+  servingLabel: string;
+  servingGrams?: number | null;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  status: 'Active' | 'Inactive';
 }
 
 export interface PlatformSettingsData {
@@ -103,6 +147,35 @@ export interface PlatformSettingsData {
   allowRegistrations: boolean;
   enforceMFA: boolean;
   sessionTimeoutMinutes: number;
+  brandPrimaryColor?: string;
+  emailFromName?: string;
+  razorpayWebhookUrl?: string;
+}
+
+export interface AdminOverviewData {
+  range: string;
+  kpis: {
+    mrr: number;
+    arr: number;
+    activeGyms: number;
+    totalGyms: number;
+    trialGyms: number;
+    suspendedGyms: number;
+    totalUsers: number;
+    activeUsers: number;
+    premiumUsers: number;
+    freeUsers: number;
+    newUsersInRange: number;
+    newGymsInRange: number;
+    workoutsInRange: number;
+    totalWorkouts: number;
+    totalMeals: number;
+    totalExercises: number;
+    totalFoods: number;
+  };
+  planDistribution: Array<{ name: string; count: number; color: string }>;
+  growthSeries: Array<{ label: string; users: number; gyms: number; workouts: number }>;
+  recentActivity: AdminAuditLog[];
 }
 
 export interface AdminUserDetail {

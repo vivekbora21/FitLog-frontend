@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { api } from '@/lib/api';
 import { BodyMeasurement } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 function localDateKey(date = new Date()): string {
   const y = date.getFullYear();

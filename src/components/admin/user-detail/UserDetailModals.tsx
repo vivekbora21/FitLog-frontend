@@ -27,6 +27,9 @@ interface AssignGymFormState {
 interface UserDetailModalsProps {
   profileData: AdminUserDetail;
   gyms: AdminGym[];
+  isSelf?: boolean;
+  submitting?: boolean;
+  modalError?: string | null;
   editModalOpen: boolean;
   onCloseEdit: () => void;
   editForm: EditFormState;
@@ -53,6 +56,9 @@ interface UserDetailModalsProps {
 export function UserDetailModals({
   profileData,
   gyms,
+  isSelf = false,
+  submitting = false,
+  modalError = null,
   editModalOpen,
   onCloseEdit,
   editForm,
@@ -92,6 +98,11 @@ export function UserDetailModals({
 
             <form onSubmit={onSaveEdit}>
               <div className={styles.modalBody}>
+                {modalError && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '6px', padding: '0.65rem 0.75rem', fontSize: '0.8125rem', color: '#B91C1C' }}>
+                    {modalError}
+                  </div>
+                )}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>Full Name</label>
                   <input
@@ -131,6 +142,7 @@ export function UserDetailModals({
                   <select
                     className={styles.formInput}
                     value={editForm.platformRole}
+                    disabled={isSelf}
                     onChange={(e) => setEditForm({ ...editForm, platformRole: e.target.value })}
                   >
                     <option value="Member">Member</option>
@@ -138,15 +150,18 @@ export function UserDetailModals({
                     <option value="Gym Owner">Gym Owner</option>
                     <option value="Super Admin">Super Admin</option>
                   </select>
+                  {isSelf && (
+                    <span className={styles.formHelp}>You cannot remove your own Super Admin role.</span>
+                  )}
                 </div>
               </div>
 
               <div className={styles.modalFooter}>
-                <Button variant="secondary" type="button" onClick={onCloseEdit}>
+                <Button variant="secondary" type="button" onClick={onCloseEdit} disabled={submitting}>
                   Cancel
                 </Button>
-                <Button variant="primary" type="submit">
-                  Save Changes
+                <Button variant="primary" type="submit" disabled={submitting}>
+                  {submitting ? 'Saving...' : 'Save Changes'}
                 </Button>
               </div>
             </form>
@@ -335,6 +350,11 @@ export function UserDetailModals({
 
             <form onSubmit={onConfirmAssignGym}>
               <div className={styles.modalBody}>
+                {modalError && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '6px', padding: '0.65rem 0.75rem', fontSize: '0.8125rem', color: '#B91C1C' }}>
+                    {modalError}
+                  </div>
+                )}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>Select Gym</label>
                   <select
@@ -367,11 +387,11 @@ export function UserDetailModals({
               </div>
 
               <div className={styles.modalFooter}>
-                <Button variant="secondary" type="button" onClick={onCloseAssignGym}>
+                <Button variant="secondary" type="button" onClick={onCloseAssignGym} disabled={submitting}>
                   Cancel
                 </Button>
-                <Button variant="primary" type="submit" disabled={!assignGymForm.gymId}>
-                  Confirm Link
+                <Button variant="primary" type="submit" disabled={!assignGymForm.gymId || submitting}>
+                  {submitting ? 'Linking...' : 'Confirm Link'}
                 </Button>
               </div>
             </form>

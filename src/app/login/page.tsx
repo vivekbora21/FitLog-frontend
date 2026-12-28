@@ -124,7 +124,7 @@ export default function LoginPage() {
       if (!skipped && needsOnboarding(loggedUser.profile)) {
         router.replace('/onboarding');
       } else {
-        router.replace('/app');
+        router.replace('/dashboard');
       }
     } catch (err: any) {
       const { generalMessage, fieldErrors: serverFieldErrors } = parseBackendError(err);

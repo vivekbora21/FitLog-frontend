@@ -27,7 +27,7 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
       if (!skipped && needsOnboarding(user.profile)) {
         router.replace('/onboarding');
       } else {
-        router.replace('/app');
+        router.replace('/dashboard');
       }
     }
   }, [loading, user, router]);

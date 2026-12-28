@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, CreditCard, Crown, Download, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CreditCard, Crown, ShieldCheck } from 'lucide-react';
 import type { AdminUserDetail } from '@/components/admin/adminTypes';
 import { Button } from '@/components/ui/Button';
 import styles from '@/app/admin/users/[id]/profile.module.css';
@@ -139,13 +139,7 @@ export function UserSubscriptionsTab({
                       <span className={styles.badgeSmallGreen}>{inv.status}</span>
                     </td>
                     <td style={{ textAlign: 'right' }}>
-                      <button
-                        className={styles.smallEditBtn}
-                        onClick={() => alert(`Downloading receipt for ${inv.id}`)}
-                      >
-                        <Download size={13} style={{ marginRight: '0.25rem' }} />
-                        PDF
-                      </button>
+                      <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Recorded</span>
                     </td>
                   </tr>
                 ))}

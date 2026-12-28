@@ -1,12 +1,27 @@
-/* This is the member app's sidebar — kept on the shared .app-sidebar white
-   background intentionally, as the default/home portal next to Admin's
-   slate tint and Gym Owner's emerald tint. */
+/* Dark Emerald Member Sidebar (#062D2A) — FitLog Pro Intelligence Theme */
+
+.memberSidebarDark {
+  background: linear-gradient(180deg, #062D2A 0%, #052522 58%, #041C1A 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #E2E8F0;
+}
+
+.memberSidebarDark :global(.sidebar-edge-toggle-btn) {
+  background: #0A3A35;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #D1FAE5;
+}
+
+.memberSidebarDark :global(.sidebar-edge-toggle-btn:hover) {
+  background: #16A34A;
+  color: #FFFFFF;
+}
 
 .header {
   height: var(--header-height, 64px);
   box-sizing: border-box;
-  padding: 0 1rem 0 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 1rem 0 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -22,69 +37,69 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  background: linear-gradient(135deg, #22C55E 0%, #0EA5A0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
   cursor: pointer;
-  transition: transform var(--transition-fast);
+  transition: transform 160ms ease;
 }
 
 .logoCollapsed:hover {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .brandLink {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   text-decoration: none;
 }
 
 .brandIcon {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: var(--color-primary);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #22C55E 0%, #0EA5A0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px var(--color-primary-glow);
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
 }
 
 .brandTitle {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-outfit), 'Outfit', sans-serif;
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: #FFFFFF;
 }
 
 .proBadge {
-  font-size: 0.65rem;
-  font-weight: 750;
-  letter-spacing: 0.05em;
-  padding: 0.15rem 0.45rem;
-  border-radius: 9999px;
-  border: 1px solid var(--color-primary-tint-border);
-  color: var(--color-primary);
-  background: var(--color-primary-tint);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #4ADE80;
+  background: rgba(34, 197, 94, 0.14);
 }
 
 .navList {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0.75rem 0.75rem;
+  padding: 0.65rem 0.65rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 2px;
 }
 
 .navListCollapsed {
-  padding: 0.75rem 0.4rem;
+  padding: 0.65rem 0.35rem;
 }
 
 .navItem {
@@ -92,30 +107,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0.55rem 0.75rem;
-  border-radius: 8px;
-  font-size: 0.875rem;
+  padding: 0.5rem 0.72rem;
+  border-radius: 9px;
+  font-size: 0.83rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: #B6CEC9;
   text-decoration: none;
-  transition: all 150ms ease;
+  transition: background-color 160ms ease, color 160ms ease, transform 150ms ease;
 }
 
 .navItem:hover {
-  background: var(--bg-surface-hover);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
 }
 
 .navItemCollapsed {
   justify-content: center;
-  padding: 0.625rem 0;
+  padding: 0.58rem 0;
   gap: 0;
 }
 
 .navItemActive {
-  background: var(--color-primary-tint) !important;
-  color: var(--color-primary) !important;
+  background: linear-gradient(90deg, #16A34A 0%, #0EA5A0 100%) !important;
+  color: #FFFFFF !important;
   font-weight: 600 !important;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
 }
 
 .activeIndicator {
@@ -124,11 +140,17 @@
 
 .navItemIcon {
   flex-shrink: 0;
-  color: var(--text-muted);
+  color: #84A9A2;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.navItem:hover .navItemIcon {
+  color: #FFFFFF;
+  transform: translateX(1px);
 }
 
 .navItemActive .navItemIcon {
-  color: var(--color-primary) !important;
+  color: #FFFFFF !important;
 }
 
 .navItemLabel {
@@ -140,50 +162,49 @@
 
 .sectionDivider {
   height: 1px;
-  background: var(--border-subtle);
-  margin: 8px 8px 4px 8px;
+  background: rgba(255, 255, 255, 0.09);
+  margin: 7px 8px 3px;
 }
 
 .sectionHeader {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 1rem 0.5rem 0.35rem 0.5rem;
+  color: rgba(182, 206, 201, 0.62);
+  padding: 0.8rem 0.65rem 0.28rem;
 }
 
 .quickActionWrap {
-  padding: 1rem 0.85rem;
-  border-top: 1px solid var(--border-subtle);
+  padding: 0.85rem 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   justify-content: center;
 }
 
 .quickActionWrapCollapsed {
-  padding: 0.65rem 0.4rem;
+  padding: 0.65rem 0.35rem;
 }
 
 .bottomBarRow {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   width: 100%;
 }
 
 .bottomUserAvatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #22C55E, #0EA5A0);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 750;
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px var(--color-primary-glow);
 }
 
 .logWorkoutBtn {
@@ -191,46 +212,42 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  background: var(--color-primary);
+  gap: 0.45rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #16A34A, #0EA5A0);
   color: #FFFFFF;
   border: none;
-  font-size: 0.875rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 3px var(--color-primary-glow);
-  transition: background 150ms ease;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+  transition: transform 150ms ease, filter 160ms ease;
 }
 
 .logWorkoutBtn:hover {
-  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .quickActionBtnCollapsed {
   width: 38px;
   height: 38px;
-  border-radius: 8px;
-  background: var(--color-primary);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #16A34A, #0EA5A0);
   color: #FFFFFF;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px var(--color-primary-glow);
-  transition: transform var(--transition-fast);
-}
-
-.quickActionBtnCollapsed:hover {
-  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
 }
 
 .userFooter {
-  padding: 0.875rem 1rem;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-surface-elevated);
+  padding: 0.8rem 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(4, 28, 26, 0.8);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -239,7 +256,7 @@
 }
 
 .userFooterCollapsed {
-  padding: 0.75rem 0.4rem;
+  padding: 0.7rem 0.35rem;
   flex-direction: column;
 }
 
@@ -247,7 +264,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-cyan) 100%);
+  background: linear-gradient(135deg, #22C55E 0%, #0EA5A0 100%);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -260,7 +277,6 @@
 .userAvatarCollapsed {
   width: 34px;
   height: 34px;
-  cursor: default;
 }
 
 .userMeta {
@@ -277,17 +293,17 @@
 }
 
 .userName {
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #F8FAFC;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .userEmail {
-  font-size: 0.6875rem;
-  color: var(--text-muted);
+  font-size: 0.68rem;
+  color: #84A9A2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -296,18 +312,19 @@
 .logoutBtn {
   background: transparent;
   border: none;
-  color: var(--text-secondary);
+  color: #84A9A2;
   cursor: pointer;
   padding: 6px;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color var(--transition-fast);
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
 .logoutBtn:hover {
-  color: var(--color-rose);
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.14);
 }
 
 .logoutBtnCollapsed {

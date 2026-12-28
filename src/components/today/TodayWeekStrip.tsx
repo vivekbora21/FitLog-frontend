@@ -3,7 +3,7 @@
 import React from 'react';
 import { Check, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import type { ProgramDay } from '@/lib/types';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 export interface WeekDayStripItem {
   date: string;

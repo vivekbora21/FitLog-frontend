@@ -40,7 +40,11 @@ export interface GymOwnerMember {
   joinDate: string;
   // Real-data-only fields (undefined for mock members).
   isReal?: boolean;
+  branchId?: string | null;
   branchName?: string | null;
+  membershipPlanId?: string | null;
+  membershipPlanName?: string | null;
+  membershipPlanPriceInr?: number | null;
   joinMethod?: string;
   suspendedAt?: string | null;
   removalReason?: string;
@@ -52,6 +56,7 @@ export interface GymOwnerMember {
 
 export interface GymOwnerTrainer {
   id: string;
+  userId?: string | number;
   name: string;
   email: string;
   avatarColor: string;
@@ -60,7 +65,11 @@ export interface GymOwnerTrainer {
   secondaryFocus: string;
   status: TrainerStatus;
   joinDate: string;
+  branchId?: string | null;
+  branchName?: string | null;
   isReal?: boolean;
+  isInvitation?: boolean;
+  invitationId?: string;
 }
 
 // Real-data-backed events only (gym check-in/attendance has no backend
@@ -113,9 +122,10 @@ export interface RevenuePoint {
 }
 
 export interface MembershipPlanMixSlice {
-  plan: MembershipPlanName;
+  plan: string;
   count: number;
   color: string;
+  monthlyRevenueInr?: number;
 }
 
 export interface TrainerUtilizationPoint {
@@ -123,6 +133,8 @@ export interface TrainerUtilizationPoint {
   trainerName: string;
   clients: number;
   capacity: number;
+  assignedWorkouts?: number;
+  completedWorkouts?: number;
 }
 
 export interface AnalyticsKpiSnapshot {

@@ -2,8 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Calendar, Flame, Bookmark, BarChart3, Plus, Play } from 'lucide-react';
-import styles from '@/app/app/page.module.css';
+import {
+  Calendar,
+  Flame,
+  Bookmark,
+  BarChart3,
+  Plus,
+  Play,
+  Droplets,
+  Sparkles,
+  Activity,
+  Search,
+  RefreshCw,
+  SlidersHorizontal,
+} from 'lucide-react';
+import styles from '@/app/(app)/page.module.css';
 
 interface DashboardHeaderProps {
   formattedDate: string;
@@ -15,7 +28,18 @@ interface DashboardHeaderProps {
   programDuration: number | null;
   daysRemaining: number | null;
   programPct: number;
+  pacingStatus?: string | null;
+  pacingScore?: number | null;
+  hasCoachInsight?: boolean;
+  showCoachInsight?: boolean;
+  onShowCoachInsight?: () => void;
+  onQuickWater?: () => void;
+  waterSaving?: boolean;
   onQuickCheckIn: () => void;
+  onOpenSearch?: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+  onToggleCustomize?: () => void;
 }
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
@@ -28,8 +52,35 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   programDuration,
   daysRemaining,
   programPct,
+  pacingStatus,
+  pacingScore,
+  hasCoachInsight = false,
+  showCoachInsight = true,
+  onShowCoachInsight,
+  onQuickWater,
+  waterSaving = false,
   onQuickCheckIn,
+  onOpenSearch,
+  onRefresh,
+  isRefreshing = false,
+  onToggleCustomize,
 }) => {
+  const pacingLabel =
+    pacingStatus === 'ON_TRACK'
+      ? 'On Track'
+      : pacingStatus === 'PACING_ALERT'
+        ? 'Pacing Alert'
+        : pacingStatus === 'OFF_TRACK'
+          ? 'Off Track'
+          : null;
+
+  const pacingBadgeClass =
+    pacingStatus === 'ON_TRACK'
+      ? styles.pacingBadgeGood
+      : pacingStatus === 'PACING_ALERT'
+        ? styles.pacingBadgeWarn
+        : styles.pacingBadgeBad;
+
   return (
     <section className={styles.headerSection}>
       <div className={styles.headerLeft}>
@@ -41,6 +92,12 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <Flame size={12} className={styles.streakIcon} />
               +{streakDays} Day Streak
             </span>
+          )}
+          {pacingLabel && pacingScore != null && pacingScore > 0 && (
+            <Link href="/review" className={`${styles.pacingBadge} ${pacingBadgeClass} tabular-nums`}>
+              <Activity size={12} />
+              <span>Pacing {Math.round(pacingScore)}/100 · {pacingLabel}</span>
+            </Link>
           )}
         </div>
 
@@ -80,7 +137,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 <div className={styles.programBarTrack}>
                   <div className={styles.programBarFill} style={{ width: `${programPct}%` }} />
                 </div>
-                <span className={styles.programBarPercent}>{programPct}%</span>
+                <span className={`${styles.programBarPercent} tabular-nums`}>{programPct}%</span>
               </div>
             </div>
           </div>
@@ -88,15 +145,72 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
         {/* Header Action Buttons */}
         <div className={styles.actionButtons}>
+          {hasCoachInsight && !showCoachInsight && onShowCoachInsight && (
+            <button
+              type="button"
+              onClick={onShowCoachInsight}
+              className={styles.quickCheckInBtn}
+              title="Show Coach Insight"
+            >
+              <Sparkles size={14} className={styles.cardIcon} />
+              <span>Insight</span>
+            </button>
+          )}
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className={styles.headerIconBtn}
+              title="Quick Search (Ctrl+K / ⌘K)"
+              aria-label="Open quick search"
+            >
+              <Search size={14} />
+            </button>
+          )}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className={styles.headerIconBtn}
+              title="Refresh dashboard data"
+              aria-label="Refresh dashboard"
+            >
+              <RefreshCw size={14} className={isRefreshing ? styles.spinIcon : undefined} />
+            </button>
+          )}
+          {onToggleCustomize && (
+            <button
+              type="button"
+              onClick={onToggleCustomize}
+              className={styles.headerIconBtn}
+              title="Customize dashboard widgets"
+              aria-label="Customize dashboard"
+            >
+              <SlidersHorizontal size={14} />
+            </button>
+          )}
           <button
             type="button"
             onClick={onQuickCheckIn}
             className={styles.quickCheckInBtn}
           >
             <Plus size={14} />
-            <span>Quick Check-in</span>
+            <span>Check-in</span>
           </button>
-          <Link href="/app/workouts/active" className={styles.startWorkoutBtn}>
+          {onQuickWater && (
+            <button
+              type="button"
+              onClick={onQuickWater}
+              disabled={waterSaving}
+              className={styles.quickCheckInBtn}
+              title="Add 250 ml water"
+            >
+              <Droplets size={14} style={{ color: 'var(--color-cyan)' }} />
+              <span>+250ml</span>
+            </button>
+          )}
+          <Link href="/workouts/active" className={styles.startWorkoutBtn}>
             <Play size={13} fill="#FFFFFF" />
             <span>Start Workout</span>
           </Link>

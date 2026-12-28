@@ -112,11 +112,11 @@ export const PlanHeroBanner: React.FC<PlanHeroBannerProps> = ({
       {/* Top Bar: Breadcrumb + Cross-View Quick Links */}
       <div className={styles.topUtilityBar}>
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-          <Link href="/app" className={styles.breadcrumbLink}>
+          <Link href="/dashboard" className={styles.breadcrumbLink}>
             Dashboard
           </Link>
           <ChevronRight size={13} />
-          <Link href="/app/workouts/plan/history" className={styles.breadcrumbLink}>
+          <Link href="/workouts/plan/history" className={styles.breadcrumbLink}>
             Progress &amp; Plan History
           </Link>
           <ChevronRight size={13} />
@@ -124,11 +124,11 @@ export const PlanHeroBanner: React.FC<PlanHeroBannerProps> = ({
         </nav>
 
         <div className={styles.quickNavPills}>
-          <Link href="/app/measurements" className={styles.quickNavLink}>
+          <Link href="/measurements" className={styles.quickNavLink}>
             <Ruler size={13} />
             <span>Body Measurements</span>
           </Link>
-          <Link href="/app/review" className={styles.quickNavLink}>
+          <Link href="/review" className={styles.quickNavLink}>
             <Award size={13} />
             <span>Journey Review</span>
           </Link>

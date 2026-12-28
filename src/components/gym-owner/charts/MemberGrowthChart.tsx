@@ -12,6 +12,9 @@ const PAD_BOTTOM = 26;
 const PAD_TOP = 16;
 
 export const MemberGrowthChart: React.FC<MemberGrowthChartProps> = ({ data }) => {
+  if (data.length === 0) {
+    return <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>No member growth data yet.</p>;
+  }
   const rawMax = Math.max(0, ...data.map((d) => Math.max(d.newMembers, d.activeMembers)));
   // A brand-new gym with no members yet has every point at 0 — fall back to a
   // non-zero scale so the axis divisions below don't divide by zero (NaN).

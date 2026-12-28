@@ -83,7 +83,19 @@ export class HttpClient {
     if (typeof window === 'undefined') return;
     const p = window.location.pathname;
     if (
-      p.startsWith('/app') ||
+      p.startsWith('/dashboard') ||
+      p.startsWith('/today') ||
+      p.startsWith('/workouts') ||
+      p.startsWith('/exercises') ||
+      p.startsWith('/nutrition') ||
+      p.startsWith('/daily') ||
+      p.startsWith('/measurements') ||
+      p.startsWith('/progress') ||
+      p.startsWith('/review') ||
+      p.startsWith('/guidelines') ||
+      p.startsWith('/expectations') ||
+      p.startsWith('/gyms') ||
+      p.startsWith('/settings') ||
       p.startsWith('/admin') ||
       p.startsWith('/gym-owner') ||
       p.startsWith('/trainer') ||

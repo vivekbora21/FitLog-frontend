@@ -209,7 +209,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           )}
 
           <Link
-            href="/app"
+            href="/dashboard"
             onClick={onClose}
             title="Member Portal"
             className={`${styles.navItem} ${isCollapsed ? styles.navItemCollapsed : ''}`}
@@ -239,7 +239,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <button
               onClick={() => {
                 onClose();
-                router.push('/app');
+                router.push('/dashboard');
               }}
               title="Member Portal"
               className={styles.quickActionBtnCollapsed}
@@ -255,7 +255,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <button
                 onClick={() => {
                   onClose();
-                  router.push('/app');
+                  router.push('/dashboard');
                 }}
                 className={styles.actionBtn}
                 title="Switch to Member Portal"

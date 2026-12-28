@@ -101,7 +101,7 @@ export default function AcceptInvitationPage() {
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
                   You&apos;ve joined {result?.gym_name || 'the gym'} as a {(result?.role || 'MEMBER').toLowerCase()}.
                 </p>
-                <Button variant="primary" onClick={() => router.push('/app')}>
+                <Button variant="primary" onClick={() => router.push('/dashboard')}>
                   Continue to Dashboard
                 </Button>
               </>
@@ -112,7 +112,7 @@ export default function AcceptInvitationPage() {
                 <AlertCircle size={36} color="var(--color-danger, #DC2626)" style={{ marginBottom: '1rem' }} />
                 <h2 style={{ marginBottom: '0.5rem' }}>Invitation couldn&apos;t be accepted</h2>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>{message}</p>
-                <Button variant="secondary" onClick={() => router.push('/app')}>
+                <Button variant="secondary" onClick={() => router.push('/dashboard')}>
                   Go to Dashboard
                 </Button>
               </>

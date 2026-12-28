@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, Plus, Users, Inbox, Check, X } from 'lucide-react';
 import { useGymOwner } from '@/components/gym-owner/gymOwnerContext';
@@ -56,6 +56,47 @@ function GymOwnerMembersPageInner() {
   const [actionMember, setActionMember] = useState<{ member: GymOwnerMember; kind: 'suspend' | 'reactivate' | 'remove' } | null>(null);
   const [reason, setReason] = useState('');
   const [rejectingRequestId, setRejectingRequestId] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const urlSearch = searchParams.get('search') ?? '';
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        setSearch(urlSearch);
+        setPage(1);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [urlSearch]);
+
+  const selectedMembers = useMemo(
+    () => members.filter((m) => selectedIds.has(m.id)),
+    [members, selectedIds],
+  );
+
+  const handleBulkSuspend = async () => {
+    if (bulkBusy || selectedMembers.length === 0) return;
+    const targets = selectedMembers.filter((m) => m.status === 'Active');
+    if (targets.length === 0) {
+      showToast('Select at least one active member to suspend');
+      return;
+    }
+    setBulkBusy(true);
+    try {
+      for (const m of targets) {
+        await suspendMember(m.id, 'Bulk suspended by gym owner');
+      }
+      setSelectedIds(new Set());
+      showToast(`Suspended ${targets.length} member${targets.length === 1 ? '' : 's'}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Bulk suspend failed');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   const pendingRequests = joinRequests.filter((r) => r.status === 'PENDING');
 
@@ -217,6 +258,33 @@ function GymOwnerMembersPageInner() {
           ))}
         </select>
       </div>
+
+      {selectedIds.size > 0 && (
+        <div
+          className={pageStyles.card}
+          style={{
+            marginBottom: '0.75rem',
+            padding: '0.65rem 1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+            {selectedIds.size} member{selectedIds.size === 1 ? '' : 's'} selected
+          </span>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <Button variant="secondary" size="sm" onClick={handleBulkSuspend} disabled={bulkBusy}>
+              {bulkBusy ? 'Updating...' : 'Suspend Selected'}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setSelectedIds(new Set())} disabled={bulkBusy}>
+              Clear Selection
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className={`${pageStyles.card} ${pageStyles.tableCard}`}>
         {membersLoading ? (

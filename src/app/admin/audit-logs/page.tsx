@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { useAdmin } from '@/components/admin/adminContext';
 import { AdminTable, Column, TableFilter } from '@/components/admin/AdminTable';
@@ -17,14 +17,14 @@ export default function AuditLogsPage() {
       key: 'timestamp',
       header: 'Date & Time',
       render: (log) => (
-        <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
           {log.timestamp}
         </span>
       ),
     },
     {
       key: 'adminName',
-      header: 'Admin',
+      header: 'Actor',
       render: (log) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div
@@ -39,9 +39,10 @@ export default function AuditLogsPage() {
               justifyContent: 'center',
               fontSize: '0.6875rem',
               fontWeight: 700,
+              flexShrink: 0,
             }}
           >
-            {log.adminName.charAt(0)}
+            {log.adminName.charAt(0).toUpperCase()}
           </div>
           <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
             {log.adminName}
@@ -53,9 +54,12 @@ export default function AuditLogsPage() {
       key: 'action',
       header: 'Action',
       render: (log) => {
+        const lower = log.action.toLowerCase();
         const isDestructive =
-          log.action.toLowerCase().includes('suspend') ||
-          log.action.toLowerCase().includes('delete');
+          lower.includes('suspend') ||
+          lower.includes('delete') ||
+          lower.includes('deactivate') ||
+          lower.includes('revoke');
         return (
           <span
             style={{
@@ -95,43 +99,47 @@ export default function AuditLogsPage() {
             color: 'var(--text-muted)',
           }}
         >
-          {log.ipAddress}
+          {log.ipAddress || '—'}
         </code>
       ),
     },
   ];
 
-  const filters: TableFilter[] = [
-    {
-      id: 'action',
-      placeholder: 'All actions',
-      options: [
-        { label: 'Suspend gym', value: 'Suspend gym' },
-        { label: 'Update plan', value: 'Update plan' },
-        { label: 'Reactivate user', value: 'Reactivate user' },
-        { label: 'Update feature', value: 'Update feature' },
-        { label: 'Add gym', value: 'Add gym' },
-        { label: 'Delete content', value: 'Delete content' },
-      ],
-    },
-    {
-      id: 'adminName',
-      placeholder: 'All admins',
-      options: [
-        { label: 'Admin User', value: 'Admin User' },
-        { label: 'Super Admin', value: 'Super Admin' },
-      ],
-    },
-    {
-      id: 'dateRange',
-      placeholder: 'Last 30 days',
-      options: [
-        { label: 'Last 7 days', value: '7d' },
-        { label: 'Last 30 days', value: '30d' },
-        { label: 'Last 90 days', value: '90d' },
-      ],
-    },
-  ];
+  const filters: TableFilter[] = useMemo(() => {
+    const actionOptions = Array.from(new Set(auditLogs.map((l) => l.action)))
+      .sort()
+      .map((a) => ({ label: a, value: a }));
+    const actorOptions = Array.from(new Set(auditLogs.map((l) => l.adminName)))
+      .sort()
+      .map((a) => ({ label: a, value: a }));
+    const resourceOptions = Array.from(
+      new Set(auditLogs.map((l) => l.resourceType).filter((r): r is string => Boolean(r))),
+    )
+      .sort()
+      .map((r) => ({ label: r, value: r }));
+
+    return [
+      {
+        id: 'action',
+        placeholder: 'All actions',
+        options: actionOptions,
+      },
+      {
+        id: 'adminName',
+        placeholder: 'All actors',
+        options: actorOptions,
+      },
+      ...(resourceOptions.length > 0
+        ? [
+            {
+              id: 'resourceType',
+              placeholder: 'All resources',
+              options: resourceOptions,
+            },
+          ]
+        : []),
+    ];
+  }, [auditLogs]);
 
   return (
     <div>
@@ -140,7 +148,7 @@ export default function AuditLogsPage() {
         <div className={adminStyles.pageHeaderLeft}>
           <h1 className={adminStyles.pageTitle}>Audit Logs</h1>
           <p className={adminStyles.pageSubtitle}>
-            Track administrative actions and system events.
+            Track administrative actions and platform security events from PostgreSQL.
           </p>
         </div>
       </div>
@@ -150,9 +158,9 @@ export default function AuditLogsPage() {
         data={auditLogs}
         columns={columns}
         filters={filters}
-        searchPlaceholder="Search logs..."
+        searchPlaceholder="Search logs by actor, action, or details..."
         itemNoun="logs"
-        pageSize={6}
+        pageSize={10}
         rowActions={[
           {
             label: 'Inspect Event Payload',
@@ -173,7 +181,7 @@ export default function AuditLogsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.875rem' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '0.5rem' }}>
               <span style={{ color: 'var(--text-muted)' }}>Event ID:</span>
-              <code style={{ fontWeight: 600 }}>{inspectingLog.id}</code>
+              <code style={{ fontWeight: 600, wordBreak: 'break-all' }}>{inspectingLog.id}</code>
 
               <span style={{ color: 'var(--text-muted)' }}>Timestamp:</span>
               <span>{inspectingLog.timestamp}</span>
@@ -187,8 +195,15 @@ export default function AuditLogsPage() {
               <span style={{ color: 'var(--text-muted)' }}>Resource:</span>
               <span>{inspectingLog.resourceType || 'Entity'} ({inspectingLog.resourceId || 'N/A'})</span>
 
+              {inspectingLog.gymName && (
+                <>
+                  <span style={{ color: 'var(--text-muted)' }}>Gym:</span>
+                  <span>{inspectingLog.gymName}</span>
+                </>
+              )}
+
               <span style={{ color: 'var(--text-muted)' }}>Client IP:</span>
-              <code>{inspectingLog.ipAddress}</code>
+              <code>{inspectingLog.ipAddress || '—'}</code>
             </div>
 
             <div style={{ marginTop: '0.5rem' }}>
@@ -208,15 +223,15 @@ export default function AuditLogsPage() {
                 {JSON.stringify(
                   {
                     action: inspectingLog.action,
-                    details: inspectingLog.details,
+                    actionCode: inspectingLog.actionCode,
+                    details: inspectingLog.rawPayload || inspectingLog.details,
                     resourceType: inspectingLog.resourceType,
                     resourceId: inspectingLog.resourceId,
                     ip: inspectingLog.ipAddress,
-                    timestamp: inspectingLog.timestamp,
-                    user_agent: 'FitLog-SuperAdmin-Web/1.0',
+                    timestamp: inspectingLog.createdAtIso || inspectingLog.timestamp,
                   },
                   null,
-                  2
+                  2,
                 )}
               </pre>
             </div>

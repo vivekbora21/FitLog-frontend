@@ -86,8 +86,10 @@ export const MemberTable: React.FC<MemberTableProps> = ({
               <td>
                 {member.isReal ? (
                   <>
-                    <span className={styles.planLabel}>{member.branchName || 'No branch'}</span>
-                    <span className={styles.planSub}>{member.joinMethod ? member.joinMethod.replace('_', ' ').toLowerCase() : ''}</span>
+                    <span className={styles.planLabel}>{member.membershipPlanName || member.branchName || 'No branch'}</span>
+                    <span className={styles.planSub}>
+                      {[member.membershipPlanName ? member.branchName : null, member.joinMethod ? member.joinMethod.replace('_', ' ').toLowerCase() : null].filter(Boolean).join(' · ')}
+                    </span>
                   </>
                 ) : (
                   <>

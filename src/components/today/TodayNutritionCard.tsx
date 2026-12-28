@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Apple, Check, ChevronRight, Flame, Plus, Soup, Utensils } from 'lucide-react';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
 
@@ -70,7 +70,7 @@ export function TodayNutritionCard({
           </div>
           <h4 className={styles.panelTitle}>Nutrition</h4>
         </div>
-        <Link href="/app/nutrition" className={styles.panelHeaderRight} title="Open Nutrition Hub">
+        <Link href="/nutrition" className={styles.panelHeaderRight} title="Open Nutrition Hub">
           <ChevronRight size={18} />
         </Link>
       </div>

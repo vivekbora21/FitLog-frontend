@@ -66,53 +66,75 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
     ? `DAY ${journey.current_day}/${journey.duration_days}`
     : undefined;
 
-  const baseNavItems: NavItem[] = [
-    { label: 'Dashboard', href: '/app', icon: LayoutDashboard },
-    { label: 'Today', href: '/app/today', icon: Clock, badge: 'LIVE', badgeVariant: 'emerald' },
-    { label: 'Workouts', href: '/app/workouts', icon: Activity },
-    { label: 'Plan', href: '/app/workouts/plan', icon: CalendarDays, badge: planBadge, badgeVariant: 'cyan' },
-    { label: 'Plan History', href: '/app/workouts/plan/history', icon: History },
-    { label: 'Routines', href: '/app/workouts/routines', icon: ListOrdered },
-    { label: 'Exercise Library', href: '/app/exercises', icon: Dumbbell },
-    { label: 'Daily Log', href: '/app/daily', icon: ClipboardList },
-    { label: 'Measurements', href: '/app/measurements', icon: Ruler },
-    { label: 'Find a Gym', href: '/app/gyms', icon: Search },
-    { label: 'Nutrition', href: '/app/nutrition', icon: Utensils },
-    { label: 'Review', href: '/app/review', icon: Award },
-    { label: 'Guidelines', href: '/app/guidelines', icon: BookOpen },
-    { label: 'Milestones', href: '/app/expectations', icon: Target },
-    { label: 'Profile', href: '/app/settings', icon: User },
+  const baseNavGroups: { label: string; items: NavItem[] }[] = [
+    {
+      label: 'Overview',
+      items: [
+        { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+        { label: 'Today', href: '/today', icon: Clock, badge: 'LIVE', badgeVariant: 'emerald' },
+      ],
+    },
+    {
+      label: 'Training',
+      items: [
+        { label: 'Workouts', href: '/workouts', icon: Activity },
+        { label: 'Programs', href: '/workouts/plan', icon: CalendarDays, badge: planBadge, badgeVariant: 'cyan' },
+        { label: 'Plan History', href: '/workouts/plan/history', icon: History },
+        { label: 'Routines', href: '/workouts/routines', icon: ListOrdered },
+        { label: 'Exercise Library', href: '/exercises', icon: Dumbbell },
+      ],
+    },
+    {
+      label: 'Health & Body',
+      items: [
+        { label: 'Daily Log', href: '/daily', icon: ClipboardList },
+        { label: 'Measurements', href: '/measurements', icon: Ruler },
+        { label: 'Nutrition', href: '/nutrition', icon: Utensils },
+        { label: 'Find a Gym', href: '/gyms', icon: Search },
+      ],
+    },
+    {
+      label: 'Progress',
+      items: [
+        { label: 'Review', href: '/review', icon: Award },
+        { label: 'Guidelines', href: '/guidelines', icon: BookOpen },
+        { label: 'Milestones', href: '/expectations', icon: Target },
+        { label: 'Profile', href: '/settings', icon: User },
+      ],
+    },
   ];
-  const mainNavItems: NavItem[] = baseNavItems.map((item) => ({ ...item, isGated: isPlanGatedRoute(item.href) }));
+  const navGroups = baseNavGroups.map((g) => ({
+    ...g,
+    items: g.items.map((item) => ({ ...item, isGated: isPlanGatedRoute(item.href) })),
+  }));
 
   const managementNavItems: NavItem[] = [
     ...(isSuperAdmin ? [{ label: 'Admin Portal', href: '/admin', icon: ShieldCheck, badge: 'Super', badgeVariant: 'emerald' as const }] : []),
     ...(isPlatformGymOwner ? [{ label: 'Gym Owner Portal', href: '/gym-owner', icon: Building2, badge: 'Owner', badgeVariant: 'violet' as const }] : []),
-    ...(isPlatformTrainer ? [{ label: 'Trainer Portal', href: '/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
-    ...(isTrainer ? [{ label: 'Trainer Hub', href: '/app/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
+    ...((isPlatformTrainer || isTrainer) ? [{ label: 'Trainer Hub', href: '/trainer', icon: Users, badge: 'Coach', badgeVariant: 'amber' as const }] : []),
   ];
 
   const isItemActive = (href: string) => {
     if (href === '/admin') {
       return pathname === '/admin' || pathname.startsWith('/admin/');
     }
-    if (href === '/app') {
-      return pathname === '/app' || pathname === '/app/';
+    if (href === '/dashboard') {
+      return pathname === '/dashboard' || pathname === '/dashboard/';
     }
-    if (href === '/app/today') {
-      return pathname === '/app/today' || pathname.startsWith('/app/today');
+    if (href === '/today') {
+      return pathname === '/today' || pathname.startsWith('/today');
     }
-    if (href === '/app/workouts/plan') {
+    if (href === '/workouts/plan') {
       return (
-        pathname === '/app/workouts/plan' ||
-        (pathname.startsWith('/app/workouts/plan/') && !pathname.startsWith('/app/workouts/plan/history'))
+        pathname === '/workouts/plan' ||
+        (pathname.startsWith('/workouts/plan/') && !pathname.startsWith('/workouts/plan/history'))
       );
     }
-    if (href === '/app/workouts') {
+    if (href === '/workouts') {
       return (
-        pathname === '/app/workouts' ||
-        pathname === '/app/workouts/active' ||
-        pathname.startsWith('/app/workouts/active/')
+        pathname === '/workouts' ||
+        pathname === '/workouts/active' ||
+        pathname.startsWith('/workouts/active/')
       );
     }
     return pathname === href || pathname.startsWith(href + '/') || pathname.startsWith(href + '?');
@@ -136,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
 
       {/* Main Sidebar */}
       <aside
-        className={`app-sidebar ${isOpen ? 'open' : ''} ${isCollapsed ? 'collapsed' : ''}`}
+        className={`app-sidebar ${styles.memberSidebarDark} ${isOpen ? 'open' : ''} ${isCollapsed ? 'collapsed' : ''}`}
         aria-label="Sidebar Navigation"
       >
         {/* Header: Brand + Edge Collapse Toggle */}
@@ -152,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
           ) : (
             <>
               <Link
-                href="/app"
+                href="/dashboard"
                 onClick={onClose}
                 className={styles.brandLink}
               >
@@ -200,50 +222,65 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
 
         {/* Navigation Item List */}
         <nav className={`${styles.navList} ${isCollapsed ? styles.navListCollapsed : ''}`}>
-          {mainNavItems.map((item) => {
-            const active = isItemActive(item.href);
-            const Icon = item.icon;
+          {navGroups.map((group, groupIdx) => (
+            <React.Fragment key={group.label}>
+              {isCollapsed ? (
+                groupIdx > 0 ? <div className={styles.sectionDivider} /> : null
+              ) : (
+                <div
+                  className={styles.sectionHeader}
+                  style={{ paddingTop: groupIdx === 0 ? '0.25rem' : '0.85rem' }}
+                >
+                  {group.label}
+                </div>
+              )}
 
-            return (
-              <Link
-                key={item.label}
-                href={hasProgram || !item.isGated ? item.href : '/app'}
-                onClick={(e) => {
-                  onClose();
-                  if (!hasProgram && item.isGated) {
-                    e.preventDefault();
-                    router.push('/app');
-                  }
-                }}
-                title={item.label}
-                className={`${styles.navItem} ${isCollapsed ? styles.navItemCollapsed : ''} ${active ? styles.navItemActive : ''}`}
-              >
-                {/* Active Indicator Bar */}
-                {active && <span className={styles.activeIndicator} />}
+              {group.items.map((item) => {
+                const active = isItemActive(item.href);
+                const Icon = item.icon;
 
-                <Icon
-                  size={isCollapsed ? 20 : 18}
-                  color={active ? 'var(--color-primary)' : 'var(--text-muted)'}
-                  strokeWidth={active ? 2.5 : 2}
-                  className={`${styles.navItemIcon} ${!isCollapsed && active ? styles.navItemIconActive : ''}`}
-                />
+                return (
+                  <Link
+                    key={item.label}
+                    href={hasProgram || !item.isGated ? item.href : '/dashboard'}
+                    onClick={(e) => {
+                      onClose();
+                      if (!hasProgram && item.isGated) {
+                        e.preventDefault();
+                        router.push('/dashboard');
+                      }
+                    }}
+                    title={item.label}
+                    className={`${styles.navItem} ${isCollapsed ? styles.navItemCollapsed : ''} ${active ? styles.navItemActive : ''}`}
+                  >
+                    {/* Active Indicator Bar */}
+                    {active && <span className={styles.activeIndicator} />}
 
-                {!isCollapsed && (
-                  <>
-                    <span className={styles.navItemLabel}>
-                      {item.label}
-                    </span>
+                    <Icon
+                      size={isCollapsed ? 20 : 17}
+                      color={active ? 'var(--color-primary)' : 'var(--text-muted)'}
+                      strokeWidth={active ? 2.4 : 2}
+                      className={`${styles.navItemIcon} ${!isCollapsed && active ? styles.navItemIconActive : ''}`}
+                    />
 
-                    {item.badge && (
-                      <Badge variant={item.badgeVariant || 'emerald'} size="sm">
-                        {item.badge}
-                      </Badge>
+                    {!isCollapsed && (
+                      <>
+                        <span className={styles.navItemLabel}>
+                          {item.label}
+                        </span>
+
+                        {item.badge && (
+                          <Badge variant={item.badgeVariant || 'emerald'} size="sm">
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-              </Link>
-            );
-          })}
+                  </Link>
+                );
+              })}
+            </React.Fragment>
+          ))}
 
           {managementNavItems.length > 0 && (
             <>
@@ -302,7 +339,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
             <button
               onClick={() => {
                 onClose();
-                router.push('/app/workouts/active');
+                router.push('/workouts/active');
               }}
               title="Log Workout"
               className={styles.quickActionBtnCollapsed}
@@ -318,7 +355,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, isCollapsed = false, o
               <button
                 onClick={() => {
                   onClose();
-                  router.push('/app/workouts/active');
+                  router.push('/workouts/active');
                 }}
                 className={styles.logWorkoutBtn}
               >

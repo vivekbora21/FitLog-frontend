@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
 import { localDateKey } from '@/lib/date';
 import { GymMembership, Routine } from '@/lib/types';
+import { useGymOwner } from './gymOwnerContext';
 import { useGymOwnerToast } from './Toast';
 
 interface AssignProgramModalProps {
@@ -20,13 +21,14 @@ const errorTextStyle: React.CSSProperties = { color: '#E11D48', fontSize: '0.75r
 
 export const AssignProgramModal: React.FC<AssignProgramModalProps> = ({ isOpen, onClose, routine }) => {
   const { user } = useAuth();
+  const { gymProfile } = useGymOwner();
   const { showToast } = useGymOwnerToast();
 
   const ownerMembership = useMemo(
     () => user?.memberships?.find((m) => m.role === 'OWNER' && m.status === 'ACTIVE'),
     [user],
   );
-  const gymId = ownerMembership?.gym_id ?? null;
+  const gymId = gymProfile?.id ?? ownerMembership?.gym_id ?? null;
 
   const [roster, setRoster] = useState<GymMembership[]>([]);
   const [loadingRoster, setLoadingRoster] = useState(false);

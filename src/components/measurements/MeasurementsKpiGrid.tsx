@@ -3,7 +3,7 @@
 import React from 'react';
 import { Ruler, Shirt, Calendar } from 'lucide-react';
 import { MeasurementSummaryData } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 interface MeasurementsKpiGridProps {
   kpis?: MeasurementSummaryData['kpis'] | null;

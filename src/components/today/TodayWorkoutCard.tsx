@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Check, ChevronRight, Dumbbell, Sparkles } from 'lucide-react';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 export interface TodayExerciseItem {
   id?: string;
@@ -148,7 +148,7 @@ export function TodayWorkoutCard({
           </div>
 
           {isPreStart ? (
-            <Link href="/app/workouts/plan" className={styles.viewSummaryBtn}>
+            <Link href="/workouts/plan" className={styles.viewSummaryBtn}>
               <span>View Roadmap</span>
               <ChevronRight size={15} />
             </Link>
@@ -158,7 +158,7 @@ export function TodayWorkoutCard({
               <ArrowRight size={15} strokeWidth={2.5} />
             </button>
           ) : isRestDay ? (
-            <Link href="/app/workouts" className={styles.viewSummaryBtn} style={{ background: '#7C3AED' }}>
+            <Link href="/workouts" className={styles.viewSummaryBtn} style={{ background: '#7C3AED' }}>
               <span>Workout Hub</span>
               <ChevronRight size={15} />
             </Link>

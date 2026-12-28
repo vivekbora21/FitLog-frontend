@@ -21,16 +21,17 @@
  */
 
 /** Route reachable without an active plan, matched by exact equality only. */
-const PLAN_GATE_EXEMPT_EXACT = '/app';
+const PLAN_GATE_EXEMPT_EXACT = '/dashboard';
 
 /** Route prefixes (and their sub-routes) reachable without an active plan. */
 export const PLAN_GATE_EXEMPT_PREFIXES = [
-  '/app/today',
-  '/app/settings',
-  '/app/guidelines',
-  '/app/gyms',
-  '/app/trainer',
-  '/app/workouts',
+  '/dashboard',
+  '/today',
+  '/settings',
+  '/guidelines',
+  '/gyms',
+  '/trainer',
+  '/workouts',
 ] as const;
 
 /** All exempt routes, for callers that just want the flat list (e.g. display/debug). */

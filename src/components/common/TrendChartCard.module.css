@@ -216,3 +216,30 @@
   height: 2px;
   border-top: 2px dashed var(--color-primary-light);
 }
+
+.legendSolidLine {
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+}
+
+.overlayToggleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.overlayToggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.overlayToggleLabel input {
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}

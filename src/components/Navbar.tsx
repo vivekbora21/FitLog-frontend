@@ -32,28 +32,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  const isTodayPage = pathname === '/app/today' || pathname.startsWith('/app/today');
+  const isTodayPage = pathname === '/today' || pathname.startsWith('/today');
 
   const getSectionInfo = () => {
-    if (pathname === '/app' || pathname === '/app/') return { title: 'Dashboard', badge: 'Overview' };
-    if (pathname.startsWith('/app/today')) return { title: 'Today', badge: 'Live' };
-    if (pathname.startsWith('/app/workouts/active')) return { title: "Today's Training", badge: 'Live' };
-    if (pathname.startsWith('/app/workouts/plan/history/')) return { title: 'Journey Progress & Analytics', badge: 'Journey' };
-    if (pathname.startsWith('/app/workouts/plan/history')) return { title: 'Plan History', badge: 'Archive' };
-    if (pathname.startsWith('/app/workouts/plan')) return { title: 'Workout Plan', badge: 'Program' };
-    if (pathname.startsWith('/app/workouts/routines')) return { title: 'Workout Routines', badge: 'Splits' };
-    if (pathname.startsWith('/app/workouts')) return { title: 'Workout History', badge: 'Sessions' };
-    if (pathname.startsWith('/app/exercises')) return { title: 'Exercise Library', badge: 'Catalog' };
-    if (pathname.startsWith('/app/daily')) return { title: 'Daily Log', badge: 'Check-in' };
-    if (pathname.startsWith('/app/measurements')) return { title: 'Body Measurements', badge: 'Metrics' };
-    if (pathname.startsWith('/app/gyms')) return { title: 'Find a Gym', badge: 'Directory' };
-    if (pathname.startsWith('/app/progress')) return { title: 'Journey Progress & Analytics', badge: 'Journey' };
-    if (pathname.startsWith('/app/nutrition')) return { title: 'Nutrition & Macros', badge: 'Fuel' };
-    if (pathname.startsWith('/app/review')) return { title: 'Weekly Review', badge: 'Protocol' };
-    if (pathname.startsWith('/app/guidelines')) return { title: 'Program Guidelines', badge: 'Guide' };
-    if (pathname.startsWith('/app/expectations')) return { title: 'Milestones & Expectations', badge: 'Transformation' };
-    if (pathname.startsWith('/app/settings')) return { title: 'Profile', badge: 'Account' };
-    if (pathname.startsWith('/app/trainer')) return { title: 'Trainer Hub', badge: 'Coach Portal' };
+    if (pathname === '/dashboard' || pathname === '/dashboard/' || pathname === '/dashboard' || pathname === '/dashboard') return { title: 'Dashboard', badge: 'Overview' };
+    if (pathname.startsWith('/today')) return { title: 'Today', badge: 'Live' };
+    if (pathname.startsWith('/workouts/active')) return { title: "Today's Training", badge: 'Live' };
+    if (pathname.startsWith('/workouts/plan/history/')) return { title: 'Journey Progress & Analytics', badge: 'Journey' };
+    if (pathname.startsWith('/workouts/plan/history')) return { title: 'Plan History', badge: 'Archive' };
+    if (pathname.startsWith('/workouts/plan')) return { title: 'Workout Plan', badge: 'Program' };
+    if (pathname.startsWith('/workouts/routines')) return { title: 'Workout Routines', badge: 'Splits' };
+    if (pathname.startsWith('/workouts')) return { title: 'Workout History', badge: 'Sessions' };
+    if (pathname.startsWith('/exercises')) return { title: 'Exercise Library', badge: 'Catalog' };
+    if (pathname.startsWith('/daily')) return { title: 'Daily Log', badge: 'Check-in' };
+    if (pathname.startsWith('/measurements')) return { title: 'Body Measurements', badge: 'Metrics' };
+    if (pathname.startsWith('/gyms')) return { title: 'Find a Gym', badge: 'Directory' };
+    if (pathname.startsWith('/progress')) return { title: 'Journey Progress & Analytics', badge: 'Journey' };
+    if (pathname.startsWith('/nutrition')) return { title: 'Nutrition & Macros', badge: 'Fuel' };
+    if (pathname.startsWith('/review')) return { title: 'Weekly Review', badge: 'Protocol' };
+    if (pathname.startsWith('/guidelines')) return { title: 'Program Guidelines', badge: 'Guide' };
+    if (pathname.startsWith('/expectations')) return { title: 'Milestones & Expectations', badge: 'Transformation' };
+    if (pathname.startsWith('/settings')) return { title: 'Profile', badge: 'Account' };
+    if (pathname.startsWith('/trainer')) return { title: 'Trainer Hub', badge: 'Coach Portal' };
     return { title: 'FitLog Pro', badge: 'App' };
   };
 
@@ -89,18 +89,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
   const handlePrevDay = () => {
     const prev = new Date(selectedDateObj);
     prev.setDate(prev.getDate() - 1);
-    router.push(`/app/today?date=${localDateKey(prev)}`);
+    router.push(`/today?date=${localDateKey(prev)}`);
   };
 
   const handleNextDay = () => {
     const next = new Date(selectedDateObj);
     next.setDate(next.getDate() + 1);
-    router.push(`/app/today?date=${localDateKey(next)}`);
+    router.push(`/today?date=${localDateKey(next)}`);
   };
 
   const handleDateSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.value) {
-      router.push(`/app/today?date=${e.target.value}`);
+      router.push(`/today?date=${e.target.value}`);
       setIsDatePickerOpen(false);
     }
   };
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarCollap
       <button
         onClick={() => {
           setDropdownOpen(false);
-          router.push('/app/settings');
+          router.push('/settings');
         }}
         className={styles.dropdownItem}
       >

@@ -2,15 +2,17 @@
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MoreVertical, Eye, Ban, CheckCircle } from 'lucide-react';
+import { MoreVertical, Eye, Ban, CheckCircle, UserX, XCircle } from 'lucide-react';
 import { GymOwnerTrainer } from './gymOwnerTypes';
 import { InitialsAvatar, TrainerStatusBadge } from './statusBadge';
 import styles from '@/app/gym-owner/gym-owner.module.css';
 
 interface TrainerTableProps {
   trainers: GymOwnerTrainer[];
-  onDeactivate: (trainer: GymOwnerTrainer) => void;
-  onActivate: (trainer: GymOwnerTrainer) => void;
+  onSuspend: (trainer: GymOwnerTrainer) => void;
+  onReactivate: (trainer: GymOwnerTrainer) => void;
+  onRemove: (trainer: GymOwnerTrainer) => void;
+  onRevokeInvite?: (trainer: GymOwnerTrainer) => void;
   onViewProfile: (trainer: GymOwnerTrainer) => void;
 }
 
@@ -20,7 +22,14 @@ interface MenuAnchor {
   right: number;
 }
 
-export const TrainerTable: React.FC<TrainerTableProps> = ({ trainers, onDeactivate, onActivate, onViewProfile }) => {
+export const TrainerTable: React.FC<TrainerTableProps> = ({
+  trainers,
+  onSuspend,
+  onReactivate,
+  onRemove,
+  onRevokeInvite,
+  onViewProfile,
+}) => {
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
 
   const toggleMenu = (trainerId: string, e: React.MouseEvent<HTMLButtonElement>) => {
@@ -39,7 +48,7 @@ export const TrainerTable: React.FC<TrainerTableProps> = ({ trainers, onDeactiva
           <tr>
             <th>Trainer</th>
             <th>Clients</th>
-            <th>Specialization</th>
+            <th>Branch</th>
             <th>Status</th>
             <th>Join Date</th>
             <th style={{ width: 48 }}>Actions</th>
@@ -49,18 +58,23 @@ export const TrainerTable: React.FC<TrainerTableProps> = ({ trainers, onDeactiva
           {trainers.map((trainer) => (
             <tr key={trainer.id}>
               <td>
-                <div className={styles.memberCell}>
+                <button
+                  type="button"
+                  onClick={() => onViewProfile(trainer)}
+                  className={styles.memberCell}
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                >
                   <InitialsAvatar name={trainer.name} color={trainer.avatarColor} />
                   <span>
                     <span className={styles.memberName}>{trainer.name}</span>
                     <span className={styles.memberSub}>{trainer.email}</span>
                   </span>
-                </div>
+                </button>
               </td>
-              <td>{trainer.clients}</td>
+              <td>{trainer.isInvitation ? '—' : trainer.clients}</td>
               <td>
-                <span className={styles.planLabel}>{trainer.specialization}</span>
-                <span className={styles.planSub}>{trainer.secondaryFocus}</span>
+                <span className={styles.planLabel}>{trainer.branchName || 'All Branches'}</span>
+                {trainer.secondaryFocus && <span className={styles.planSub}>{trainer.secondaryFocus}</span>}
               </td>
               <td>
                 <TrainerStatusBadge status={trainer.status} />
@@ -82,35 +96,62 @@ export const TrainerTable: React.FC<TrainerTableProps> = ({ trainers, onDeactiva
                         className={styles.actionMenu}
                         style={{ position: 'fixed', top: menuAnchor.top, right: menuAnchor.right }}
                       >
-                        <button
-                          className={styles.actionMenuItem}
-                          onClick={() => {
-                            setMenuAnchor(null);
-                            onViewProfile(trainer);
-                          }}
-                        >
-                          <Eye size={15} /> View Profile
-                        </button>
-                        {trainer.status === 'Inactive' ? (
-                          <button
-                            className={styles.actionMenuItem}
-                            onClick={() => {
-                              setMenuAnchor(null);
-                              onActivate(trainer);
-                            }}
-                          >
-                            <CheckCircle size={15} /> Mark Active
-                          </button>
+                        {trainer.isInvitation ? (
+                          onRevokeInvite && (
+                            <button
+                              className={`${styles.actionMenuItem} ${styles.actionMenuItemDanger}`}
+                              onClick={() => {
+                                setMenuAnchor(null);
+                                onRevokeInvite(trainer);
+                              }}
+                            >
+                              <XCircle size={15} /> Revoke Invite
+                            </button>
+                          )
                         ) : (
-                          <button
-                            className={`${styles.actionMenuItem} ${styles.actionMenuItemDanger}`}
-                            onClick={() => {
-                              setMenuAnchor(null);
-                              onDeactivate(trainer);
-                            }}
-                          >
-                            <Ban size={15} /> Mark Inactive
-                          </button>
+                          <>
+                            <button
+                              className={styles.actionMenuItem}
+                              onClick={() => {
+                                setMenuAnchor(null);
+                                onViewProfile(trainer);
+                              }}
+                            >
+                              <Eye size={15} /> View Profile
+                            </button>
+                            {trainer.status === 'Active' ? (
+                              <button
+                                className={styles.actionMenuItem}
+                                onClick={() => {
+                                  setMenuAnchor(null);
+                                  onSuspend(trainer);
+                                }}
+                              >
+                                <Ban size={15} /> Suspend
+                              </button>
+                            ) : (
+                              <button
+                                className={styles.actionMenuItem}
+                                onClick={() => {
+                                  setMenuAnchor(null);
+                                  onReactivate(trainer);
+                                }}
+                              >
+                                <CheckCircle size={15} /> Reactivate
+                              </button>
+                            )}
+                            {trainer.status !== 'Removed' && (
+                              <button
+                                className={`${styles.actionMenuItem} ${styles.actionMenuItemDanger}`}
+                                onClick={() => {
+                                  setMenuAnchor(null);
+                                  onRemove(trainer);
+                                }}
+                              >
+                                <UserX size={15} /> Remove from Gym
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </>,

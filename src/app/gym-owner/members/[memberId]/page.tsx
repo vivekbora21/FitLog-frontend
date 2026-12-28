@@ -18,7 +18,7 @@ import { AssignTrainerModal } from '@/components/gym-owner/AssignTrainerModal';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { useGymOwnerToast } from '@/components/gym-owner/Toast';
 import { api } from '@/lib/api';
-import { AuditLog } from '@/lib/types';
+import { AuditLog, GymCheckIn } from '@/lib/types';
 import pageStyles from '../../gym-owner.module.css';
 import styles from './profile.module.css';
 
@@ -51,7 +51,7 @@ type TabName = typeof TABS[number];
 
 export default function MemberProfilePage() {
   const params = useParams<{ memberId: string }>();
-  const { gymProfile, members, suspendMember, reactivateMember, removeMember } = useGymOwner();
+  const { gymProfile, members, suspendMember, reactivateMember, removeMember, checkInMember } = useGymOwner();
   const { showToast } = useGymOwnerToast();
   const member = members.find((m) => m.id === params.memberId);
 
@@ -62,6 +62,8 @@ export default function MemberProfilePage() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [auditLoading, setAuditLoading] = useState(true);
+  const [memberCheckIns, setMemberCheckIns] = useState<GymCheckIn[]>([]);
+  const [checkingIn, setCheckingIn] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -79,10 +81,16 @@ export default function MemberProfilePage() {
       .then(() => {
         if (cancelled) return undefined;
         setAuditLoading(true);
-        return api.getAuditLogs(gymProfile.id, member.id);
+        return Promise.all([
+          api.getAuditLogs(gymProfile.id, member.id),
+          api.getGymCheckIns(gymProfile.id, { membershipId: member.id }),
+        ]);
       })
-      .then((data) => {
-        if (!cancelled && data) setAuditLogs(data.results || []);
+      .then((res) => {
+        if (!cancelled && res) {
+          setAuditLogs(res[0].results || []);
+          setMemberCheckIns(res[1].results || []);
+        }
       })
       .catch(() => {})
       .finally(() => {
@@ -456,19 +464,74 @@ export default function MemberProfilePage() {
 
       {activeTab === 'Attendance' && (
         <div className={pageStyles.card}>
-          <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Check-in History</h3></div>
-          <div className={pageStyles.cardPad}>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Gym attendance check-in tracking is not enabled for this gym yet.
-            </p>
+          <div className={pageStyles.cardHeader}>
+            <h3 className={pageStyles.cardTitle}>Check-in History</h3>
+            {member.status === 'Active' && (
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={checkingIn}
+                onClick={async () => {
+                  setCheckingIn(true);
+                  try {
+                    const created = await checkInMember(member.id, member.branchId ?? null);
+                    setMemberCheckIns((prev) => [created, ...prev]);
+                    showToast(`${member.name} checked in`);
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'Check-in failed');
+                  } finally {
+                    setCheckingIn(false);
+                  }
+                }}
+              >
+                {checkingIn ? 'Checking in...' : 'Check In Now'}
+              </Button>
+            )}
           </div>
+          {memberCheckIns.length === 0 ? (
+            <div className={pageStyles.cardPad}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                No check-ins recorded for {member.name} yet.
+              </p>
+            </div>
+          ) : (
+            <div className={pageStyles.tableWrap}>
+              <table className={pageStyles.table}>
+                <thead>
+                  <tr>
+                    <th>Checked In</th>
+                    <th>Branch</th>
+                    <th>Checked Out</th>
+                    <th>Recorded By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {memberCheckIns.map((ci) => (
+                    <tr key={ci.id}>
+                      <td>{formatLogTime(ci.checked_in_at)}</td>
+                      <td>{ci.branch_name || 'Main / Unassigned'}</td>
+                      <td>{ci.checked_out_at ? formatLogTime(ci.checked_out_at) : 'In Gym'}</td>
+                      <td>{ci.recorded_by_name || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
       {activeTab === 'Membership' && (
         <div className={pageStyles.card}>
-          <div className={pageStyles.cardHeader}><h3 className={pageStyles.cardTitle}>Membership Details</h3></div>
+          <div className={pageStyles.cardHeader}>
+            <h3 className={pageStyles.cardTitle}>Membership Details</h3>
+            <button className={styles.editLinkBtn} onClick={() => setEditOpen(true)}>Edit Plan / Branch</button>
+          </div>
           <div className={styles.metricGrid}>
+            <div className={styles.metricTile}>
+              <span className={styles.metricLabel}>Membership Plan</span>
+              <span className={styles.metricValue}>{member.membershipPlanName || 'No plan assigned'}</span>
+            </div>
             <div className={styles.metricTile}>
               <span className={styles.metricLabel}>Branch</span>
               <span className={styles.metricValue}>{member.branchName || 'No branch'}</span>

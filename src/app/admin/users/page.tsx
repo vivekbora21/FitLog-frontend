@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Download, CheckCircle, Eye, UserX } from 'lucide-react';
 import { useAdmin } from '@/components/admin/adminContext';
+import { useAuth } from '@/lib/authContext';
 import { AdminTable, StatusBadge, Column, TableFilter, FilterOption } from '@/components/admin/AdminTable';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +14,9 @@ import adminStyles from '../admin.module.css';
 
 export default function UserManagementPage() {
   const router = useRouter();
+  const { user: currentAuthUser } = useAuth();
   const { users, updateUserStatus } = useAdmin();
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [roleOptions, setRoleOptions] = useState<FilterOption[]>([
     { label: 'Super Admin', value: 'Super Admin' },
@@ -30,9 +33,7 @@ export default function UserManagementPage() {
           setRoleOptions(roles.map((r) => ({ label: r.label, value: r.value })));
         }
       })
-      .catch((err) => {
-        console.warn('Could not query /api/admin/roles/, using fallback roles:', err);
-      });
+      .catch(() => {});
     return () => {
       isMounted = false;
     };
@@ -49,10 +50,11 @@ export default function UserManagementPage() {
   });
 
   const handleExportCSV = () => {
-    const headers = ['Name', 'Email', 'Role', 'Gym', 'Premium', 'Status', 'Joined Date'];
+    const headers = ['Name', 'Email', 'Phone', 'Role', 'Gym', 'Premium', 'Status', 'Joined Date'];
     const rows = users.map((u) => [
       `"${u.name}"`,
       `"${u.email}"`,
+      `"${u.phone || ''}"`,
       `"${u.role}"`,
       `"${u.gymName}"`,
       u.isPremium ? 'Active' : 'Inactive',
@@ -69,16 +71,21 @@ export default function UserManagementPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
-  const handleConfirmAction = () => {
+  const handleConfirmAction = async () => {
     if (!confirmModal.user) return;
     const { user, action } = confirmModal;
-
-    if (action === 'deactivate') {
-      updateUserStatus(user.id, 'Inactive', 'Deactivated by Super Admin');
-    } else {
-      updateUserStatus(user.id, 'Active', 'Reactivated by Super Admin');
+    setActionError(null);
+    try {
+      if (action === 'deactivate') {
+        await updateUserStatus(user.id, 'Inactive', 'Deactivated by Super Admin');
+      } else {
+        await updateUserStatus(user.id, 'Active', 'Reactivated by Super Admin');
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not update user status.');
     }
   };
 
@@ -107,7 +114,7 @@ export default function UserManagementPage() {
               flexShrink: 0,
             }}
           >
-            {u.name.charAt(0)}
+            {u.name.charAt(0).toUpperCase()}
           </div>
           <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{u.name}</span>
         </div>
@@ -200,8 +207,8 @@ export default function UserManagementPage() {
         if (target === 'super admin' || target === 'super_admin') {
           return roleStr.includes('admin') || dbRoleStr === 'super_admin';
         }
-        if (target === 'gym owner' || target === 'owner') {
-          return roleStr.includes('owner') || dbRoleStr === 'owner';
+        if (target === 'gym owner' || target === 'gym_owner' || target === 'owner') {
+          return roleStr.includes('owner') || dbRoleStr === 'gym_owner' || dbRoleStr === 'owner';
         }
         if (target === 'trainer') {
           return roleStr.includes('trainer') || dbRoleStr === 'trainer';
@@ -249,12 +256,38 @@ export default function UserManagementPage() {
         </div>
       </div>
 
+      {actionError && (
+        <div
+          style={{
+            marginBottom: '1rem',
+            padding: '0.75rem 1rem',
+            borderRadius: '8px',
+            background: '#FEF2F2',
+            border: '1px solid #FECACA',
+            color: '#B91C1C',
+            fontSize: '0.875rem',
+          }}
+        >
+          {actionError}
+        </div>
+      )}
+
       {/* Table */}
       <AdminTable<AdminUser>
         data={users}
         columns={columns}
         filters={filters}
         searchPlaceholder="Search users by name, email, or phone..."
+        searchFilterFn={(u, q) => {
+          const query = q.toLowerCase();
+          return (
+            u.name.toLowerCase().includes(query) ||
+            u.email.toLowerCase().includes(query) ||
+            (u.phone || '').toLowerCase().includes(query) ||
+            u.gymName.toLowerCase().includes(query) ||
+            u.role.toLowerCase().includes(query)
+          );
+        }}
         itemNoun="users"
         pageSize={8}
         rowActions={[
@@ -267,6 +300,7 @@ export default function UserManagementPage() {
             label: 'Deactivate Account',
             icon: UserX,
             danger: true,
+            isVisible: (u) => u.status === 'Active' && String(u.id) !== String(currentAuthUser?.id),
             onClick: (u) =>
               setConfirmModal({
                 isOpen: true,
@@ -277,6 +311,7 @@ export default function UserManagementPage() {
           {
             label: 'Reactivate Account',
             icon: CheckCircle,
+            isVisible: (u) => u.status !== 'Active',
             onClick: (u) =>
               setConfirmModal({
                 isOpen: true,

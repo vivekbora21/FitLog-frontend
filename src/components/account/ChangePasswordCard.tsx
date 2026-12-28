@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import uiStyles from '@/components/ui/ui.module.css';
 import authStyles from '@/app/auth.module.css';
-import styles from '@/app/app/settings/settings.module.css';
+import styles from '@/app/(app)/settings/settings.module.css';
 
 interface ChangePasswordCardProps {
   title?: string;

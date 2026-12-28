@@ -20,11 +20,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!user) {
       router.replace('/login');
     } else if (user.role !== 'SUPER_ADMIN') {
-      router.replace('/app');
+      if (user.role === 'GYM_OWNER') {
+        router.replace('/gym-owner');
+      } else if (user.role === 'TRAINER') {
+        router.replace('/trainer');
+      } else {
+        router.replace('/dashboard');
+      }
     }
   }, [loading, user, router]);
 
   useEffect(() => {
+    if (pathname.startsWith('/admin/users/') && pathname !== '/admin/users/') {
+      document.title = 'User Profile | FitLog Pro';
+      return;
+    }
     const map: Record<string, string> = {
       '/admin': 'Admin Overview',
       '/admin/gyms': 'Admin Gyms',

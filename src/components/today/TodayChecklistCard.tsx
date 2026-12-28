@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Check, ChevronRight, Clock, Droplets, Dumbbell, FileText, Utensils, Zap } from 'lucide-react';
-import styles from '@/app/app/today/today.module.css';
+import styles from '@/app/(app)/today/today.module.css';
 
 export type ChecklistKey = 'breakfast' | 'lunch' | 'dinner' | 'snacks' | 'water' | 'workout';
 
@@ -54,7 +54,7 @@ export function TodayChecklistCard({
             <div className={styles.checklistMiniBar}>
               <div className={styles.checklistMiniFill} style={{ width: `${checklistPct}%` }} />
             </div>
-            <Link href="/app/daily" title="View Daily Lifestyle Log">
+            <Link href="/daily" title="View Daily Lifestyle Log">
               <ChevronRight size={16} color="#94A3B8" />
             </Link>
           </div>

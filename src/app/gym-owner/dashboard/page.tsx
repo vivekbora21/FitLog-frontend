@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Users,
@@ -15,9 +15,13 @@ import {
   ClipboardList,
   LucideIcon,
 } from 'lucide-react';
+import { api } from '@/lib/api';
+import { AuditLog } from '@/lib/types';
 import { KpiSnapshot } from '@/components/gym-owner/gymOwnerTypes';
 import { useGymOwner } from '@/components/gym-owner/gymOwnerContext';
 import { formatRelativeTime, hoursSince } from '@/lib/date';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { GymOwnerPageHeader } from '@/components/gym-owner/GymOwnerPageHeader';
 import { StatCard } from '@/components/gym-owner/StatCard';
 import { MemberGrowthChart } from '@/components/gym-owner/charts/MemberGrowthChart';
@@ -29,35 +33,16 @@ import { CreateWorkoutPlanModal } from '@/components/gym-owner/CreateWorkoutPlan
 import pageStyles from '../gym-owner.module.css';
 import styles from './dashboard.module.css';
 
-const formatRangeLabel = (start: Date, end: Date) => {
-  const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  return `${fmt(start)} - ${fmt(end)}`;
-};
-
-// Computed from the real current date (not hardcoded) — matches the
-// Monday-start week convention used elsewhere in the app (see the Member
-// Dashboard's "Week N" calculation in app/app/page.tsx).
-function buildDateRanges(now: Date) {
-  const dayOfWeek = (now.getDay() + 6) % 7; // Mon = 0, Sun = 6
-  const mondayThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
-  const sundayThisWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() + 6);
-  const mondayLastWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() - 7);
-  const sundayLastWeek = new Date(mondayThisWeek.getFullYear(), mondayThisWeek.getMonth(), mondayThisWeek.getDate() - 1);
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-  return [
-    { value: 'this-week', label: formatRangeLabel(mondayThisWeek, sundayThisWeek) },
-    { value: 'last-week', label: formatRangeLabel(mondayLastWeek, sundayLastWeek) },
-    { value: 'this-month', label: formatRangeLabel(monthStart, monthEnd) },
-    { value: 'last-30', label: 'Last 30 days' },
-  ];
-}
+const DATE_RANGES: { value: 7 | 30 | 90; label: string }[] = [
+  { value: 7, label: 'Last 7 days' },
+  { value: 30, label: 'Last 30 days' },
+  { value: 90, label: 'Last 90 days' },
+];
 
 const KPI_CARDS: { key: keyof KpiSnapshot; label: string; icon: LucideIcon }[] = [
   { key: 'totalMembers', label: 'Total Members', icon: Users },
   { key: 'activeMemberships', label: 'Active Memberships', icon: BadgeCheck },
-  { key: 'trainers', label: 'Trainers', icon: Dumbbell },
+  { key: 'trainers', label: 'Active Trainers', icon: Dumbbell },
   { key: 'newSignups', label: 'New Signups', icon: CalendarCheck },
 ];
 
@@ -70,15 +55,41 @@ const ACTIVITY_ICON = {
 };
 
 export default function GymOwnerDashboardPage() {
-  const { kpi, memberGrowth, membershipStatusBreakdown, recentActivity, pendingJoinRequests, members } = useGymOwner();
-  const dateRanges = useMemo(() => buildDateRanges(new Date()), []);
-  const [dateRange, setDateRange] = useState('this-week');
+  const {
+    gymProfile,
+    kpi,
+    memberGrowth,
+    membershipStatusBreakdown,
+    recentActivity,
+    pendingJoinRequests,
+    members,
+    analyticsDays,
+    setAnalyticsDays,
+  } = useGymOwner();
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [inviteTrainerOpen, setInviteTrainerOpen] = useState(false);
   const [assignTrainerOpen, setAssignTrainerOpen] = useState(false);
   const [createPlanOpen, setCreatePlanOpen] = useState(false);
 
+  const [activityModalOpen, setActivityModalOpen] = useState(false);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+
   const totalStatusCount = membershipStatusBreakdown.reduce((acc, s) => acc + s.count, 0);
+
+  const openFullActivity = async () => {
+    setActivityModalOpen(true);
+    if (!gymProfile?.id) return;
+    setLoadingLogs(true);
+    try {
+      const res = await api.getAuditLogs(gymProfile.id);
+      setAuditLogs(res.results || []);
+    } catch {
+      setAuditLogs([]);
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
 
   return (
     <div>
@@ -86,8 +97,12 @@ export default function GymOwnerDashboardPage() {
         title="Dashboard"
         subtitle="Overview of your gym's members, trainers and performance."
         actions={(
-          <select className={styles.dateSelect} value={dateRange} onChange={(e) => setDateRange(e.target.value)}>
-            {dateRanges.map((r) => (
+          <select
+            className={styles.dateSelect}
+            value={analyticsDays}
+            onChange={(e) => setAnalyticsDays(Number(e.target.value) as 7 | 30 | 90)}
+          >
+            {DATE_RANGES.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
@@ -95,22 +110,26 @@ export default function GymOwnerDashboardPage() {
       />
 
       <div className={pageStyles.kpiGrid}>
-        {KPI_CARDS.map(({ key, label, icon }) => (
-          <StatCard
-            key={key}
-            label={label}
-            value={kpi[key].value}
-            change={kpi[key].change}
-            supporting={kpi[key].supporting}
-            icon={icon}
-          />
-        ))}
+        {KPI_CARDS.map(({ key, label, icon }) => {
+          const metric = kpi[key];
+          return (
+            <StatCard
+              key={key}
+              label={label}
+              value={metric.value.toLocaleString()}
+              change={metric.change}
+              supporting={metric.supporting}
+              icon={icon}
+            />
+          );
+        })}
       </div>
 
       <div className={styles.chartsGrid}>
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}>
             <h3 className={pageStyles.cardTitle}>Member Growth</h3>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Last {analyticsDays} days</span>
           </div>
           <div className={pageStyles.cardPad}>
             <MemberGrowthChart data={memberGrowth} />
@@ -120,7 +139,6 @@ export default function GymOwnerDashboardPage() {
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}>
             <h3 className={pageStyles.cardTitle}>Membership Status</h3>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Current</span>
           </div>
           <div className={pageStyles.cardPad}>
             <DonutChart
@@ -136,7 +154,14 @@ export default function GymOwnerDashboardPage() {
         <div className={pageStyles.card}>
           <div className={pageStyles.cardHeader}>
             <h3 className={pageStyles.cardTitle}>Recent Activity</h3>
-            <span className={pageStyles.viewAllLink} style={{ cursor: 'default' }}>View all</span>
+            <button
+              type="button"
+              className={pageStyles.viewAllLink}
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+              onClick={openFullActivity}
+            >
+              View all
+            </button>
           </div>
           <div className={styles.activityList}>
             {recentActivity.map((item) => {
@@ -220,6 +245,44 @@ export default function GymOwnerDashboardPage() {
       <InviteTrainerModal isOpen={inviteTrainerOpen} onClose={() => setInviteTrainerOpen(false)} />
       <AssignTrainerModal isOpen={assignTrainerOpen} onClose={() => setAssignTrainerOpen(false)} members={members} />
       <CreateWorkoutPlanModal isOpen={createPlanOpen} onClose={() => setCreatePlanOpen(false)} />
+
+      <Modal isOpen={activityModalOpen} onClose={() => setActivityModalOpen(false)} title="Gym Activity Audit Trail" size="md">
+        {loadingLogs ? (
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Loading audit logs...</p>
+        ) : auditLogs.length === 0 ? (
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>No audit log events recorded yet.</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', maxHeight: '58vh', overflowY: 'auto' }}>
+            {auditLogs.map((log) => (
+              <div
+                key={log.id}
+                style={{
+                  padding: '0.65rem 0.75rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '0.75rem',
+                  fontSize: '0.8125rem',
+                }}
+              >
+                <div>
+                  <strong style={{ color: 'var(--text-primary)' }}>{log.action.replace(/_/g, ' ')}</strong>
+                  <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>
+                    by {log.actor_name} · {log.resource_type}
+                  </div>
+                </div>
+                <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap', fontSize: '0.75rem' }}>
+                  {formatRelativeTime(log.created_at)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+          <Button type="button" variant="secondary" onClick={() => setActivityModalOpen(false)}>Close</Button>
+        </div>
+      </Modal>
     </div>
   );
 }

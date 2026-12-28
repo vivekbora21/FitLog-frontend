@@ -10,6 +10,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
 import { localDateKey } from '@/lib/date';
 import { Exercise, GymMembership } from '@/lib/types';
+import { useGymOwner } from './gymOwnerContext';
 import { useGymOwnerToast } from './Toast';
 import { WorkoutPlanExerciseDraft } from './gymOwnerTypes';
 
@@ -33,13 +34,14 @@ function emptyForm() {
 
 export const CreateWorkoutPlanModal: React.FC<CreateWorkoutPlanModalProps> = ({ isOpen, onClose, onCreated }) => {
   const { user } = useAuth();
+  const { gymProfile } = useGymOwner();
   const { showToast } = useGymOwnerToast();
 
   const ownerMembership = useMemo(
     () => user?.memberships?.find((m) => m.role === 'OWNER' && m.status === 'ACTIVE'),
     [user],
   );
-  const gymId = ownerMembership?.gym_id ?? null;
+  const gymId = gymProfile?.id ?? ownerMembership?.gym_id ?? null;
 
   const [roster, setRoster] = useState<GymMembership[]>([]);
   const [loadingRoster, setLoadingRoster] = useState(false);

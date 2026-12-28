@@ -7,12 +7,22 @@ import { Button } from '@/components/ui/Button';
 import styles from '@/app/admin/users/[id]/profile.module.css';
 
 interface UserSecurityTabProps {
-  email: string;
   lastActive: string;
   security: AdminUserDetail['security'];
+  isActiveAccount: boolean;
+  busy?: boolean;
+  onSendPasswordReset: () => void;
+  onRevokeSessions: () => void;
 }
 
-export function UserSecurityTab({ email, lastActive, security }: UserSecurityTabProps) {
+export function UserSecurityTab({
+  lastActive,
+  security,
+  isActiveAccount,
+  busy = false,
+  onSendPasswordReset,
+  onRevokeSessions,
+}: UserSecurityTabProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className={styles.card}>
@@ -25,14 +35,16 @@ export function UserSecurityTab({ email, lastActive, security }: UserSecurityTab
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => alert(`Password reset instructions queued for ${email}`)}
+              disabled={busy || !isActiveAccount}
+              onClick={onSendPasswordReset}
             >
               Send Password Reset
             </Button>
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => alert(`All active sessions terminated for ${email}`)}
+              disabled={busy || security.activeSessions === 0}
+              onClick={onRevokeSessions}
             >
               Revoke Sessions
             </Button>
@@ -47,15 +59,17 @@ export function UserSecurityTab({ email, lastActive, security }: UserSecurityTab
             </span>
           </div>
           <div className={styles.dataRow}>
-            <span className={styles.dataLabelWrap}>Password Last Updated</span>
+            <span className={styles.dataLabelWrap}>Password / Profile Last Updated</span>
             <span className={styles.dataValue}>{security.passwordUpdated}</span>
           </div>
           <div className={styles.dataRow}>
             <span className={styles.dataLabelWrap}>Active Sessions</span>
-            <span className={styles.dataValue}>{security.activeSessions} web session</span>
+            <span className={styles.dataValue}>
+              {security.activeSessions} {security.activeSessions === 1 ? 'active session' : 'active sessions'}
+            </span>
           </div>
           <div className={styles.dataRow}>
-            <span className={styles.dataLabelWrap}>Last Known Login</span>
+            <span className={styles.dataLabelWrap}>Last Known Activity</span>
             <span className={styles.dataValue}>{lastActive}</span>
           </div>
         </div>
@@ -65,7 +79,7 @@ export function UserSecurityTab({ email, lastActive, security }: UserSecurityTab
         <div className={styles.cardHeader}>
           <div className={styles.cardTitleWrap}>
             <Clock size={18} className={styles.cardTitleIcon} />
-            <span>Sign-in Activity & Security Events</span>
+            <span>Sign-in Activity &amp; Security Events</span>
           </div>
         </div>
 
@@ -76,47 +90,53 @@ export function UserSecurityTab({ email, lastActive, security }: UserSecurityTab
           </div>
         ) : null}
 
-        <div className={styles.tabTableWrap}>
-          <table className={styles.tabTable}>
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Event</th>
-                <th>Client / Device</th>
-                <th>IP Address</th>
-                <th>Location</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {security.signInLogs.map((log) => (
-                <tr key={log.id}>
-                  <td style={{ color: '#64748B', fontSize: '0.8125rem' }}>{log.timestamp}</td>
-                  <td style={{ fontWeight: 600 }}>{log.event}</td>
-                  <td style={{ color: '#475569', fontSize: '0.8125rem' }}>{log.device}</td>
-                  <td>
-                    <code
-                      style={{
-                        fontSize: '0.75rem',
-                        background: '#F1F5F9',
-                        padding: '0.15rem 0.4rem',
-                        borderRadius: '4px',
-                      }}
-                    >
-                      {log.ipAddress}
-                    </code>
-                  </td>
-                  <td style={{ color: '#64748B' }}>{log.location}</td>
-                  <td>
-                    <span className={log.isValid !== false ? styles.badgeSmallGreen : styles.badgeSmallGray}>
-                      {log.status}
-                    </span>
-                  </td>
+        {security.signInLogs.length === 0 ? (
+          <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.875rem' }}>
+            No authentication tokens or sign-in logs recorded for this user yet.
+          </div>
+        ) : (
+          <div className={styles.tabTableWrap}>
+            <table className={styles.tabTable}>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Client / Device</th>
+                  <th>IP Address</th>
+                  <th>Location</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {security.signInLogs.map((log) => (
+                  <tr key={log.id}>
+                    <td style={{ color: '#64748B', fontSize: '0.8125rem' }}>{log.timestamp}</td>
+                    <td style={{ fontWeight: 600 }}>{log.event}</td>
+                    <td style={{ color: '#475569', fontSize: '0.8125rem' }}>{log.device}</td>
+                    <td>
+                      <code
+                        style={{
+                          fontSize: '0.75rem',
+                          background: '#F1F5F9',
+                          padding: '0.15rem 0.4rem',
+                          borderRadius: '4px',
+                        }}
+                      >
+                        {log.ipAddress || '—'}
+                      </code>
+                    </td>
+                    <td style={{ color: '#64748B' }}>{log.location || '—'}</td>
+                    <td>
+                      <span className={log.isValid !== false ? styles.badgeSmallGreen : styles.badgeSmallGray}>
+                        {log.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

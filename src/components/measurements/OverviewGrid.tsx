@@ -3,7 +3,7 @@
 import React from 'react';
 import { Ruler, Shirt } from 'lucide-react';
 import { MeasurementOverviewItem } from '@/lib/types';
-import styles from '@/app/app/measurements/measurements.module.css';
+import styles from '@/app/(app)/measurements/measurements.module.css';
 
 export type OverviewItem = MeasurementOverviewItem;
 

@@ -76,7 +76,7 @@ export default function GymOwnerSetupPage() {
       return;
     }
     if (user.role !== 'GYM_OWNER') {
-      router.replace('/app');
+      router.replace('/dashboard');
       return;
     }
 

@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-  ChevronDown,
 } from 'lucide-react';
 import styles from './AdminTable.module.css';
 
@@ -34,6 +33,7 @@ export interface RowAction<T> {
   label: string;
   icon?: React.ComponentType<{ size?: number; className?: string }>;
   danger?: boolean;
+  isVisible?: (row: T) => boolean;
   onClick: (row: T) => void;
 }
 
@@ -139,15 +139,16 @@ export function AdminTable<T extends { id?: string | number }>({
 
   const totalItems = totalCountOverride !== undefined ? totalCountOverride : filteredData.length;
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
 
   // Slice for current page
   const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safePage - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, currentPage, pageSize]);
+  }, [filteredData, safePage, pageSize]);
 
-  const startItem = filteredData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, filteredData.length);
+  const startItem = filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endItem = Math.min(safePage * pageSize, filteredData.length);
 
   return (
     <div className={styles.tableContainer} ref={menuContainerRef}>
@@ -253,7 +254,9 @@ export function AdminTable<T extends { id?: string | number }>({
 
                           {isMenuOpen && (
                             <div className={styles.actionMenu}>
-                              {rowActions.map((action, aIdx) => {
+                              {rowActions
+                                .filter((action) => !action.isVisible || action.isVisible(row))
+                                .map((action, aIdx) => {
                                 const Icon = action.icon;
                                 return (
                                   <button
@@ -295,8 +298,8 @@ export function AdminTable<T extends { id?: string | number }>({
         <div className={styles.pagination}>
           <button
             className={styles.pageBtn}
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage <= 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+            disabled={safePage <= 1}
             aria-label="Previous page"
           >
             <ChevronLeft size={16} />
@@ -306,7 +309,7 @@ export function AdminTable<T extends { id?: string | number }>({
             <button
               key={pageNum}
               className={`${styles.pageBtn} ${
-                currentPage === pageNum ? styles.pageBtnActive : ''
+                safePage === pageNum ? styles.pageBtnActive : ''
               }`}
               onClick={() => setCurrentPage(pageNum)}
             >
@@ -316,8 +319,8 @@ export function AdminTable<T extends { id?: string | number }>({
 
           <button
             className={styles.pageBtn}
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage >= totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, Math.min(p, totalPages) + 1))}
+            disabled={safePage >= totalPages}
             aria-label="Next page"
           >
             <ChevronRight size={16} />

@@ -64,33 +64,41 @@ export function UserAuditTab({
             </tr>
           </thead>
           <tbody>
-            {logs.map((log) => (
-              <tr key={log.id}>
-                <td style={{ color: '#64748B', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
-                  {log.timestamp}
-                </td>
-                <td style={{ fontWeight: 600 }}>{log.action}</td>
-                <td>
-                  <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F172A' }}>
-                    {log.adminName}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748B' }}>{log.adminEmail}</div>
-                </td>
-                <td style={{ color: '#334155', fontSize: '0.8125rem' }}>{log.details}</td>
-                <td>
-                  <code
-                    style={{
-                      fontSize: '0.75rem',
-                      background: '#F1F5F9',
-                      padding: '0.15rem 0.4rem',
-                      borderRadius: '4px',
-                    }}
-                  >
-                    {log.ipAddress}
-                  </code>
+            {logs.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: 'center', color: '#64748B', padding: '1.75rem 1rem' }}>
+                  No audit events recorded for this user matching the selected filter.
                 </td>
               </tr>
-            ))}
+            ) : (
+              logs.map((log) => (
+                <tr key={log.id}>
+                  <td style={{ color: '#64748B', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                    {log.timestamp}
+                  </td>
+                  <td style={{ fontWeight: 600 }}>{log.action}</td>
+                  <td>
+                    <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F172A' }}>
+                      {log.adminName}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#64748B' }}>{log.adminEmail}</div>
+                  </td>
+                  <td style={{ color: '#334155', fontSize: '0.8125rem' }}>{log.details}</td>
+                  <td>
+                    <code
+                      style={{
+                        fontSize: '0.75rem',
+                        background: '#F1F5F9',
+                        padding: '0.15rem 0.4rem',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      {log.ipAddress || '—'}
+                    </code>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
