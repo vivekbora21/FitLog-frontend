@@ -1158,7 +1158,16 @@
 }
 
 /* Nutrition Split: Donut + Bars */
-.nutritionSplit {
+.nutritionHeadline {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.01em;
+}
+
+.nutritionHeroRow {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 1.35rem;

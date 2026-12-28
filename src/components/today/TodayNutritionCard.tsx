@@ -75,7 +75,9 @@ export function TodayNutritionCard({
         </Link>
       </div>
 
-      <div className={styles.nutritionSplit}>
+      <h3 className={styles.nutritionHeadline}>{calLeft.toLocaleString()} kcal left today</h3>
+
+      <div className={styles.nutritionHeroRow}>
         <div className={styles.donutContainer}>
           <svg className={styles.donutSvg} viewBox="0 0 100 100">
             <circle
