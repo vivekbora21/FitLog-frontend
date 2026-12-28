@@ -53,6 +53,14 @@ export function TodayWorkoutCard({
   onStartSession,
   onSelectExercise,
 }: TodayWorkoutCardProps) {
+  const accentClass = isPreStart
+    ? styles.workoutCardAccentPreStart
+    : isWorkoutCompleted
+      ? styles.workoutCardAccentCompleted
+      : isRestDay
+        ? styles.workoutCardAccentRest
+        : styles.workoutCardAccentPending;
+
   return (
     <div className={styles.leftColumn}>
       <div className={styles.sectionHeaderRow}>
@@ -89,7 +97,7 @@ export function TodayWorkoutCard({
         )}
       </div>
 
-      <div className={styles.workoutCard}>
+      <div className={`${styles.workoutCard} ${accentClass}`}>
         <div className={styles.workoutCardTop}>
           <div className={styles.workoutHeroLeft}>
             {isWorkoutCompleted ? (

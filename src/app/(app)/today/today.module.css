@@ -833,6 +833,22 @@
   box-shadow: var(--shadow-sm);
 }
 
+.workoutCardAccentPreStart {
+  border-left: 4px solid var(--color-cyan);
+}
+
+.workoutCardAccentPending {
+  border-left: 4px solid var(--color-primary-light);
+}
+
+.workoutCardAccentCompleted {
+  border-left: 4px solid var(--color-primary);
+}
+
+.workoutCardAccentRest {
+  border-left: 4px solid var(--color-violet);
+}
+
 .workoutCardTop {
   display: flex;
   align-items: center;
