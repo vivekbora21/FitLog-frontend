@@ -7,6 +7,7 @@ import { api, type TodayWorkoutResponse } from '@/lib/api';
 import { localDateKey } from '@/lib/date';
 import { useDomainEvent } from '@/lib/events';
 import { createIdempotencyKey } from '@/lib/id';
+import { useAuth } from '@/lib/authContext';
 import type {
   JourneyPacingData,
   NutritionDayResponse,
@@ -15,10 +16,13 @@ import type {
   WorkoutPlanResponse,
 } from '@/lib/types';
 import { LogFoodModal } from '@/components/nutrition/LogFoodModal';
+import { QuickCheckInModal } from '@/components/QuickCheckInModal';
+import { TodayHero } from '@/components/today/TodayHero';
 import { TodayWeekStrip } from '@/components/today/TodayWeekStrip';
 import { TodayStatsRow } from '@/components/today/TodayStatsRow';
 import { TodayWorkoutCard, type TodayExerciseItem } from '@/components/today/TodayWorkoutCard';
 import { TodayNutritionCard } from '@/components/today/TodayNutritionCard';
+import { TodayRecoveryCard } from '@/components/today/TodayRecoveryCard';
 import { TodayChecklistCard, type ChecklistKey } from '@/components/today/TodayChecklistCard';
 import { TodayModals } from '@/components/today/TodayModals';
 import styles from './today.module.css';
@@ -103,7 +107,9 @@ function formatHumanDate(dateStr: string): string {
 function TodayContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const urlDate = searchParams.get('date');
+  const userName = user?.first_name || (user?.full_name ? user.full_name.split(' ')[0] : user?.username || 'Athlete');
 
   const todayStr = useMemo(() => localDateKey(), []);
   const targetDateStr = urlDate || todayStr;
@@ -132,6 +138,11 @@ function TodayContent() {
   const [isAddNoteOpen, setIsAddNoteOpen] = useState(false);
   const [waterCustomMl, setWaterCustomMl] = useState('');
   const [noteContent, setNoteContent] = useState('');
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [steps, setSteps] = useState<number | null>(null);
+  const [sleepHours, setSleepHours] = useState<number | null>(null);
+  const [sleepQuality, setSleepQuality] = useState<number | null>(null);
+  const [energyLevel, setEnergyLevel] = useState<number | null>(null);
 
   const [checklistOverrides, setChecklistOverrides] = useState<Record<string, Record<string, boolean>>>({});
   const dateOverrides = useMemo(
@@ -160,6 +171,10 @@ function TodayContent() {
         if (planRes) setPlanData(planRes);
         setRecentFoods(recentRes);
         setNoteContent(dailyRes?.recovery_notes ?? '');
+        setSteps(dailyRes?.steps ?? null);
+        setSleepHours(dailyRes?.sleep_hours ?? null);
+        setSleepQuality(dailyRes?.sleep_quality ?? null);
+        setEnergyLevel(dailyRes?.energy_level ?? null);
       } catch (err) {
         console.error('Failed to load day data:', err);
       }
@@ -177,7 +192,6 @@ function TodayContent() {
   const currentDay = todayRaw?.day_number || journeyData?.current_day || 1;
   const totalDays = programMeta?.duration_days || journeyData?.duration_days || 60;
   const progressPct = totalDays > 0 ? Math.min(100, Math.round((currentDay / totalDays) * 100)) : 0;
-  const daysLeft = Math.max(0, totalDays - currentDay);
 
   const dayStatus = (todayRaw?.status || 'UPCOMING').toUpperCase();
   const completedSession = todayRaw?.completed_session || null;
@@ -475,6 +489,24 @@ function TodayContent() {
         </aside>
       )}
 
+      <TodayHero
+        userName={userName}
+        isViewingDifferentDate={isViewingDifferentDate}
+        formattedTargetDate={formatHumanDate(targetDateStr)}
+        currentDay={currentDay}
+        totalDays={totalDays}
+        progressPct={progressPct}
+        isPreStart={isPreStart}
+        isRestDay={isRestDay}
+        isWorkoutCompleted={isWorkoutCompleted}
+        daysUntilStart={daysUntilStart}
+        programStartDate={programStartDate}
+        calLeft={calLeft}
+        proConsumed={proConsumed}
+        carbConsumed={carbConsumed}
+        fatConsumed={fatConsumed}
+      />
+
       <TodayWeekStrip
         weekNumber={weekNumber}
         formattedWeekRange={formattedWeekRange}
@@ -490,13 +522,6 @@ function TodayContent() {
       />
 
       <TodayStatsRow
-        currentDay={currentDay}
-        totalDays={totalDays}
-        progressPct={progressPct}
-        daysLeft={daysLeft}
-        calConsumed={calConsumed}
-        calTarget={calTarget}
-        calPct={calPct}
         proConsumed={proConsumed}
         proTarget={proTarget}
         proPct={proPct}
@@ -546,6 +571,16 @@ function TodayContent() {
               setSelectedMealType(type);
               setIsLogFoodOpen(true);
             }}
+          />
+
+          <TodayRecoveryCard
+            steps={steps}
+            sleepHours={sleepHours}
+            sleepQuality={sleepQuality}
+            energyLevel={energyLevel}
+            waterConsumedMl={day?.water_consumed_ml || 0}
+            isReadOnly={isViewingDifferentDate}
+            onLogCheckIn={() => setIsCheckInOpen(true)}
           />
 
           <TodayChecklistCard
@@ -604,13 +639,34 @@ function TodayContent() {
         setNoteContent={setNoteContent}
         onSaveNote={handleSaveNote}
       />
+
+      <QuickCheckInModal
+        isOpen={isCheckInOpen}
+        onClose={() => setIsCheckInOpen(false)}
+        onSuccess={() => setReloadKey((k) => k + 1)}
+        initialWaterMl={day?.water_consumed_ml || 0}
+        initialSteps={steps ?? undefined}
+        initialSleepHours={sleepHours ?? undefined}
+        initialSleepQuality={sleepQuality ?? undefined}
+        initialEnergy={energyLevel ?? undefined}
+      />
+    </div>
+  );
+}
+
+function TodaySkeleton() {
+  return (
+    <div className={styles.todaySkeletonWrap} role="status" aria-label="Loading Today">
+      <div className={`skeleton ${styles.todaySkeletonHero}`} />
+      <div className={`skeleton ${styles.todaySkeletonCard}`} />
+      <div className={`skeleton ${styles.todaySkeletonCard}`} />
     </div>
   );
 }
 
 export default function TodayPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center', color: '#64748B' }}>Loading Today...</div>}>
+    <Suspense fallback={<TodaySkeleton />}>
       <TodayContent />
     </Suspense>
   );

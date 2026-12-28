@@ -8,6 +8,26 @@
   box-sizing: border-box;
 }
 
+.todaySkeletonWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1rem 0;
+}
+
+.todaySkeletonHero {
+  height: 140px;
+  width: 100%;
+  border-radius: 20px;
+}
+
+.todaySkeletonCard {
+  height: 220px;
+  width: 100%;
+  border-radius: 16px;
+}
+
 /* ------------------------------------------------------------- */
 /* HERO BAND                                                     */
 /* ------------------------------------------------------------- */
