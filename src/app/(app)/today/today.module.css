@@ -9,6 +9,151 @@
 }
 
 /* ------------------------------------------------------------- */
+/* HERO BAND                                                     */
+/* ------------------------------------------------------------- */
+.heroBand {
+  background: linear-gradient(135deg, #0F766E 0%, #065F46 100%);
+  border-radius: 20px;
+  padding: 1.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-lg);
+  color: #FFFFFF;
+}
+
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.heroGreeting,
+.heroDateNeutral {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.heroProgressRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.heroProgressTrack {
+  width: 160px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.heroProgressFill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 9999px;
+  transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.heroPct {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.heroRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.heroPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.heroPillPreStart {
+  background: rgba(2, 132, 199, 0.22);
+  color: #E0F2FE;
+  border: 1px solid rgba(2, 132, 199, 0.45);
+}
+
+.heroPillPending {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.heroPillCompleted {
+  background: #FFFFFF;
+  color: #0F766E;
+  border: 1px solid #FFFFFF;
+}
+
+.heroPillRest {
+  background: rgba(124, 58, 237, 0.3);
+  color: #F3E8FF;
+  border: 1px solid rgba(124, 58, 237, 0.5);
+}
+
+.heroCalNumber {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+  margin-right: 0.4rem;
+}
+
+.heroCalLabel {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+}
+
+.heroMacroCaption {
+  font-size: 0.775rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .heroBand {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroBand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .heroRight {
+    align-items: flex-start;
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------- */
 /* PAST DAY BANNER & DATE JUMP BAR                               */
 /* ------------------------------------------------------------- */
 .pastDayBanner {
