@@ -1627,8 +1627,8 @@
 }
 
 .modalStatBox {
-  background: #F8FAFC;
-  border: 1px solid #EEF2F6;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   padding: 0.75rem;
   text-align: center;
@@ -1638,12 +1638,12 @@
   font-family: 'Outfit', sans-serif;
   font-size: 1.25rem;
   font-weight: 750;
-  color: #0F172A;
+  color: var(--text-primary);
 }
 
 .modalStatLabel {
   font-size: 0.725rem;
-  color: #64748B;
+  color: var(--text-muted);
   font-weight: 500;
   margin-top: 2px;
 }
@@ -1657,25 +1657,25 @@
 .modalLabel {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .modalInput, .modalSelect, .modalTextarea {
   width: 100%;
   padding: 0.65rem 0.85rem;
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--border-bright);
   border-radius: 8px;
   font-size: 0.875rem;
   font-family: inherit;
-  color: #0F172A;
-  background: #FFFFFF;
+  color: var(--text-primary);
+  background: var(--bg-surface);
   box-sizing: border-box;
   transition: border-color 150ms ease;
 }
 
 .modalInput:focus, .modalSelect:focus, .modalTextarea:focus {
   outline: none;
-  border-color: #0A6C58;
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(10, 108, 88, 0.12);
 }
 
@@ -1693,7 +1693,7 @@
 }
 
 .btnPrimary {
-  background: #0A6C58;
+  background: var(--color-primary);
   color: #FFFFFF;
   border: none;
   border-radius: 8px;
@@ -1705,13 +1705,13 @@
 }
 
 .btnPrimary:hover {
-  background: #085848;
+  background: var(--color-primary-hover);
 }
 
 .btnSecondary {
-  background: #F1F5F9;
-  color: #475569;
-  border: 1px solid #E2E8F0;
+  background: var(--chip-slate);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 0.65rem 1.25rem;
   font-size: 0.875rem;
@@ -1721,8 +1721,8 @@
 }
 
 .btnSecondary:hover {
-  background: #E2E8F0;
-  color: #0F172A;
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
 }
 
 /* Water Presets */

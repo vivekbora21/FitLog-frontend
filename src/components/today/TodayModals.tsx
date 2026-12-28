@@ -90,7 +90,7 @@ export function TodayModals({
           </div>
 
           <div>
-            <h5 style={{ fontSize: '0.875rem', fontWeight: 700, margin: '0.5rem 0 0.75rem 0', color: '#0F172A' }}>
+            <h5 style={{ fontSize: '0.875rem', fontWeight: 700, margin: '0.5rem 0 0.75rem 0', color: 'var(--text-primary)' }}>
               Exercises ({exercises.length})
             </h5>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -102,18 +102,18 @@ export function TodayModals({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '0.65rem 0.85rem',
-                    background: '#F8FAFC',
+                    background: 'var(--bg-surface-elevated)',
                     borderRadius: '8px',
-                    border: '1px solid #EEF2F6',
+                    border: '1px solid var(--border-subtle)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--color-primary)' }}>
                       #{ex.num}
                     </span>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0F172A' }}>{ex.name}</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>{ex.name}</span>
                   </div>
-                  <span style={{ fontSize: '0.775rem', color: '#64748B', fontWeight: 500 }}>
+                  <span style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                     {ex.details}
                   </span>
                 </div>
@@ -141,14 +141,14 @@ export function TodayModals({
         >
           <div className={styles.modalBody}>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span className={styles.completedTag}>{selectedExercise.muscle || 'Strength'}</span>
+              <span className={styles.statusTagCompleted}>{selectedExercise.muscle || 'Strength'}</span>
               <span
                 style={{
                   fontSize: '0.75rem',
                   padding: '0.15rem 0.5rem',
-                  background: '#F1F5F9',
+                  background: 'var(--chip-slate)',
                   borderRadius: '9999px',
-                  color: '#475569',
+                  color: 'var(--text-secondary)',
                   fontWeight: 600,
                 }}
               >
@@ -157,8 +157,8 @@ export function TodayModals({
             </div>
 
             {selectedExercise.setsData && selectedExercise.setsData.length > 0 && (
-              <div style={{ background: '#F8FAFC', padding: '0.85rem', borderRadius: '8px', border: '1px solid #EEF2F6' }}>
-                <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#0F172A', marginBottom: '6px' }}>
+              <div style={{ background: 'var(--bg-surface-elevated)', padding: '0.85rem', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
                   Logged Sets:
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -169,7 +169,7 @@ export function TodayModals({
                         display: 'flex',
                         justifyContent: 'space-between',
                         fontSize: '0.8125rem',
-                        color: '#475569',
+                        color: 'var(--text-secondary)',
                       }}
                     >
                       <span>Set {s.set_number}</span>
@@ -183,13 +183,13 @@ export function TodayModals({
               </div>
             )}
 
-            <div style={{ background: '#F8FAFC', padding: '0.85rem', borderRadius: '8px', border: '1px solid #EEF2F6' }}>
+            <div style={{ background: 'var(--bg-surface-elevated)', padding: '0.85rem', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  color: '#0A6C58',
+                  color: 'var(--color-primary)',
                   fontWeight: 700,
                   fontSize: '0.8125rem',
                   marginBottom: '4px',
@@ -198,7 +198,7 @@ export function TodayModals({
                 <Sparkles size={14} />
                 <span>Form Cues &amp; Instructions</span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#334155', lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                 {selectedExercise.notes}
               </p>
             </div>
@@ -219,7 +219,7 @@ export function TodayModals({
         size="sm"
       >
         <div className={styles.modalBody}>
-          <p style={{ margin: 0, fontSize: '0.8125rem', color: '#64748B' }}>
+          <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
             Current logged: <strong>{waterConsumedMl} ml</strong>. Target: {waterTargetMl} ml. Tap a preset to add:
           </p>
 
