@@ -27,6 +27,7 @@ interface TodayNutritionCardProps {
   fatPct: number;
   mealsMap: Record<string, MealSlotSummary>;
   onSelectMealType: (type: MealType) => void;
+  isViewingDifferentDate?: boolean;
 }
 
 const MEAL_CARDS: Array<{
@@ -56,6 +57,7 @@ export function TodayNutritionCard({
   fatPct,
   mealsMap,
   onSelectMealType,
+  isViewingDifferentDate = false,
 }: TodayNutritionCardProps) {
   const donutRadius = 45;
   const circumference = 2 * Math.PI * donutRadius;
@@ -75,7 +77,9 @@ export function TodayNutritionCard({
         </Link>
       </div>
 
-      <h3 className={styles.nutritionHeadline}>{calLeft.toLocaleString()} kcal left today</h3>
+      <h3 className={styles.nutritionHeadline}>
+        {calLeft.toLocaleString()} kcal left{isViewingDifferentDate ? '' : ' today'}
+      </h3>
 
       <div className={styles.nutritionHeroRow}>
         <div className={styles.donutContainer}>

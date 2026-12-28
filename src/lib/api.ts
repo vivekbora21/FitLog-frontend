@@ -1019,16 +1019,27 @@ class ApiClient {
   }): Promise<DailyLog> {
     const today = localDateKey();
     const date = data.date || today;
+    // The backend saves this as a partial update: a key present in the body
+    // (even `null`) clears that field, while an absent key is left alone.
+    // Only include a key here if the caller actually passed it, so a caller
+    // that only has its own fields (e.g. just a note, or just steps/sleep/
+    // energy) can never blank out another caller's data for the same day.
+    const body: Record<string, unknown> = { date };
+    if (data.steps !== undefined) body.steps = data.steps != null ? Number(data.steps) : null;
+    if (data.sleep_hours !== undefined) {
+      body.sleep_hours = data.sleep_hours != null ? Number(data.sleep_hours) : null;
+    }
+    if (data.sleep_quality !== undefined) {
+      body.sleep_quality = data.sleep_quality != null ? Number(data.sleep_quality) : null;
+    }
+    if (data.energy_level !== undefined) {
+      body.energy_level = data.energy_level != null ? Number(data.energy_level) : null;
+    }
+    if (data.recovery_notes !== undefined) body.recovery_notes = data.recovery_notes;
+
     const res = await this.http.request<DailyLog>('/progress/daily/', {
       method: 'POST',
-      body: JSON.stringify({
-        date,
-        steps: data.steps != null ? Number(data.steps) : null,
-        sleep_hours: data.sleep_hours != null ? Number(data.sleep_hours) : null,
-        sleep_quality: data.sleep_quality != null ? Number(data.sleep_quality) : null,
-        energy_level: data.energy_level != null ? Number(data.energy_level) : null,
-        recovery_notes: data.recovery_notes || '',
-      }),
+      body: JSON.stringify(body),
     });
     domainEvents.emit('daily-log-updated', { date });
     return res;

@@ -122,6 +122,8 @@ function TodayContent() {
   const [recentFoods, setRecentFoods] = useState<RecentFood[]>([]);
   const [planData, setPlanData] = useState<WorkoutPlanResponse | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [loadedForDate, setLoadedForDate] = useState<string | null>(null);
+  const isDataFresh = loadedForDate === targetDateStr;
 
   useDomainEvent('workout-completed', () => setReloadKey((k) => k + 1));
   useDomainEvent('workout-deleted', () => setReloadKey((k) => k + 1));
@@ -175,6 +177,7 @@ function TodayContent() {
         setSleepHours(dailyRes?.sleep_hours ?? null);
         setSleepQuality(dailyRes?.sleep_quality ?? null);
         setEnergyLevel(dailyRes?.energy_level ?? null);
+        setLoadedForDate(targetDateStr);
       } catch (err) {
         console.error('Failed to load day data:', err);
       }
@@ -489,74 +492,43 @@ function TodayContent() {
         </aside>
       )}
 
-      <TodayHero
-        userName={userName}
-        isViewingDifferentDate={isViewingDifferentDate}
-        formattedTargetDate={formatHumanDate(targetDateStr)}
-        currentDay={currentDay}
-        totalDays={totalDays}
-        progressPct={progressPct}
-        isPreStart={isPreStart}
-        isRestDay={isRestDay}
-        isWorkoutCompleted={isWorkoutCompleted}
-        daysUntilStart={daysUntilStart}
-        programStartDate={programStartDate}
-        calLeft={calLeft}
-        proConsumed={proConsumed}
-        carbConsumed={carbConsumed}
-        fatConsumed={fatConsumed}
-      />
-
-      <TodayWeekStrip
-        weekNumber={weekNumber}
-        formattedWeekRange={formattedWeekRange}
-        weekDays={weekDays}
-        planDaysMap={planDaysMap}
-        targetDateStr={targetDateStr}
-        todayStr={todayStr}
-        isViewingDifferentDate={isViewingDifferentDate}
-        onPrevWeek={() => shiftWeek(-7)}
-        onNextWeek={() => shiftWeek(7)}
-        onJumpToday={() => router.push('/today')}
-        onSelectDate={(date) => router.push(`/today?date=${date}`)}
-      />
-
-      <TodayStatsRow
-        proConsumed={proConsumed}
-        proTarget={proTarget}
-        proPct={proPct}
-        carbConsumed={carbConsumed}
-        carbTarget={carbTarget}
-        carbPct={carbPct}
-        fatConsumed={fatConsumed}
-        fatTarget={fatTarget}
-        fatPct={fatPct}
-      />
-
-      <section className={styles.mainGrid}>
-        <TodayWorkoutCard
-          heading={isViewingDifferentDate ? `${formatHumanDate(targetDateStr)} Workout` : "Today's Workout"}
-          workoutTitle={workoutTitle}
-          isPreStart={isPreStart}
-          programStartDate={programStartDate}
-          daysUntilStart={daysUntilStart}
-          isWorkoutCompleted={isWorkoutCompleted}
-          isRestDay={isRestDay}
-          exercises={exercises}
-          durationMin={durationMin}
-          totalSetsCount={totalSetsCount}
-          totalVolumeKg={totalVolumeKg}
-          estimatedCaloriesBurned={estimatedCaloriesBurned}
-          waterTargetMl={targets?.water_ml || 3500}
-          onOpenSummary={() => setIsSummaryModalOpen(true)}
-          onStartSession={() => router.push('/workouts/active')}
-          onSelectExercise={setSelectedExercise}
-        />
-
-        <div className={styles.rightColumn}>
-          <TodayNutritionCard
+      {!isDataFresh ? (
+        <TodaySkeleton />
+      ) : (
+        <>
+          <TodayHero
+            userName={userName}
+            isViewingDifferentDate={isViewingDifferentDate}
+            formattedTargetDate={formatHumanDate(targetDateStr)}
+            currentDay={currentDay}
+            totalDays={totalDays}
+            progressPct={progressPct}
+            isPreStart={isPreStart}
+            isRestDay={isRestDay}
+            isWorkoutCompleted={isWorkoutCompleted}
+            daysUntilStart={daysUntilStart}
+            programStartDate={programStartDate}
             calLeft={calLeft}
-            calPct={calPct}
+            proConsumed={proConsumed}
+            carbConsumed={carbConsumed}
+            fatConsumed={fatConsumed}
+          />
+
+          <TodayWeekStrip
+            weekNumber={weekNumber}
+            formattedWeekRange={formattedWeekRange}
+            weekDays={weekDays}
+            planDaysMap={planDaysMap}
+            targetDateStr={targetDateStr}
+            todayStr={todayStr}
+            isViewingDifferentDate={isViewingDifferentDate}
+            onPrevWeek={() => shiftWeek(-7)}
+            onNextWeek={() => shiftWeek(7)}
+            onJumpToday={() => router.push('/today')}
+            onSelectDate={(date) => router.push(`/today?date=${date}`)}
+          />
+
+          <TodayStatsRow
             proConsumed={proConsumed}
             proTarget={proTarget}
             proPct={proPct}
@@ -566,39 +538,77 @@ function TodayContent() {
             fatConsumed={fatConsumed}
             fatTarget={fatTarget}
             fatPct={fatPct}
-            mealsMap={mealsMap}
-            onSelectMealType={(type) => {
-              setSelectedMealType(type);
-              setIsLogFoodOpen(true);
-            }}
           />
 
-          <TodayRecoveryCard
-            steps={steps}
-            sleepHours={sleepHours}
-            sleepQuality={sleepQuality}
-            energyLevel={energyLevel}
-            waterConsumedMl={day?.water_consumed_ml || 0}
-            isReadOnly={isViewingDifferentDate}
-            onLogCheckIn={() => setIsCheckInOpen(true)}
-          />
+          <section className={styles.mainGrid}>
+            <TodayWorkoutCard
+              heading={isViewingDifferentDate ? `${formatHumanDate(targetDateStr)} Workout` : "Today's Workout"}
+              workoutTitle={workoutTitle}
+              isPreStart={isPreStart}
+              programStartDate={programStartDate}
+              daysUntilStart={daysUntilStart}
+              isWorkoutCompleted={isWorkoutCompleted}
+              isRestDay={isRestDay}
+              exercises={exercises}
+              durationMin={durationMin}
+              totalSetsCount={totalSetsCount}
+              totalVolumeKg={totalVolumeKg}
+              estimatedCaloriesBurned={estimatedCaloriesBurned}
+              waterTargetMl={targets?.water_ml || 3500}
+              onOpenSummary={() => setIsSummaryModalOpen(true)}
+              onStartSession={() => router.push('/workouts/active')}
+              onSelectExercise={setSelectedExercise}
+            />
 
-          <TodayChecklistCard
-            checklist={checklist}
-            completedCount={completedChecklistCount}
-            checklistPct={checklistPct}
-            waterTargetMl={targets?.water_ml || 3500}
-            onToggleItem={toggleChecklist}
-            onLogFood={() => {
-              setSelectedMealType('LUNCH');
-              setIsLogFoodOpen(true);
-            }}
-            onLogWorkout={() => router.push('/workouts/active')}
-            onLogWater={() => setIsLogWaterOpen(true)}
-            onAddNote={() => setIsAddNoteOpen(true)}
-          />
-        </div>
-      </section>
+            <div className={styles.rightColumn}>
+              <TodayNutritionCard
+                calLeft={calLeft}
+                calPct={calPct}
+                proConsumed={proConsumed}
+                proTarget={proTarget}
+                proPct={proPct}
+                carbConsumed={carbConsumed}
+                carbTarget={carbTarget}
+                carbPct={carbPct}
+                fatConsumed={fatConsumed}
+                fatTarget={fatTarget}
+                fatPct={fatPct}
+                mealsMap={mealsMap}
+                isViewingDifferentDate={isViewingDifferentDate}
+                onSelectMealType={(type) => {
+                  setSelectedMealType(type);
+                  setIsLogFoodOpen(true);
+                }}
+              />
+
+              <TodayRecoveryCard
+                steps={steps}
+                sleepHours={sleepHours}
+                sleepQuality={sleepQuality}
+                energyLevel={energyLevel}
+                waterConsumedMl={day?.water_consumed_ml || 0}
+                isReadOnly={isViewingDifferentDate}
+                onLogCheckIn={() => setIsCheckInOpen(true)}
+              />
+
+              <TodayChecklistCard
+                checklist={checklist}
+                completedCount={completedChecklistCount}
+                checklistPct={checklistPct}
+                waterTargetMl={targets?.water_ml || 3500}
+                onToggleItem={toggleChecklist}
+                onLogFood={() => {
+                  setSelectedMealType('LUNCH');
+                  setIsLogFoodOpen(true);
+                }}
+                onLogWorkout={() => router.push('/workouts/active')}
+                onLogWater={() => setIsLogWaterOpen(true)}
+                onAddNote={() => setIsAddNoteOpen(true)}
+              />
+            </div>
+          </section>
+        </>
+      )}
 
       <LogFoodModal
         isOpen={isLogFoodOpen}
@@ -641,7 +651,7 @@ function TodayContent() {
       />
 
       <QuickCheckInModal
-        isOpen={isCheckInOpen}
+        isOpen={isCheckInOpen && !isViewingDifferentDate}
         onClose={() => setIsCheckInOpen(false)}
         onSuccess={() => setReloadKey((k) => k + 1)}
         initialWaterMl={day?.water_consumed_ml || 0}

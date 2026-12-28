@@ -49,4 +49,48 @@ describe('api.logDaily cross-tab sync', () => {
 
     unsubscribe();
   });
+
+  /**
+   * The backend applies a DailyLog save as a partial update (DRF
+   * `partial=True`): a key that is present in the request body — even set
+   * to `null` — clears that field, while a key that is absent is left
+   * untouched. Sending every field on every call (as this used to) means
+   * logging a check-in wipes a previously-saved note, and saving a note
+   * wipes previously-logged steps/sleep/energy, because each caller only
+   * has its own fields in hand and the other fields came through as
+   * explicit `null`.
+   */
+  it('only sends the fields actually passed, so saving one field never clears another', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: '1', date: '2026-12-09', recovery_notes: 'slept well' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await api.logDaily({ date: '2026-12-09', recovery_notes: 'slept well' });
+
+    const [, requestInit] = fetchMock.mock.calls[0];
+    const body = JSON.parse((requestInit as RequestInit).body as string);
+    expect(body).toEqual({ date: '2026-12-09', recovery_notes: 'slept well' });
+    expect(body).not.toHaveProperty('steps');
+    expect(body).not.toHaveProperty('sleep_hours');
+    expect(body).not.toHaveProperty('sleep_quality');
+    expect(body).not.toHaveProperty('energy_level');
+  });
+
+  it('still sends an explicit null for a field the caller passed as null, clearing it on purpose', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: '1', date: '2026-12-09', steps: null }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await api.logDaily({ date: '2026-12-09', steps: null });
+
+    const [, requestInit] = fetchMock.mock.calls[0];
+    const body = JSON.parse((requestInit as RequestInit).body as string);
+    expect(body).toEqual({ date: '2026-12-09', steps: null });
+  });
 });

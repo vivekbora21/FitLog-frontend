@@ -35,6 +35,18 @@ describe('TodayHero', () => {
     expect(screen.getByText('Sun, Dec 20')).toBeInTheDocument();
   });
 
+  it("shows today's formatted date beneath the greeting when viewing today", () => {
+    render(<TodayHero {...baseProps} formattedTargetDate="Mon, Dec 28" />);
+    expect(screen.getByText(/Sachin/)).toBeInTheDocument();
+    expect(screen.getByText('Mon, Dec 28')).toBeInTheDocument();
+  });
+
+  it("drops 'today' from the calorie caption when viewing a different date", () => {
+    render(<TodayHero {...baseProps} isViewingDifferentDate={true} formattedTargetDate="Sun, Dec 20" />);
+    expect(screen.getByText('kcal left')).toBeInTheDocument();
+    expect(screen.queryByText('kcal left today')).not.toBeInTheDocument();
+  });
+
   it('shows the rest-day state distinctly from pending', () => {
     render(<TodayHero {...baseProps} isRestDay={true} />);
     expect(screen.getByText(/Rest/i)).toBeInTheDocument();

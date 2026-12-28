@@ -27,4 +27,9 @@ describe('TodayNutritionCard', () => {
     render(<TodayNutritionCard {...baseProps} calLeft={0} />);
     expect(screen.getByRole('heading', { name: /0 kcal left today/i })).toBeInTheDocument();
   });
+
+  it('drops "today" from the heading when viewing a different date', () => {
+    render(<TodayNutritionCard {...baseProps} isViewingDifferentDate={true} />);
+    expect(screen.getByRole('heading', { name: '1,240 kcal left' })).toBeInTheDocument();
+  });
 });

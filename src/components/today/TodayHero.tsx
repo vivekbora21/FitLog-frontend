@@ -53,9 +53,12 @@ export function TodayHero({
         {isViewingDifferentDate ? (
           <h2 className={styles.heroDateNeutral}>{formattedTargetDate}</h2>
         ) : (
-          <h2 className={styles.heroGreeting}>
-            {greeting}, {userName}
-          </h2>
+          <>
+            <h2 className={styles.heroGreeting}>
+              {greeting}, {userName}
+            </h2>
+            <p className={styles.heroDateSub}>{formattedTargetDate}</p>
+          </>
         )}
         <div className={styles.heroProgressRow}>
           <span>
@@ -83,7 +86,7 @@ export function TodayHero({
 
         <div>
           <span className={styles.heroCalNumber}>{calLeft.toLocaleString()}</span>
-          <span className={styles.heroCalLabel}>kcal left today</span>
+          <span className={styles.heroCalLabel}>{isViewingDifferentDate ? 'kcal left' : 'kcal left today'}</span>
         </div>
         <p className={styles.heroMacroCaption}>
           {proConsumed}g protein · {carbConsumed}g carbs · {fatConsumed}g fat

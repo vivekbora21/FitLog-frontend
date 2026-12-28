@@ -61,6 +61,13 @@
   letter-spacing: -0.01em;
 }
 
+.heroDateSub {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0.2rem 0 0 0;
+}
+
 .heroProgressRow {
   display: flex;
   align-items: center;
